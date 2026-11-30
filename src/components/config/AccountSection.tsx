@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CheckCircle2, KeyRound, LogOut } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase-browser';
@@ -23,7 +22,6 @@ interface AccountSectionProps {
 }
 
 export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount, accountEmail = null, inOnboarding = false, onDone }) => {
-  const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState<'password' | 'google' | null>(null);
@@ -57,8 +55,13 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
       });
       await supabaseBrowser.auth.signOut().catch(() => {});
     } finally {
-      router.push('/entrar');
-      router.refresh();
+      // No app instalado, `/entrar` abre fora dele (F14): fica no app, que
+      // sem sessão mostra o login ali mesmo. Página carregada do zero, para
+      // o roteador não reaproveitar a tela de quando estava logada.
+      const installed =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+      window.location.replace(installed ? `/app/${slug}` : '/entrar');
     }
   };
 

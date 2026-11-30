@@ -33,8 +33,8 @@ LashAgenda), está pronto. Se o navegador disser que o site não existe, espere 
 |---|---|---|
 | A1 | No celular, abra `www.lashagenda.com/lash` e gere a prévia com **seu nome profissional** (ex.: "Doni Teste"). | Animação curta e o catálogo de exemplo com o seu nome. Chega no Telegram "✨ Nova prévia: …". |
 | A2 | Na prévia, troque o **tema** e o **modelo** do catálogo. | O catálogo muda na hora, sem sair da prévia. |
-| A3 | Na prévia, toque num serviço e faça o **agendamento de demonstração**. | Aparece o recado de que é só demonstração; não pede WhatsApp de verdade. |
-| A4 | Gere a prévia de novo com o **mesmo nome**, no mesmo celular. | Volta para a **mesma** prévia (não cria outra). |
+| A3 | Na prévia, toque num serviço e faça o **agendamento de demonstração** (nome e WhatsApp inventados). | O formulário é igual ao da cliente (pede nome e WhatsApp), mas nada é gravado: a tela final mostra "Isto é uma demonstração", sem botão de WhatsApp. |
+| A4 | Recarregue a página. Depois toque em **Criar com outro nome** e digite o **mesmo nome** do A1. | Ao recarregar, a página lembra da prévia ("Ativar meu catálogo" / "Ver meu catálogo"). Com o mesmo nome, volta a **mesma** prévia, sem aviso novo no Telegram. |
 | A5 | Toque para **ativar** o plano **Mensal** → paga na Cakto (cartão). Use o seu e-mail. | Checkout da Cakto com "LashAgenda Mensal" e R$ 5,00. Nada de saúde no texto da página de pagamento. |
 | A6 | Depois de pagar, espere. | A Cakto leva para `/ativando`, que mostra "confirmando" e abre o **app sozinha**, já nos **Primeiros passos**. Chega no Telegram "Nova assinatura — Mensal". |
 | A7 | Abra o seu e-mail. | E-mail de **acesso@lashagenda.com**, em português, com o link do app. O link abre o app logado. |
@@ -135,3 +135,21 @@ Use o **aparelho da cliente**, sem login.
 
 O teste do **pixel** ("só dispara na página de vendas") fica para a F15, quando o pixel novo
 for colocado. Até lá, nenhuma página do v2 tem pixel.
+
+---
+
+## Resultados
+
+| Data | Cenários | Resultado / observação |
+|---|---|---|
+| 2026-11-30 | A1–A10 | ok. A10 deu ciclo de login só no app instalado **antigo do v1** (apagado do celular); no navegador, ok. Estúdio de teste em produção: `doniteste` (Mensal, compra real de R$ 5). |
+| 2026-11-30 | A11 | **problema → corrigido:** no app instalado do v2, "Entre para abrir o app" mandava para `/entrar`, que abre **fora** do app (o app só enxerga `/app/<slug>/`); o login acontecia no navegador à parte e o app continuava sem sessão (ciclo). Agora o login é feito dentro do próprio app, e sair da conta no app instalado volta para essa tela. Refazer o A11 no app instalado depois de publicado. |
+
+## Melhorias de UI/UX anotadas (fazer no fim dos testes)
+
+Anotadas durante os testes para não travar o roteiro. Ao terminar os blocos A–G, o agente faz
+todas, uma por vez, no ciclo de sempre ("pode subir pra desenv").
+
+| # | Onde | Melhoria | Situação |
+|---|---|---|---|
+| M1 | Tela de login (`/entrar`) — e, por coerência, onde mais se digita senha (criar acesso em Config → Conta, nova senha) | Botão de "olhinho" no campo de senha para mostrar/esconder o que está sendo digitado | a fazer |

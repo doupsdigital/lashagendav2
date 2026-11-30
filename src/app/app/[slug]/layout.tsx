@@ -1,6 +1,5 @@
 import React from 'react';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getProfessionalSessionSlug, isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { getStudioBySlug, getStudioForProfessionalApp } from '@/lib/studio-service';
@@ -10,6 +9,7 @@ import { BottomNav } from '@/components/app-shell/BottomNav';
 import { WelcomeOnboarding } from '@/components/app-shell/WelcomeOnboarding';
 import { AppPostHogTracker } from '@/components/app-shell/AppPostHogTracker';
 import { LapsedBanner } from '@/components/billing/LapsedBanner';
+import { ProfessionalLoginForm } from '@/components/auth/ProfessionalLoginForm';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -82,25 +82,9 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
     // aparelho vence (90 dias) ou quando o iPhone guarda o app separado do
     // Safari. Leva para o login em vez de um beco sem saída. Não diz se o
     // endereço existe.
-    return (
-      <main className="pro-app-shell min-h-screen flex items-center justify-center p-6 bg-cream text-ink text-center">
-        <div className="max-w-sm w-full p-8 rounded-3xl bg-surface border border-linen shadow-sm" data-app-signed-out>
-          <h1 className="font-serif-pro text-2xl font-bold mb-2">Entre para abrir o app</h1>
-          <p className="text-[13px] text-ink-soft leading-relaxed mb-5">
-            Por segurança, de tempos em tempos o LashAgenda pede para você entrar de novo neste aparelho.
-          </p>
-          <Link
-            href="/entrar"
-            className="flex items-center justify-center w-full h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold"
-          >
-            Entrar com e-mail e senha
-          </Link>
-          <p className="text-xs text-ink-soft leading-relaxed mt-4">
-            Ainda não criou seu e-mail e senha? Abra o link de acesso que chegou no seu e-mail.
-          </p>
-        </div>
-      </main>
-    );
+    // Login aqui mesmo, sem ir para `/entrar`: o app instalado só enxerga
+    // `/app/<slug>/` (ver `ProfessionalLoginForm`).
+    return <ProfessionalLoginForm inApp />;
   }
 
   // Prévia (ainda não pagou) não tem navegação entre abas — só o Início.

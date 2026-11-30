@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { LogIn, Mail, Lock } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { GoogleIcon } from './GoogleIcon';
@@ -19,8 +18,15 @@ async function completeLogin(accessToken: string): Promise<{ success: boolean; m
   return res.json();
 }
 
-export function ProfessionalLoginForm() {
-  const router = useRouter();
+interface ProfessionalLoginFormProps {
+  /** Dentro do app (`/app/[slug]` sem sessão), em vez de mandar para `/entrar`.
+   *  O app instalado só enxerga `/app/<slug>/`: `/entrar` abre fora dele (no
+   *  iPhone, num navegador à parte, com outros cookies) e o login nunca chegava
+   *  ao app — ciclo "Entre para abrir o app" achado nos testes da F14. */
+  inApp?: boolean;
+}
+
+export function ProfessionalLoginForm({ inApp = false }: ProfessionalLoginFormProps) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState<'password' | 'google' | 'forgot' | null>(null);
@@ -75,7 +81,10 @@ export function ProfessionalLoginForm() {
         return;
       }
 
-      router.push(`/app/${result.slug}/inicio`);
+      // Página carregada do zero: navegação interna reaproveitaria a tela
+      // "sem sessão" guardada pelo roteador.
+      window.location.replace(`/app/${result.slug}/inicio`);
+      return;
     } catch {
       setError('Falha na conexão. Tente novamente.');
     } finally {
@@ -104,15 +113,22 @@ export function ProfessionalLoginForm() {
   };
 
   return (
-    <main className="min-h-screen bg-cream text-ink flex items-center justify-center p-6">
-      <div className="max-w-sm w-full p-8 rounded-3xl bg-surface border border-linen shadow-sm space-y-5">
+    <main className={`${inApp ? 'pro-app-shell ' : ''}min-h-screen bg-cream text-ink flex items-center justify-center p-6`}>
+      <div
+        className="max-w-sm w-full p-8 rounded-3xl bg-surface border border-linen shadow-sm space-y-5"
+        {...(inApp ? { 'data-app-signed-out': true } : {})}
+      >
         <div className="text-center">
           <div className="w-14 h-14 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
             <LogIn className="w-6 h-6" />
           </div>
-          <h1 className="font-serif-pro font-bold text-2xl text-ink">Entrar</h1>
-          <p className="text-[13px] text-ink-soft mt-1">
-            {forgot ? 'Vamos mandar um link para você criar uma nova senha' : 'Acesse o seu LashAgenda'}
+          <h1 className="font-serif-pro font-bold text-2xl text-ink">{inApp ? 'Entre para abrir o app' : 'Entrar'}</h1>
+          <p className="text-[13px] text-ink-soft mt-1 leading-relaxed">
+            {forgot
+              ? 'Vamos mandar um link para você criar uma nova senha'
+              : inApp
+                ? 'Por segurança, de tempos em tempos o LashAgenda pede para você entrar de novo neste aparelho.'
+                : 'Acesse o seu LashAgenda'}
           </p>
         </div>
 
