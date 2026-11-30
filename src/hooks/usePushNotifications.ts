@@ -30,6 +30,15 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array<ArrayBuffer> {
   return output;
 }
 
+/** A inscrição existente usa a mesma chave pública? */
+function sameKey(current: ArrayBuffer | null, wanted: Uint8Array): boolean {
+  if (!current) return false;
+  const a = new Uint8Array(current);
+  if (a.length !== wanted.length) return false;
+  for (let i = 0; i < a.length; i++) if (a[i] !== wanted[i]) return false;
+  return true;
+}
+
 /** Gerencia a inscrição de push notifications do navegador atual pro
  *  catálogo. Não decide UI nenhuma — só expõe `permission` e `subscribe()`
  *  pro `PushActivationFlow` usar. */
@@ -46,6 +55,9 @@ export function usePushNotifications(slug: string) {
   // não basta: o botão "Cancelar inscrição" que o Chrome do Android põe nas
   // notificações remove a inscrição sem avisar o app (achado testando).
   const [subscribed, setSubscribed] = useState<boolean | null>(null);
+  // Motivo técnico da última falha ao ativar (F14): aparece pequeno na tela,
+  // para a dona poder mandar no print e o suporte saber o que houve.
+  const [lastError, setLastError] = useState('');
 
   // Relê permissão + inscrição — no mount e toda vez que o app volta pro
   // primeiro plano (a mudança acontece fora do app, na barra de notificações).
@@ -87,15 +99,23 @@ export function usePushNotifications(slug: string) {
     if (!publicKey || permission === 'unsupported') return false;
 
     setSubscribing(true);
+    setLastError('');
     try {
       const result = await Notification.requestPermission();
       setPermission(result);
       if (result !== 'granted') return false;
 
       const registration = await navigator.serviceWorker.ready;
+      const key = urlBase64ToUint8Array(publicKey);
+      // Inscrição antiga feita com OUTRA chave (outro app no mesmo endereço,
+      // ou chave trocada) faz o `subscribe` falhar: sai dela antes (F14).
+      const existing = await registration.pushManager.getSubscription();
+      if (existing && !sameKey(existing.options.applicationServerKey, key)) {
+        await existing.unsubscribe().catch(() => false);
+      }
       const subscription = await registration.pushManager.subscribe({
         userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey),
+        applicationServerKey: key,
       });
 
       const res = await fetch('/api/professional/push-subscribe', {
@@ -103,11 +123,14 @@ export function usePushNotifications(slug: string) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ slug, subscription: subscription.toJSON() }),
       });
-      const json = await res.json();
+      const json = await res.json().catch(() => ({}));
       if (json.success) setSubscribed(true);
+      else setLastError(`servidor ${res.status}${json.message ? ` — ${json.message}` : ''}`);
       return Boolean(json.success);
     } catch (error) {
       console.error('[usePushNotifications] Falha ao assinar:', error);
+      const e = error as { name?: string; message?: string };
+      setLastError(`${e?.name || 'Erro'}: ${e?.message || String(error)}`.slice(0, 160));
       return false;
     } finally {
       setSubscribing(false);
@@ -134,5 +157,5 @@ export function usePushNotifications(slug: string) {
     }
   }, [slug]);
 
-  return { permission, ready, subscribed, subscribing, subscribe, sendTest, available: Boolean(VAPID_PUBLIC_KEY) };
+  return { permission, ready, subscribed, subscribing, subscribe, sendTest, lastError, available: Boolean(VAPID_PUBLIC_KEY) };
 }
