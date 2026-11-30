@@ -42,7 +42,7 @@ export const PushActivationFlow: React.FC<PushActivationFlowProps> = ({
   textClassName = 'text-ink-soft',
   onConfirmed,
 }) => {
-  const { permission, subscribed, subscribing, subscribe, sendTest, available } = usePushNotifications(slug);
+  const { permission, subscribed, subscribing, subscribe, sendTest, lastError, available } = usePushNotifications(slug);
   const { isIOS, isInstalled } = useInstallPrompt();
   const [phase, setPhase] = useState<Phase>('idle');
   const [sendingTest, setSendingTest] = useState(false);
@@ -223,6 +223,7 @@ export const PushActivationFlow: React.FC<PushActivationFlowProps> = ({
         {subscribing || phase === 'activating' ? 'Ativando...' : 'Ativar notificações'}
       </button>
       {(activateError || testProblem) && <p className={textClass}>{activateError || testProblem}</p>}
+      {activateError && lastError && <p className="text-[11px] leading-snug text-ink-faint break-words">Detalhe: {lastError}</p>}
     </div>
   );
 };

@@ -144,6 +144,11 @@ for colocado. Até lá, nenhuma página do v2 tem pixel.
 |---|---|---|
 | 2026-11-30 | A1–A10 | ok. A10 deu ciclo de login só no app instalado **antigo do v1** (apagado do celular); no navegador, ok. Estúdio de teste em produção: `doniteste` (Mensal, compra real de R$ 5). |
 | 2026-11-30 | A11 | **problema → corrigido:** no app instalado do v2, "Entre para abrir o app" mandava para `/entrar`, que abre **fora** do app (o app só enxerga `/app/<slug>/`); o login acontecia no navegador à parte e o app continuava sem sessão (ciclo). Agora o login é feito dentro do próprio app, e sair da conta no app instalado volta para essa tela. Refazer o A11 no app instalado depois de publicado. |
+| 2026-11-30 | A11 (refeito), A12 | ok — login e sair dentro do app instalado, sem ciclo (correção publicada pelo PR #2); link do e-mail de acesso abre o app logado. **Bloco A concluído.** |
+| 2026-11-30 | B1–B3 | ok (B3 = teste da F13: `doniteste.lashagenda.com` abriu no outro aparelho). |
+| — | **B4 pendente** | Testar o QR code quando a dona estiver com outro celular físico. |
+| 2026-11-30 | B5, B6, C1 | ok (almoço 12–13h todos os dias; folga 14/12). App instalado no **Android**. |
+| 2026-11-30 | C2 | **problema → correção publicada, falta refazer:** "Não deu certo ativar neste aparelho" e nenhuma inscrição chegou ao servidor. Provável inscrição antiga do v1 (mesmo endereço, outra chave) guardada no Chrome do Android. Agora o app apaga a inscrição de outra chave antes de ativar e mostra "Detalhe: …" com o motivo se falhar. |
 
 ## Melhorias de UI/UX anotadas (fazer no fim dos testes)
 
@@ -153,3 +158,4 @@ todas, uma por vez, no ciclo de sempre ("pode subir pra desenv").
 | # | Onde | Melhoria | Situação |
 |---|---|---|---|
 | M1 | Tela de login (`/entrar`) — e, por coerência, onde mais se digita senha (criar acesso em Config → Conta, nova senha) | Botão de "olhinho" no campo de senha para mostrar/esconder o que está sendo digitado | a fazer |
+| M2 | Config → Meu negócio | Tirar o item de trocar a foto (que leva para o editor do catálogo); a tela já começa pelo **Nome do estúdio** | a fazer |
