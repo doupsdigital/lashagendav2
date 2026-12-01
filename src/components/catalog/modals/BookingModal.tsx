@@ -448,7 +448,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                     key={d.key}
                     type="button"
                     className={`wizard__dia-chip ${selectedDate === d.key ? 'is-ativo' : ''}`}
-                    onClick={() => setSelectedDate(d.key)}
+                    onClick={() => {
+                      setSelectedDate(d.key);
+                      setSubmitError(null);
+                    }}
                   >
                     <span>{d.weekday}</span>
                     <strong>{d.day}</strong>
@@ -458,6 +461,14 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               </div>
 
               <span className="wizard__label">Horários disponíveis</span>
+              {/* Horário ocupado enquanto ela preenchia (409): volta para cá e
+                  precisa dizer o porquê — antes a mensagem só existia no passo
+                  do contato e ela voltava sem explicação (achado no D7, F14). */}
+              {submitError && (
+                <p className="wizard__erro" role="alert">
+                  {submitError}
+                </p>
+              )}
               {loadingSlots ? (
                 <div className="wizard__vazio">Carregando horários...</div>
               ) : slotsError ? (
@@ -483,6 +494,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                       className={`wizard__slot ${selectedSlot?.startsAt === slot.startsAt ? 'is-ativo' : ''}`}
                       onClick={() => {
                         setSelectedSlot(slot);
+                        setSubmitError(null);
                         setStep('contact');
                       }}
                     >

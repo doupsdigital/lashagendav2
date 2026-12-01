@@ -149,6 +149,9 @@ for colocado. Até lá, nenhuma página do v2 tem pixel.
 | — | **B4 pendente** | Testar o QR code quando a dona estiver com outro celular físico. |
 | 2026-11-30 | B5, B6, C1 | ok (almoço 12–13h todos os dias; folga 14/12). App instalado no **Android**. |
 | 2026-11-30 | C2 | **problema → correção publicada, falta refazer:** "Não deu certo ativar neste aparelho" e nenhuma inscrição chegou ao servidor. Provável inscrição antiga do v1 (mesmo endereço, outra chave) guardada no Chrome do Android. Agora o app apaga a inscrição de outra chave antes de ativar e mostra "Detalhe: …" com o motivo se falhar. |
+| 2026-11-30 | C2 (refeito) | **pendente — testar em outro celular.** Erro agora: `AbortError: Registration failed - push service error` (o serviço de notificações do Google recusa o registro). Não é o app: chave de produção válida, em par com a privada e igual à publicada; o **StudioMenu também falha** no mesmo aparelho (POCO X6, Chrome). Já tentado: limpar dados do site, 5G, sem DNS privado/VPN, data/hora automáticas, Chrome e Play Services atualizados, reiniciar, autostart/bateria sem restrição, cache do Play Services. Com o C2, o D1 (notificação chegar) também fica pendente para outro aparelho. |
+| 2026-12-01 | D1–D6 | ok (D1 sem a parte da notificação; D6: sem botão de cancelar com menos de 24h). |
+| 2026-12-01 | D7 | **problema → corrigido, refazer em produção:** a segunda aba não conseguiu agendar o horário já ocupado (certo), mas voltou para os horários **sem mensagem**. A mensagem "Esse horário não está mais disponível…" só aparecia no passo do contato; agora aparece na tela de horários. |
 
 ## Melhorias de UI/UX anotadas (fazer no fim dos testes)
 
