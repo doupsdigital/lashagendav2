@@ -105,6 +105,10 @@ export async function revokeClientConsent(studioId: string, clientId: string): P
  *  da técnica e QUANTOS pontos de atenção de saúde — nunca o texto. */
 export interface SheetHighlight {
   summary: string | null;
+  /** Campos da ficha técnica preenchidos (qualquer um). Sem resumo — nenhum
+   *  dos campos de preferência —, a agenda mostra "N itens" em vez de "não
+   *  preenchida" (achado no teste F4 da F14). */
+  technicalFilled: number;
   healthAlerts: number;
 }
 
@@ -126,9 +130,11 @@ export async function getSheetHighlights(studioId: string, clientIds: string[]):
       continue;
     }
     for (const row of (data || []) as Record<string, unknown>[]) {
-      const summary = technicalSummary(readTechnical(row.technical));
+      const technical = readTechnical(row.technical);
+      const summary = technicalSummary(technical);
+      const technicalFilled = countTechnicalFilled(technical);
       const healthAlerts = row.consent_at ? countHealthAlerts(readHealth(row.health)) : 0;
-      if (summary || healthAlerts > 0) out[row.client_id as string] = { summary, healthAlerts };
+      if (summary || technicalFilled > 0 || healthAlerts > 0) out[row.client_id as string] = { summary, technicalFilled, healthAlerts };
     }
   }
   return out;
