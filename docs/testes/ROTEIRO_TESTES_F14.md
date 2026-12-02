@@ -155,7 +155,9 @@ for colocado. Até lá, nenhuma página do v2 tem pixel.
 | 2026-12-01 | D7 (refeito), D8, D9 | ok — aviso do horário ocupado em produção (PR #4); mesma cliente com WhatsApp em outro formato; antecedência de 2h e janela de 60 dias. **Bloco D concluído** (D1 sem a notificação — pendente com o C2). |
 | 2026-12-01 | E1–E8 | ok (manual com 2 serviços soma a duração; choque barrado; fora do expediente pede confirmação; remarcar atualiza o link da cliente; concluir com desconto; falta; trancar/destrancar; dia e mês). **Bloco E concluído.** |
 | 2026-12-02 | F1–F5 | ok (busca por nome e WhatsApp; histórico e atendimento antigo; ficha em menos de 2 min; resumo no agendamento; retirar a autorização apaga a saúde). |
-| 2026-12-02 | Ficha no agendamento | **ajuste pedido pela dona → corrigido, conferir em produção:** o cartão da ficha no agendamento dizia "Ficha técnica ainda não preenchida" quando ela preenchia só campos fora do resumo (formato do olho, retenção, observações…). Agora mostra "Ficha técnica: N itens preenchidos"; o resumo continua quando há técnica/mapping/curvatura/comprimento/efeito. |
+| 2026-12-02 | Ficha no agendamento | **ajuste pedido pela dona → corrigido e conferido em produção:** o cartão da ficha no agendamento dizia "Ficha técnica ainda não preenchida" quando ela preenchia só campos fora do resumo (formato do olho, retenção, observações…). Agora mostra "Ficha técnica: N itens preenchidos"; o resumo continua quando há técnica/mapping/curvatura/comprimento/efeito. |
+| 2026-12-02 | F6 | ok — nada da ficha aparece no catálogo nem no link do agendamento da cliente. |
+| 2026-12-02 | F7 | ok — Início e Relatórios (hoje/mês) batem com os blocos D e E. **Bloco F concluído.** |
 
 ## Melhorias de UI/UX anotadas (fazer no fim dos testes)
 
