@@ -192,7 +192,10 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
           >
             <ClipboardList className="w-5 h-5 text-rose-600 shrink-0" />
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold text-ink">{sheet?.summary || 'Ficha técnica ainda não preenchida'}</span>
+              <span className="block text-sm font-semibold text-ink">{sheet?.summary ||
+                  (sheet && sheet.technicalFilled > 0
+                    ? `Ficha técnica: ${sheet.technicalFilled} ${sheet.technicalFilled === 1 ? 'item preenchido' : 'itens preenchidos'}`
+                    : 'Ficha técnica ainda não preenchida')}</span>
               {sheet && sheet.healthAlerts > 0 && (
                 <span className="flex items-center gap-1 text-sm font-semibold text-amber-700">
                   <AlertTriangle className="w-4 h-4 shrink-0" /> Saúde: {sheet.healthAlerts}{' '}

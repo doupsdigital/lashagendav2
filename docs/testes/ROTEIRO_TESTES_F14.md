@@ -152,6 +152,10 @@ for colocado. Até lá, nenhuma página do v2 tem pixel.
 | 2026-11-30 | C2 (refeito) | **pendente — testar em outro celular.** Erro agora: `AbortError: Registration failed - push service error` (o serviço de notificações do Google recusa o registro). Não é o app: chave de produção válida, em par com a privada e igual à publicada; o **StudioMenu também falha** no mesmo aparelho (POCO X6, Chrome). Já tentado: limpar dados do site, 5G, sem DNS privado/VPN, data/hora automáticas, Chrome e Play Services atualizados, reiniciar, autostart/bateria sem restrição, cache do Play Services. Com o C2, o D1 (notificação chegar) também fica pendente para outro aparelho. |
 | 2026-12-01 | D1–D6 | ok (D1 sem a parte da notificação; D6: sem botão de cancelar com menos de 24h). |
 | 2026-12-01 | D7 | **problema → corrigido, refazer em produção:** a segunda aba não conseguiu agendar o horário já ocupado (certo), mas voltou para os horários **sem mensagem**. A mensagem "Esse horário não está mais disponível…" só aparecia no passo do contato; agora aparece na tela de horários. |
+| 2026-12-01 | D7 (refeito), D8, D9 | ok — aviso do horário ocupado em produção (PR #4); mesma cliente com WhatsApp em outro formato; antecedência de 2h e janela de 60 dias. **Bloco D concluído** (D1 sem a notificação — pendente com o C2). |
+| 2026-12-01 | E1–E8 | ok (manual com 2 serviços soma a duração; choque barrado; fora do expediente pede confirmação; remarcar atualiza o link da cliente; concluir com desconto; falta; trancar/destrancar; dia e mês). **Bloco E concluído.** |
+| 2026-12-02 | F1–F5 | ok (busca por nome e WhatsApp; histórico e atendimento antigo; ficha em menos de 2 min; resumo no agendamento; retirar a autorização apaga a saúde). |
+| 2026-12-02 | Ficha no agendamento | **ajuste pedido pela dona → corrigido, conferir em produção:** o cartão da ficha no agendamento dizia "Ficha técnica ainda não preenchida" quando ela preenchia só campos fora do resumo (formato do olho, retenção, observações…). Agora mostra "Ficha técnica: N itens preenchidos"; o resumo continua quando há técnica/mapping/curvatura/comprimento/efeito. |
 
 ## Melhorias de UI/UX anotadas (fazer no fim dos testes)
 
@@ -162,3 +166,5 @@ todas, uma por vez, no ciclo de sempre ("pode subir pra desenv").
 |---|---|---|---|
 | M1 | Tela de login (`/entrar`) — e, por coerência, onde mais se digita senha (criar acesso em Config → Conta, nova senha) | Botão de "olhinho" no campo de senha para mostrar/esconder o que está sendo digitado | a fazer |
 | M2 | Config → Meu negócio | Tirar o item de trocar a foto (que leva para o editor do catálogo); a tela já começa pelo **Nome do estúdio** | a fazer |
+| M3 | Agenda → novo agendamento manual (escolher a cliente) | Não abrir a lista de clientes já expandida com todas; mostrar só o campo de busca e ir sugerindo as clientes conforme ela digita as letras (com muitas clientes, a lista inteira fica ruim) | a fazer |
+| M4 | Agenda → visão de mês | Poder ver em **paisagem** (celular deitado) para enxergar melhor o mês. Hoje o app instalado está travado em retrato (`orientation: portrait` no manifest de `/app/[slug]`); precisa liberar a rotação e ajustar o layout do mês para a tela deitada | a fazer |
