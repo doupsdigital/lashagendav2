@@ -169,6 +169,10 @@ export default function PrivacidadePage() {
             Dúvidas ou pedidos sobre dados:{' '}
             <a href={supportUrl} target="_blank" rel="noopener noreferrer" className="font-semibold text-rose-600 underline underline-offset-2">
               WhatsApp do suporte do LashAgenda
+            </a>{' '}
+            ou pelo e-mail{' '}
+            <a href="mailto:doupsdigital@gmail.com" className="font-semibold text-rose-600 underline underline-offset-2">
+              doupsdigital@gmail.com
             </a>
             .
           </p>
