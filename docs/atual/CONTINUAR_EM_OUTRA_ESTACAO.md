@@ -86,7 +86,10 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
 verdade). Não rode script que apaga ou altera dados de produção sem ela pedir explicitamente; para
 limpar estúdios de teste, prefira o admin (`/admin` → Estúdios → "Apagar tudo dela?").
 
-## 6. Login com Google (pendente — guiar um passo por vez)
+## 6. Login com Google — **feito em 2026-12-03** (projeto `LashAgendaV2`, app Em produção)
+
+Falta: página `www.lashagenda.com/privacidade` (o endereço já está no Branding do Google, a página
+ainda não existe), teste no iPhone e vínculo pelo botão. Passos usados, para referência:
 
 Ela precisa de uma estação com acesso à conta Google que será dona do projeto no Google Cloud.
 
