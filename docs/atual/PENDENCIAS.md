@@ -3,6 +3,8 @@
 Testes da F14 que ficaram para depois porque precisam de **outro celular** ou de um **iPhone**.
 O resto do roteiro (`docs/testes/ROTEIRO_TESTES_F14.md`) já passou em produção.
 
+Os testes usam o estúdio **`doniteste`**, o estúdio de teste permanente em produção. Ele não deve ser apagado.
+
 **Como usar:** num chat novo, peça ao agente para ler `CLAUDE.md`, depois
 `docs/atual/CONTINUAR_EM_OUTRA_ESTACAO.md` e depois este arquivo, e para te guiar **um passo por
 vez**. Quando um item passar, marque como feito aqui e no roteiro (tabela "Resultados").

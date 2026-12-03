@@ -84,6 +84,10 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
 4. Anote no `ESTADO_ATUAL` o que foi testado/corrigido. Quando o roteiro inteiro passar, a F14
    fecha (marco M4) — atualize a tabela do plano.
 
+**Estúdio de teste permanente em produção: `doniteste`** (login doni.ddrs, decisão da dona em
+2026-12-03). Ela testa o produto em produção com ele sempre — **nunca apagar**. Fica "Liberado à mão"
+no admin (não vence e não conta como pagante em Números).
+
 **Cuidado com produção:** a produção tem dados reais (a assinatura de teste dela, logo clientes de
 verdade). Não rode script que apaga ou altera dados de produção sem ela pedir explicitamente; para
 limpar estúdios de teste, prefira o admin (`/admin` → Estúdios → "Apagar tudo dela?").
