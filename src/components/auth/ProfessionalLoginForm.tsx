@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { LogIn, Mail, Lock } from 'lucide-react';
+import { LogIn, Mail } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { GoogleIcon } from './GoogleIcon';
+import { PasswordInput } from './PasswordInput';
 
 /** Troca uma sessão do Supabase Auth (já estabelecida no client) pelo cookie
  *  de sessão do app (`sm_pro_session`) e redireciona pro Início do catálogo
@@ -188,17 +189,15 @@ export function ProfessionalLoginForm({ inApp = false }: ProfessionalLoginFormPr
               className="w-full h-11 rounded-xl bg-cream border border-linen pl-9 pr-3 text-[15px] text-ink placeholder:text-ink-faint"
             />
           </div>
-          <div className="relative">
-            <Lock className="w-4 h-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="password"
-              required
-              placeholder="Sua senha"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full h-11 rounded-xl bg-cream border border-linen pl-9 pr-3 text-[15px] text-ink placeholder:text-ink-faint"
-            />
-          </div>
+          <PasswordInput
+            withLockIcon
+            required
+            autoComplete="current-password"
+            placeholder="Sua senha"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="w-full h-11 rounded-xl bg-cream border border-linen pl-9 text-[15px] text-ink placeholder:text-ink-faint"
+          />
           <button
             type="button"
             onClick={() => {

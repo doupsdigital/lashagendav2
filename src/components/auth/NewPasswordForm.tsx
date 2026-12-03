@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { KeyRound, Lock } from 'lucide-react';
+import { KeyRound } from 'lucide-react';
 import { PASSWORD_MIN, passwordProblem } from '@/lib/auth/access-rules';
+import { PasswordInput } from './PasswordInput';
 
 /** Formulário da nova senha (F11.6). Grava pelo servidor
  *  (`/api/auth/password-update`), que já abre o app. */
@@ -80,32 +81,26 @@ export function NewPasswordForm({ tokenHash }: { tokenHash: string }) {
           </div>
         ) : (
           <form onSubmit={submit} className="flex flex-col gap-3">
-            <div className="relative">
-              <Lock className="w-4 h-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                required
-                autoFocus
-                autoComplete="new-password"
-                minLength={PASSWORD_MIN}
-                placeholder={`Nova senha (mínimo ${PASSWORD_MIN})`}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-11 rounded-xl bg-cream border border-linen pl-9 pr-3 text-base text-ink placeholder:text-ink-faint"
-              />
-            </div>
-            <div className="relative">
-              <Lock className="w-4 h-4 text-ink-faint absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="password"
-                required
-                autoComplete="new-password"
-                placeholder="Repita a senha nova"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                className="w-full h-11 rounded-xl bg-cream border border-linen pl-9 pr-3 text-base text-ink placeholder:text-ink-faint"
-              />
-            </div>
+            <PasswordInput
+              withLockIcon
+              required
+              autoFocus
+              autoComplete="new-password"
+              minLength={PASSWORD_MIN}
+              placeholder={`Nova senha (mínimo ${PASSWORD_MIN})`}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full h-11 rounded-xl bg-cream border border-linen pl-9 text-base text-ink placeholder:text-ink-faint"
+            />
+            <PasswordInput
+              withLockIcon
+              required
+              autoComplete="new-password"
+              placeholder="Repita a senha nova"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+              className="w-full h-11 rounded-xl bg-cream border border-linen pl-9 text-base text-ink placeholder:text-ink-faint"
+            />
             {error && <p className="text-[13px] text-rose-600">{error}</p>}
             <button
               type="submit"

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { CheckCircle2, KeyRound, LogOut } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 import { GoogleIcon } from '@/components/auth/GoogleIcon';
+import { PasswordInput } from '@/components/auth/PasswordInput';
 import { PASSWORD_MIN, passwordProblem } from '@/lib/auth/access-rules';
 
 interface AccountSectionProps {
@@ -219,15 +220,14 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
             onChange={(e) => setEmail(e.target.value)}
             className="h-12 rounded-xl bg-surface border border-linen px-3 text-base text-ink placeholder:text-ink-faint"
           />
-          <input
-            type="password"
+          <PasswordInput
             required
             minLength={PASSWORD_MIN}
             autoComplete="new-password"
             placeholder={`Crie uma senha (mínimo ${PASSWORD_MIN})`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="h-12 rounded-xl bg-surface border border-linen px-3 text-base text-ink placeholder:text-ink-faint"
+            className="w-full h-12 rounded-xl bg-surface border border-linen pl-3 text-base text-ink placeholder:text-ink-faint"
           />
           {error && <p className="text-sm text-rose-600">{error}</p>}
           <button
