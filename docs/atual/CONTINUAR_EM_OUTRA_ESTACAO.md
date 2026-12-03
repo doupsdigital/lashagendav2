@@ -25,8 +25,10 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
 - **Andamento (2026-12-02):** blocos A a F feitos e correções em produção (PRs #2 a #5).
   Pendentes: B4 (QR) e C2/D1 (notificação — erro "push service error" no celular dela; refazer
   com outro celular). Melhorias de UI/UX M1–M4 anotadas no fim do roteiro, para o fim dos testes.
-- **Próxima tarefa (estação de casa):** configurar o **login com Google** — seção 6 abaixo, um
-  passo por vez. Depois: bloco G do roteiro, e o bloco H (testa o Google).
+- **Pendências de teste (outro celular / iPhone):** [`PENDENCIAS.md`](PENDENCIAS.md).
+- **Andamento (2026-12-03):** blocos G e H feitos (H no Android), login com Google em produção,
+  melhorias M1–M4 em produção (PRs #7 a #10). **Próximo: bloco I** do roteiro. A F15 vem depois de
+  outra tarefa que a dona vai definir.
 - **Falta da F13:** login com Google (seção 6), pixel novo (só se ela quiser anúncio — é da F15).
 - **No fim:** preços reais na Cakto, limpeza dos estúdios de teste, destino do `lashagenda-v0`
   (bloco I do roteiro).
