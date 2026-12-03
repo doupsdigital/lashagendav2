@@ -168,6 +168,7 @@ for colocado. Até lá, nenhuma página do v2 tem pixel.
 | 2026-12-03 | G7 | ok — desativar põe o catálogo em pausa; reativar devolve. |
 | 2026-12-03 | G8 | ok — o admin abre o app dela já por dentro (suporte). **Bloco G concluído.** |
 | 2026-12-03 | I1 | **em aberto:** o Anual foi para R$ 197 sem problema. O Mensal não salva os R$ 22,90: a Cakto tirou o "Pix Automático" da conta (nem produto novo oferece mais), e o produto antigo guarda o `pix_auto` → erro "Métodos de pagamento inválidos: pix_auto". A dona abriu chamado no suporte da Cakto; o Mensal segue a R$ 5,00 até lá. Se precisar recriar o produto: trocar `CAKTO_PRODUCT_MAP` e `NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL` na Vercel (Production), página de obrigado e webhook. |
+| 2026-12-03 | I1 (resposta da Cakto) | O suporte confirmou: o Pix Automático está **fora do ar do lado da Cakto**; quando voltar, a opção reaparece e o Mensal salva com R$ 22,90. Nada a mudar na conta nem no app — só aguardar o aviso deles e então trocar o preço. |
 | 2026-12-03 | I2 | Em produção só existe o estúdio `doniteste`, que **fica como estúdio de teste permanente** (decisão da dona). Apagado no Supabase Auth o login solto da conta Google 2 (sem estúdio). A assinatura de teste já tinha sido cancelada pelo reembolso do G3. |
 | 2026-12-03 | I3 | Projeto `lashagenda-v0` (v1) **apagado** da Vercel pela dona. O `doniteste` ficou "Liberado à mão" no admin. |
 | — | **Pendências em casa** | B4, C2/D1 e os dois do Google estão em `docs/atual/PENDENCIAS.md`. |
