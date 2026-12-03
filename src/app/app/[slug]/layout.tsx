@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import { getProfessionalSessionSlug, isProfessionalRequestAuthorized } from '@/lib/professional-session';
@@ -6,6 +6,7 @@ import { getStudioBySlug, getStudioForProfessionalApp } from '@/lib/studio-servi
 import { PRODUCTION_DOMAIN } from '@/lib/public-url';
 import { ServiceWorkerRegister } from '@/components/app-shell/ServiceWorkerRegister';
 import { BottomNav } from '@/components/app-shell/BottomNav';
+import { OrientationLock } from '@/components/app-shell/OrientationLock';
 import { WelcomeOnboarding } from '@/components/app-shell/WelcomeOnboarding';
 import { AppPostHogTracker } from '@/components/app-shell/AppPostHogTracker';
 import { LapsedBanner } from '@/components/billing/LapsedBanner';
@@ -97,6 +98,9 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
   return (
     <div className={`pro-app-shell min-h-screen bg-cream text-ink font-body-pro ${showNav ? 'pb-20' : ''}`}>
       <ServiceWorkerRegister />
+      <Suspense fallback={null}>
+        <OrientationLock />
+      </Suspense>
       {studio && (
         <AppPostHogTracker
           slug={slug}

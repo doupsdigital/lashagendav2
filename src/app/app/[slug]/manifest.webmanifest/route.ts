@@ -25,7 +25,9 @@ export async function GET(_request: Request, { params }: RouteParams) {
       start_url: `/app/${slug}`,
       scope: `/app/${slug}/`,
       display: 'standalone',
-      orientation: 'portrait',
+      // Solto para a visão Mês poder ficar deitada (M4 da F14); as outras
+      // telas voltam a travar em retrato pelo `OrientationLock`.
+      orientation: 'any',
       lang: 'pt-BR',
       // Cor média das bordas do ícone (icon-512.png) — não o cinza-claro do
       // app em si. É essa cor que aparece atrás do ícone na splash screen
