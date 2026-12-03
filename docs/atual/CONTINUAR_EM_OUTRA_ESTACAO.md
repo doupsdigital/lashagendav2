@@ -22,6 +22,11 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
   `lashagendav2-prod`. O v1 saiu do ar (projeto `lashagenda-v0` ficou sem domínio).
 - **Fase atual: F14 — testes finais.** A dona executa o roteiro **em produção** e manda, por
   cenário, "ok" ou "problema". O agente corrige.
+- **Andamento (2026-12-02):** blocos A a F feitos e correções em produção (PRs #2 a #5).
+  Pendentes: B4 (QR) e C2/D1 (notificação — erro "push service error" no celular dela; refazer
+  com outro celular). Melhorias de UI/UX M1–M4 anotadas no fim do roteiro, para o fim dos testes.
+- **Próxima tarefa (estação de casa):** configurar o **login com Google** — seção 6 abaixo, um
+  passo por vez. Depois: bloco G do roteiro, e o bloco H (testa o Google).
 - **Falta da F13:** login com Google (seção 6), pixel novo (só se ela quiser anúncio — é da F15).
 - **No fim:** preços reais na Cakto, limpeza dos estúdios de teste, destino do `lashagenda-v0`
   (bloco I do roteiro).
@@ -81,7 +86,10 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
 verdade). Não rode script que apaga ou altera dados de produção sem ela pedir explicitamente; para
 limpar estúdios de teste, prefira o admin (`/admin` → Estúdios → "Apagar tudo dela?").
 
-## 6. Login com Google (pendente — guiar um passo por vez)
+## 6. Login com Google — **feito em 2026-12-03** (projeto `LashAgendaV2`, app Em produção)
+
+Página `www.lashagenda.com/privacidade` criada em 2026-12-03 (endereço já no Branding do Google).
+Falta: teste no iPhone e vínculo pelo botão. Passos usados, para referência:
 
 Ela precisa de uma estação com acesso à conta Google que será dona do projeto no Google Cloud.
 
