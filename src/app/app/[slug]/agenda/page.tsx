@@ -169,7 +169,7 @@ export default async function AgendaPage({ params, searchParams }: AgendaPagePro
     <>
       <PageTitleBar title="Agenda" icon={<Calendar className="w-5 h-5 text-ink-soft" />} slug={slug} />
       {bookingEnabled && <MarkAgendaVisited slug={slug} />}
-      <main className="relative max-w-md mx-auto px-5 pt-6 pb-6 flex flex-col gap-5">
+      <main className={`relative max-w-md mx-auto px-5 pt-6 pb-6 flex flex-col gap-5 ${view === 'mes' ? '[@media(orientation:landscape)_and_(max-height:600px)]:max-w-4xl' : ''}`}>
       <div className={bookingEnabled ? 'flex flex-col gap-5' : 'flex flex-col gap-5 pointer-events-none select-none blur-sm opacity-60'}>
         <GradientHeader showSparkles={false}>
           <div className="flex items-center justify-between gap-3">
