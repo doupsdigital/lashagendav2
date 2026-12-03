@@ -21,6 +21,7 @@ export const RESERVED_SLUGS = [
   'ajuda',
   'blog',
   'status',
+  'privacidade',
   // Rotas curtas e pastas do app
   'a',
   'c',

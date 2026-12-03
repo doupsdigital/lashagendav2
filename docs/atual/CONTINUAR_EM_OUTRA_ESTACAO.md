@@ -88,8 +88,8 @@ limpar estúdios de teste, prefira o admin (`/admin` → Estúdios → "Apagar t
 
 ## 6. Login com Google — **feito em 2026-12-03** (projeto `LashAgendaV2`, app Em produção)
 
-Falta: página `www.lashagenda.com/privacidade` (o endereço já está no Branding do Google, a página
-ainda não existe), teste no iPhone e vínculo pelo botão. Passos usados, para referência:
+Página `www.lashagenda.com/privacidade` criada em 2026-12-03 (endereço já no Branding do Google).
+Falta: teste no iPhone e vínculo pelo botão. Passos usados, para referência:
 
 Ela precisa de uma estação com acesso à conta Google que será dona do projeto no Google Cloud.
 
