@@ -61,9 +61,17 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
   /** Servidor avisou: fora do expediente ou trancado — encaixar mesmo assim? */
   const [needsConfirm, setNeedsConfirm] = useState<string | null>(null);
 
-  // Busca de clientes (com pausa curta para não buscar a cada tecla).
+  // Busca de clientes (com pausa curta para não buscar a cada tecla). Só
+  // depois que ela digita (M3 da F14): campo vazio não lista ninguém — com
+  // muitas clientes, a lista aberta de cara atrapalhava.
+  const hasQuery = query.trim().length > 0;
   useEffect(() => {
     if (clientMode !== 'search') return;
+    if (!hasQuery) {
+      setResults([]);
+      setSearching(false);
+      return;
+    }
     let active = true;
     const timer = setTimeout(async () => {
       setSearching(true);
@@ -81,7 +89,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
       active = false;
       clearTimeout(timer);
     };
-  }, [query, clientMode, slug]);
+  }, [query, hasQuery, clientMode, slug]);
 
   const serviceById = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);
 
@@ -267,14 +275,14 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
                   <input
                     type="text"
                     autoComplete="off"
-                    placeholder="Buscar por nome ou WhatsApp"
+                    placeholder="Digite o nome ou o WhatsApp"
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     className={`${inputClass} w-full pl-9`}
                   />
                 </div>
                 <div className="rounded-xl border border-linen divide-y divide-linen overflow-hidden">
-                  {results.map((c) => (
+                  {hasQuery && results.map((c) => (
                     <button
                       key={c.id}
                       type="button"
@@ -289,8 +297,8 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
                       <span className="text-[13px] text-ink-faint shrink-0">{c.whatsapp ? formatPhoneBR(c.whatsapp) : ''}</span>
                     </button>
                   ))}
-                  {!searching && results.length === 0 && (
-                    <p className="px-3.5 py-2.5 text-[13px] text-ink-faint">{query.trim() ? 'Nenhuma cliente encontrada.' : 'Nenhuma cliente cadastrada ainda.'}</p>
+                  {hasQuery && !searching && results.length === 0 && (
+                    <p className="px-3.5 py-2.5 text-[13px] text-ink-faint">Nenhuma cliente encontrada.</p>
                   )}
                   <button
                     type="button"
