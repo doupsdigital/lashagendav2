@@ -12,13 +12,12 @@ export interface BusinessProfile {
   instagram: string;
   address: string;
   maps_url: string;
-  avatar_url: string | null;
 }
 
 export async function getBusinessProfile(studioId: string): Promise<BusinessProfile | null> {
   const { data, error } = await supabaseAdmin
     .from('studios')
-    .select('owner_name, studio_name, whatsapp, instagram, address, maps_url, avatar_url')
+    .select('owner_name, studio_name, whatsapp, instagram, address, maps_url')
     .eq('id', studioId)
     .maybeSingle();
   if (error) console.error('[business-service] leitura:', error.message);
@@ -30,7 +29,6 @@ export async function getBusinessProfile(studioId: string): Promise<BusinessProf
     instagram: (data.instagram || '').replace(/^@/, ''),
     address: data.address || '',
     maps_url: data.maps_url || '',
-    avatar_url: data.avatar_url || null,
   };
 }
 

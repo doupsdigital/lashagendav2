@@ -177,7 +177,7 @@ todas, uma por vez, no ciclo de sempre ("pode subir pra desenv").
 
 | # | Onde | Melhoria | Situação |
 |---|---|---|---|
-| M1 | Tela de login (`/entrar`) — e, por coerência, onde mais se digita senha (criar acesso em Config → Conta, nova senha) | Botão de "olhinho" no campo de senha para mostrar/esconder o que está sendo digitado | feito em 2026-12-03 (componente `PasswordInput`: login, nova senha — os 2 campos — e criar acesso em Config → Conta); testado no local pela dona; conferir em produção |
-| M2 | Config → Meu negócio | Tirar o item de trocar a foto (que leva para o editor do catálogo); a tela já começa pelo **Nome do estúdio** | a fazer |
+| M1 | Tela de login (`/entrar`) — e, por coerência, onde mais se digita senha (criar acesso em Config → Conta, nova senha) | Botão de "olhinho" no campo de senha para mostrar/esconder o que está sendo digitado | feito em 2026-12-03 (componente `PasswordInput`: login, nova senha — os 2 campos — e criar acesso em Config → Conta); testado no local e em produção pela dona (PR #7) |
+| M2 | Config → Meu negócio | Tirar o item de trocar a foto (que leva para o editor do catálogo); a tela já começa pelo **Nome do estúdio** | feito em 2026-12-03 (saiu o bloco "Sua foto / Trocar no editor do catálogo"; a seção começa em "Seu nome" e logo depois "Nome do estúdio"); testado no local pela dona; conferir em produção |
 | M3 | Agenda → novo agendamento manual (escolher a cliente) | Não abrir a lista de clientes já expandida com todas; mostrar só o campo de busca e ir sugerindo as clientes conforme ela digita as letras (com muitas clientes, a lista inteira fica ruim) | a fazer |
 | M4 | Agenda → visão de mês | Poder ver em **paisagem** (celular deitado) para enxergar melhor o mês. Hoje o app instalado está travado em retrato (`orientation: portrait` no manifest de `/app/[slug]`); precisa liberar a rotação e ajustar o layout do mês para a tela deitada | a fazer |

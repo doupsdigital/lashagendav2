@@ -1,9 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Check, ImageIcon } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { formatPhoneBR } from '@/lib/format';
 import { MAX_ADDRESS, MAX_OWNER_NAME, MAX_STUDIO_NAME } from '@/lib/studio/business-profile';
 import type { BusinessProfile } from '@/lib/studio/business-service';
@@ -20,7 +19,7 @@ const inputCls =
 
 /** "Meu negócio" (F10.1): os dados do estúdio que aparecem no catálogo. É o
  *  mesmo dado que o editor do catálogo mexe — mudar aqui muda lá. A foto
- *  continua sendo trocada no editor (lá tem o recorte e o envio). */
+ *  fica só no editor do catálogo (M2 da F14: o atalho para lá saiu daqui). */
 export const BusinessSection: React.FC<BusinessSectionProps> = ({ slug, initial }) => {
   const router = useRouter();
   const [form, setForm] = useState<Record<FieldKey, string>>({
@@ -92,23 +91,6 @@ export const BusinessSection: React.FC<BusinessSectionProps> = ({ slug, initial 
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <div className="w-14 h-14 rounded-full bg-rose-100 overflow-hidden flex items-center justify-center shrink-0 border border-linen">
-          {initial.avatar_url ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={initial.avatar_url} alt="" className="w-full h-full object-cover" />
-          ) : (
-            <ImageIcon className="w-6 h-6 text-rose-400" />
-          )}
-        </div>
-        <div className="min-w-0">
-          <p className="text-[15px] font-semibold text-ink">Sua foto</p>
-          <Link href={`/app/${slug}/catalogo`} className="text-[14px] font-bold text-rose-600">
-            Trocar no editor do catálogo
-          </Link>
-        </div>
-      </div>
-
       {field(
         'owner_name',
         'Seu nome',
