@@ -52,7 +52,7 @@ export function canceledMessage(input: { name: string | null; slug: string; paid
 }
 
 export function renewalRefusedMessage(input: { name: string | null; slug: string; paidUntil: string | null }): string {
-  return `⏳ Renovação recusada (cartão)\n\n${studioLine(input.name, input.slug)}\n📅 Acesso até ${brDate(input.paidUntil)} + folga`;
+  return `⏳ Renovação recusada (mensal)\n\n${studioLine(input.name, input.slug)}\n📅 Acesso até ${brDate(input.paidUntil)} + folga`;
 }
 
 export function revokedMessage(input: { kind: 'refund' | 'chargeback'; name: string | null; slug: string; at: Date }): string {

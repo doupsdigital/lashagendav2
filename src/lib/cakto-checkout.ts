@@ -7,7 +7,7 @@
  *  F11.2: os links vêm de variáveis de ambiente públicas, para o ambiente de
  *  teste (produtos de teste da Cakto) e a produção (produtos reais, F13)
  *  usarem produtos diferentes sem mudar código:
- *    NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL — R$ 22,90/mês, assinatura no cartão
+ *    NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL — R$ 22,90/mês, assinatura (cartão ou Pix — U1)
  *    NEXT_PUBLIC_CAKTO_CHECKOUT_ANUAL  — R$ 197/ano, Pix, pagamento único
  *  Sem a variável, o botão de assinar daquele plano não leva a lugar nenhum.
  *  (As referências são literais de propósito: o Next só embute no navegador

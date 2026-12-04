@@ -73,7 +73,7 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
         className="h-12 rounded-xl border-2 border-rose-600 text-rose-600 text-[15px] font-bold flex items-center justify-center gap-2"
       >
         <CreditCard className="w-4 h-4" />
-        Mensal no cartão · R$ {brl(CAKTO_MENSAL_PRICE)}
+        Mensal no cartão ou Pix · R$ {brl(CAKTO_MENSAL_PRICE)}
       </a>
     </div>
   );
@@ -96,13 +96,13 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
     );
   }
 
-  // Renovação do cartão recusada (ainda dentro da folga).
+  // Renovação do mensal não paga/recusada (ainda dentro da folga).
   if (status === 'suspended') {
     return (
       <div className="rounded-2xl p-5 bg-amber-50 border-2 border-amber-300">
         <p className="flex items-center gap-2 font-bold text-[17px] text-amber-900">
           <AlertTriangle className="w-5 h-5" />
-          A renovação no cartão não passou
+          O pagamento da mensalidade não passou
         </p>
         <p className="text-[15px] text-amber-900/80 mt-1.5 leading-relaxed">
           Seu LashAgenda continua funcionando até {formatDate(new Date(paidUntilMs + GRACE_MS).toISOString(), false)}. Pra não parar, ative de novo:
@@ -140,7 +140,7 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
           <p className="text-sm text-ink-soft mt-0.5">
             {isAnual
               ? `Pago até ${untilLabel} · Pix, não renova sozinho`
-              : `R$ ${brl(CAKTO_MENSAL_PRICE)}/mês no cartão · renova por volta de ${paidUntil ? formatDate(paidUntil, false) : ''}`}
+              : `R$ ${brl(CAKTO_MENSAL_PRICE)}/mês · renova por volta de ${paidUntil ? formatDate(paidUntil, false) : ''}`}
           </p>
         </div>
       </div>

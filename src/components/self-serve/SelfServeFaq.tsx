@@ -21,7 +21,7 @@ const ITEMS = [
   },
   {
     q: 'Qual a diferença entre o anual e o mensal?',
-    a: 'Os dois têm tudo. No anual você paga uma vez no Pix e sai mais barato por mês. No mensal você paga no cartão todo mês e pode cancelar quando quiser.',
+    a: 'Os dois têm tudo. No anual você paga uma vez no Pix e sai mais barato por mês. No mensal você paga todo mês, no cartão ou no Pix, e pode cancelar quando quiser.',
   },
   {
     q: 'Minha cliente precisa baixar algum aplicativo?',
