@@ -189,10 +189,28 @@ o nome da skill) e ver se o agente a usa sozinho. Se não usar, o problema é a 
 |---|---|
 | Mapeamento | feito (2026-12-04) |
 | Regras de sempre no playbook | a fazer |
-| `frontend-design` | a fazer |
-| `web-design-guidelines` | a fazer |
+| `frontend-design` | testada e removida (2026-12-04): ver seção 9 |
+| `web-design-guidelines` | testada e removida (2026-12-04): ver seção 9 |
 | S1 `passar-bastao` | a fazer |
 | S2 `subir-e-pr` | a fazer |
 | S3 `melhoria-ui` | a fazer |
 | S4 `consulta-producao` | a fazer |
 | S5 `checar-regra-saude` | a fazer |
+
+## 9. Resultado do teste das skills de design (2026-12-04)
+
+Teste feito na tela de Início do app.
+
+- **web-design-guidelines:** achou itens de acessibilidade (leitor de tela, teclado, zoom,
+  movimento). A dona decidiu não aplicar acessibilidade neste projeto, e o zoom continua
+  bloqueado de propósito (iPhone). A regra de maiúscula em cada palavra é do inglês e não
+  serve para o português.
+- **frontend-design:** propôs um novo arranjo (U3), com o dia como destaque único. A dona
+  viu no local e não gostou; o código foi desfeito. A skill é feita para criar uma
+  identidade nova e ousada, e o pedido era deixar bonito o que já existe.
+- **Decisão:** as duas foram removidas. A dona quer uma skill que crie e melhore o que já
+  existe no projeto, mantendo o estilo e deixando bonito; vai procurar uma nesse sentido.
+  Enquanto isso, as melhorias de UI seguem pedidas direto ao agente, lapidando juntas.
+- **Aprendizado:** antes de instalar uma skill, conferir se o objetivo dela é o mesmo do
+  pedido (criar do zero x refinar o que existe). A descrição já dava a pista: "distinctive",
+  "aesthetic risk".

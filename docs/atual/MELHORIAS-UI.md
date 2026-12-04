@@ -21,6 +21,8 @@ do app; `legacy/` só leitura; nunca push/merge na `main`.
 | # | Onde | O que mudar | Situação | PR |
 |---|---|---|---|---|
 | U1 | Página de vendas (oferta, passos, FAQ), Meu plano no app, admin, aviso do Telegram | Mensal deixa de ser "só no cartão": "Mensal no cartão ou Pix", botão "ATIVAR MENSAL"; FAQ e passo da página dizem cartão ou Pix; Meu plano sem "no cartão"; aviso de renovação recusada sem "cartão". Decisão de produto atualizada. Na Cakto o Mensal já aceita cartão e Pix. | feito e conferido em produção (2026-12-04) | #14 |
+| U2 | Acessibilidade (revisão da skill web-design-guidelines) | Dispensada pela dona: neste projeto não vamos aplicar os itens de acessibilidade; o zoom continua bloqueado. | não será feita | — |
+| U3 | Início do app | Novo arranjo feito com a skill frontend-design: topo "seu dia" (saudação, data, próxima cliente com horário grande, resto do dia, Agendar / Trancar horário) como único destaque; números num cartão só, com "Ver relatórios"; "Seu catálogo" junta Ver, Editar e Copiar link; títulos sem maiúsculas. Paleta e fontes mantidas. | descartada (2026-12-04): a dona viu no local e não gostou; código desfeito | — |
 
 ## Já feitas antes desta fase
 
