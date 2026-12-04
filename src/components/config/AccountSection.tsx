@@ -113,9 +113,13 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
     setError('');
     try {
       const redirectTo = `${window.location.origin}/entrar/callback?claim=1&slug=${slug}${inOnboarding ? '&volta=passos' : ''}`;
+      // Esquece um login Google guardado de outra tentativa: a volta do Google
+      // lê a sessão do navegador e reaproveitava a conta antiga (F14, P4).
+      await supabaseBrowser.auth.signOut({ scope: 'local' }).catch(() => {});
       const { error: authError } = await supabaseBrowser.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo },
+        // Sempre pergunta qual conta usar (quem tem mais de uma conta Google).
+        options: { redirectTo, queryParams: { prompt: 'select_account' } },
       });
       if (authError) {
         setError('Não foi possível iniciar o vínculo com Google.');
