@@ -20,7 +20,7 @@ do app; `legacy/` só leitura; nunca push/merge na `main`.
 
 | # | Onde | O que mudar | Situação | PR |
 |---|---|---|---|---|
-| — | — | (a primeira melhoria entra aqui) | — | — |
+| U1 | Página de vendas (oferta, passos, FAQ), Meu plano no app, admin, aviso do Telegram | Mensal deixa de ser "só no cartão": "Mensal no cartão ou Pix", botão "ATIVAR MENSAL"; FAQ e passo da página dizem cartão ou Pix; Meu plano sem "no cartão"; aviso de renovação recusada sem "cartão". Decisão de produto atualizada. Na Cakto o Mensal já aceita cartão e Pix. | feito; testado no local pela dona; conferir em produção | — |
 
 ## Já feitas antes desta fase
 

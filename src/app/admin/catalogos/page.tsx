@@ -319,7 +319,7 @@ export default function AdminCatalogosPage() {
                       <dd className="text-slate-300 break-all">{item.account_email || 'ainda não'}</dd>
                       <dt className="text-slate-500">Plano</dt>
                       <dd className="text-slate-300">
-                        {item.cakto_plan === 'anual' ? 'Anual (Pix)' : item.cakto_plan === 'mensal' ? 'Mensal (cartão)' : '-'} · {STATUS_LABEL[item.plan_status]}
+                        {item.cakto_plan === 'anual' ? 'Anual (Pix)' : item.cakto_plan === 'mensal' ? 'Mensal' : '-'} · {STATUS_LABEL[item.plan_status]}
                       </dd>
                       <dt className="text-slate-500">Pago até</dt>
                       <dd className="text-slate-300">{formatDate(item.paid_until)}</dd>

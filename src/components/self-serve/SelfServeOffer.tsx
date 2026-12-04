@@ -24,7 +24,7 @@ const ANNUAL_PER_MONTH = CAKTO_ANUAL_PRICE / 12;
 const ANNUAL_SAVINGS = CAKTO_MENSAL_PRICE * 12 - CAKTO_ANUAL_PRICE;
 
 /** Oferta da página `/lash` (2026-11-17): Anual no Pix em destaque (o que a
- *  dona quer estimular) e Mensal no cartão com "cancele quando quiser" bem
+ *  dona quer estimular) e Mensal (cartão ou Pix, U1) com "cancele quando quiser" bem
  *  visível. Personalizada quando já existe prévia (nome + tempo restante). */
 export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout, onCreateFirst }) => {
   const remaining = useRemaining(preview?.expiresAt, 30_000);
@@ -84,7 +84,7 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
           {/* Mensal */}
           <div className="lp-pricing-tier-card" data-reveal style={{ '--reveal-delay': '0.12s' } as CSSProperties}>
             <div className="lp-tier-badge lp-tier-badge--basic">🔁 MENSAL</div>
-            <h3 className="lp-tier-title">Mensal no cartão</h3>
+            <h3 className="lp-tier-title">Mensal no cartão ou Pix</h3>
             <div className="lp-tier-price-box">
               <div className="lp-tier-price-main">
                 <span className="lp-tier-currency">R$</span>
@@ -103,7 +103,7 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
               <li>{CHECK}<span>Ativação na hora</span></li>
             </ul>
             <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block" onClick={() => onCheckout('mensal')}>
-              ATIVAR NO CARTÃO
+              ATIVAR MENSAL
             </button>
           </div>
         </div>

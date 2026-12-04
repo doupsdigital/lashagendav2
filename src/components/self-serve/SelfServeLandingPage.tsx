@@ -279,7 +279,7 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
             <ol className="lp-ss-how-steps">
               {[
                 { t: 'Crie grátis com seu nome', d: 'Em 10 segundos você vê o seu catálogo pronto, com serviços de lash de exemplo.' },
-                { t: 'Ative o seu catálogo', d: 'Anual no Pix ou mensal no cartão. A ativação é na hora.' },
+                { t: 'Ative o seu catálogo', d: 'Anual no Pix, ou mensal no cartão ou Pix. A ativação é na hora.' },
                 { t: 'Edite e divulgue', d: 'Troque pelos seus serviços e preços pelo celular e coloque o link na bio.' },
               ].map((s, i) => (
                 <li key={i} data-reveal style={{ ['--reveal-delay' as string]: `${i * 0.1}s` }}>
