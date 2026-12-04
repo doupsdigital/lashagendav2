@@ -97,9 +97,12 @@ export function ProfessionalLoginForm({ inApp = false }: ProfessionalLoginFormPr
     setLoading('google');
     setError('');
     try {
+      // Esquece um login Google guardado de outra tentativa e sempre pergunta
+      // qual conta usar (ver AccountSection, F14 P4).
+      await supabaseBrowser.auth.signOut({ scope: 'local' }).catch(() => {});
       const { error: authError } = await supabaseBrowser.auth.signInWithOAuth({
         provider: 'google',
-        options: { redirectTo: `${window.location.origin}/entrar/callback` },
+        options: { redirectTo: `${window.location.origin}/entrar/callback`, queryParams: { prompt: 'select_account' } },
       });
       if (authError) {
         setError('Não foi possível iniciar o login com Google.');
