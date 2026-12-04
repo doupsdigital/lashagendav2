@@ -1,7 +1,7 @@
 'use client';
 
 import React, { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { CheckCircle2, XCircle, Loader2 } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase-browser';
 
@@ -33,7 +33,6 @@ export default function EntrarCallbackPage() {
 }
 
 function EntrarCallbackContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const [status, setStatus] = useState<Status>('loading');
   const [message, setMessage] = useState('');
@@ -74,7 +73,7 @@ function EntrarCallbackContent() {
 
         // Veio do checklist "Primeiros passos" (funil `/lash`): volta pra lá.
         const backToSteps = searchParams.get('volta') === 'passos';
-        router.replace(`/app/${claimSlug}/${backToSteps ? 'primeiros-passos' : 'config'}?vinculado=google`);
+        window.location.replace(`/app/${claimSlug}/${backToSteps ? 'primeiros-passos' : 'config'}?vinculado=google`);
         return;
       }
 
@@ -92,14 +91,18 @@ function EntrarCallbackContent() {
         return;
       }
 
-      router.replace(`/app/${json.slug}/inicio`);
+      // Página carregada do zero, igual ao login com senha: numa navegação
+      // interna o Safari do iPhone continuava com o manifest de `/entrar`
+      // (início na página de vendas) e "Adicionar à Tela de Início" instalava
+      // a página de vendas em vez do app (achado na F14, P3).
+      window.location.replace(`/app/${json.slug}/inicio`);
     };
 
     run();
     return () => {
       cancelled = true;
     };
-  }, [router, searchParams]);
+  }, [searchParams]);
 
   return (
     <main className="min-h-screen bg-cream text-ink flex items-center justify-center p-6">
