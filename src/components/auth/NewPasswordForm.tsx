@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { KeyRound } from 'lucide-react';
 import { PASSWORD_MIN, passwordProblem } from '@/lib/auth/access-rules';
 import { PasswordInput } from './PasswordInput';
@@ -10,7 +9,6 @@ import { PasswordInput } from './PasswordInput';
 /** Formulário da nova senha (F11.6). Grava pelo servidor
  *  (`/api/auth/password-update`), que já abre o app. */
 export function NewPasswordForm({ tokenHash }: { tokenHash: string }) {
-  const router = useRouter();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [saving, setSaving] = useState(false);
@@ -38,7 +36,8 @@ export function NewPasswordForm({ tokenHash }: { tokenHash: string }) {
         return;
       }
       if (json.slug) {
-        router.replace(`/app/${json.slug}/inicio`);
+        // Carregada do zero (manifest do app, não o de `/entrar`) — ver /entrar/callback.
+        window.location.replace(`/app/${json.slug}/inicio`);
         return;
       }
       setSavedNoStudio(true);

@@ -25,6 +25,8 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
 - **Andamento (2026-12-02):** blocos A a F feitos e correções em produção (PRs #2 a #5).
   Pendentes: B4 (QR) e C2/D1 (notificação — erro "push service error" no celular dela; refazer
   com outro celular). Melhorias de UI/UX M1–M4 anotadas no fim do roteiro, para o fim dos testes.
+- **Fase atual (desde 2026-12-03): melhorias de UI/UX** que a dona aponta, uma por vez — ver
+  [`MELHORIAS-UI.md`](MELHORIAS-UI.md) (inclui o fluxo combinado). A F15 vem depois.
 - **Pendências de teste (outro celular / iPhone):** [`PENDENCIAS.md`](PENDENCIAS.md).
 - **Andamento (2026-12-03):** blocos G e H feitos (H no Android), login com Google em produção,
   melhorias M1–M4 em produção (PRs #7 a #10). **Próximo: bloco I** do roteiro. A F15 vem depois de
@@ -83,6 +85,10 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
    e a Vercel publica a produção sozinha.
 4. Anote no `ESTADO_ATUAL` o que foi testado/corrigido. Quando o roteiro inteiro passar, a F14
    fecha (marco M4) — atualize a tabela do plano.
+
+**Estúdio de teste permanente em produção: `doniteste`** (login doni.ddrs, decisão da dona em
+2026-12-03). Ela testa o produto em produção com ele sempre — **nunca apagar**. Fica "Liberado à mão"
+no admin (não vence e não conta como pagante em Números).
 
 **Cuidado com produção:** a produção tem dados reais (a assinatura de teste dela, logo clientes de
 verdade). Não rode script que apaga ou altera dados de produção sem ela pedir explicitamente; para
