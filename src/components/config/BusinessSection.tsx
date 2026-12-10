@@ -78,12 +78,12 @@ export const BusinessSection: React.FC<BusinessSectionProps> = ({ slug, initial 
 
   const field = (k: FieldKey, label: string, el: React.ReactNode, hint?: string) => (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[14px] font-semibold text-ink-soft">{label}</span>
+      <span className="text-[15px] font-bold text-ink">{label}</span>
       {el}
       {error?.field === k ? (
         <span className="text-[14px] text-rose-700">{error.message}</span>
       ) : (
-        hint && <span className="text-[13px] text-ink-faint">{hint}</span>
+        hint && <span className="text-[14px] text-ink-soft leading-snug">{hint}</span>
       )}
     </label>
   );

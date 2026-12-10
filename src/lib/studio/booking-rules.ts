@@ -7,39 +7,32 @@ export interface RuleOption {
   label: string;
 }
 
+// 2026-12-10 (U7): quatro opções por regra, numa linha só (antes eram 9, 7
+// e 7). Os padrões do banco (2h, 60 dias, 1 dia antes) estão nas listas; um
+// valor já salvo que saiu da lista continua aparecendo (`optionsWith`).
+
 /** Antecedência mínima para agendar (`min_notice_minutes`). */
 export const MIN_NOTICE_OPTIONS: RuleOption[] = [
   { value: 0, label: 'Sem mínimo' },
-  { value: 30, label: '30 min' },
   { value: 60, label: '1h' },
   { value: 120, label: '2h' },
-  { value: 180, label: '3h' },
-  { value: 360, label: '6h' },
-  { value: 720, label: '12h' },
   { value: 1440, label: '1 dia' },
-  { value: 2880, label: '2 dias' },
 ];
 
 /** Até quantos dias à frente (`booking_window_days`). */
 export const WINDOW_OPTIONS: RuleOption[] = [
-  { value: 7, label: '7 dias' },
   { value: 15, label: '15 dias' },
   { value: 30, label: '30 dias' },
   { value: 60, label: '60 dias' },
   { value: 90, label: '90 dias' },
-  { value: 180, label: '6 meses' },
-  { value: 365, label: '1 ano' },
 ];
 
 /** Até quando a cliente cancela pelo link (`cancellation_notice_hours`). */
 export const CANCEL_OPTIONS: RuleOption[] = [
   { value: 0, label: 'Até a hora' },
   { value: 2, label: '2h antes' },
-  { value: 6, label: '6h antes' },
-  { value: 12, label: '12h antes' },
   { value: 24, label: '1 dia antes' },
   { value: 48, label: '2 dias antes' },
-  { value: 72, label: '3 dias antes' },
 ];
 
 export const MAX_POST_BOOKING_MESSAGE = 500;

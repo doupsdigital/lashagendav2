@@ -39,7 +39,7 @@ check('mensagem não-texto vira vazia', cleanBookingRules({ ...base, post_bookin
 
 check('opção salva já existe', optionsWith(MIN_NOTICE_OPTIONS, 120, (v) => `${v}`).length, MIN_NOTICE_OPTIONS.length);
 const extra = optionsWith(MIN_NOTICE_OPTIONS, 45, (v) => `${v} min`);
-check('opção salva fora da lista entra no lugar certo', [extra.length, extra[2]], [MIN_NOTICE_OPTIONS.length + 1, { value: 45, label: '45 min' }]);
+check('opção salva fora da lista entra no lugar certo', [extra.length, extra[1]], [MIN_NOTICE_OPTIONS.length + 1, { value: 45, label: '45 min' }]);
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

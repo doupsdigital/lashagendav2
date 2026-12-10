@@ -53,7 +53,7 @@ export const AgendaPauseSection: React.FC<AgendaPauseSectionProps> = ({ slug, in
         <p className="text-[15px] font-bold text-ink leading-snug">
           Pause o agendamento online temporariamente
         </p>
-        <p className="text-sm text-ink-soft leading-relaxed">
+        <p className="text-[14px] text-ink-soft leading-snug">
           Suas clientes voltam a combinar horário com você pelo WhatsApp — útil pra férias, imprevistos ou qualquer folga.
           Você continua vendo e gerenciando sua agenda normalmente por aqui.
         </p>
@@ -84,11 +84,11 @@ export const AgendaPauseSection: React.FC<AgendaPauseSectionProps> = ({ slug, in
       </button>
 
       {paused && (
-        <p className="text-[13px] text-amber-700 leading-relaxed">
+        <p className="text-[14px] text-amber-800 leading-snug">
           Agendamento online pausado — no catálogo, suas clientes só veem o botão do WhatsApp até você ativar de novo.
         </p>
       )}
-      {error && <p className="text-[13px] text-rose-600">{error}</p>}
+      {error && <p className="text-[14px] text-rose-700">{error}</p>}
     </div>
   );
 };

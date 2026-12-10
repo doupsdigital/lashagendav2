@@ -142,7 +142,7 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
           <button
             type="button"
             onClick={() => setConfirmLogout(false)}
-            className="flex-1 h-11 rounded-xl bg-surface border border-linen text-ink text-[15px] font-bold"
+            className="flex-1 h-12 rounded-xl bg-surface border border-linen text-ink text-[15px] font-bold"
           >
             Ficar
           </button>
@@ -150,9 +150,9 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
             type="button"
             onClick={handleLogout}
             disabled={loggingOut}
-            className="flex-1 h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50"
+            className="flex-1 h-12 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50"
           >
-            {loggingOut ? 'Saindo...' : 'Sair mesmo assim'}
+            {loggingOut ? 'Saindo…' : 'Sair mesmo assim'}
           </button>
         </div>
       </div>
@@ -161,10 +161,10 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
         type="button"
         onClick={() => (done ? handleLogout() : setConfirmLogout(true))}
         disabled={loggingOut}
-        className="w-full h-11 mt-4 rounded-xl border border-linen text-ink-soft text-[15px] font-bold disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+        className="w-full h-12 mt-4 rounded-xl bg-surface border border-linen text-ink text-[15px] font-bold disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
       >
         <LogOut className="w-4 h-4" />
-        {loggingOut ? 'Saindo...' : 'Sair desse dispositivo'}
+        {loggingOut ? 'Saindo…' : 'Sair desse dispositivo'}
       </button>
     );
 
@@ -177,12 +177,12 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div className="min-w-0">
-              <p className="font-serif-pro font-bold text-lg text-rose-800 leading-tight">Acesso configurado</p>
+              <p className="text-[15px] font-bold text-rose-800 leading-tight">Acesso configurado</p>
               {/* Reescrito mais claro/informativo, e com o endereço virando
                *  link de verdade (bug real reportado, 2026-09-23 — antes
                *  era só texto, não dava pra tocar) — separa em duas frases
                *  curtas (o que mudou / como entrar) em vez de uma só longa. */}
-              <p className="text-sm text-rose-800/70 mt-0.5">
+              <p className="text-[14px] text-rose-800/70 leading-snug mt-0.5">
                 {justLinkedGoogle && 'Conta Google vinculada com sucesso! '}
                 Você não depende mais do link do e-mail da compra. De qualquer celular, é só entrar com seu e-mail e senha
                 (ou Google) em{' '}
@@ -192,7 +192,7 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
                 .
               </p>
               {linkedEmail && (
-                <p className="text-sm text-rose-800 mt-1.5">
+                <p className="text-[14px] text-rose-800 mt-1.5">
                   Entra com: <strong className="break-all">{linkedEmail}</strong>
                 </p>
               )}
@@ -211,8 +211,8 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
           <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-2">
             <KeyRound className="w-6 h-6" />
           </div>
-          <p className="font-serif-pro font-bold text-lg text-ink">Crie seu acesso</p>
-          <p className="text-[15px] text-ink-soft mt-0.5">Pra entrar de qualquer celular, sem depender do e-mail da compra.</p>
+          <p className="text-[15px] font-bold text-ink">Crie seu acesso</p>
+          <p className="text-[14px] text-ink-soft leading-snug mt-0.5">Pra entrar de qualquer celular, sem depender do e-mail da compra.</p>
         </div>
 
         <form onSubmit={handleCreateAccount} className="flex flex-col gap-3">
@@ -222,7 +222,7 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
             placeholder="Seu e-mail"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="h-12 rounded-xl bg-surface border border-linen px-3 text-base text-ink placeholder:text-ink-faint"
+            className="h-12 rounded-xl bg-surface border border-linen px-3 text-[16px] text-ink placeholder:text-ink-faint"
           />
           <PasswordInput
             required
@@ -231,15 +231,15 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
             placeholder={`Crie uma senha (mínimo ${PASSWORD_MIN})`}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full h-12 rounded-xl bg-surface border border-linen pl-3 text-base text-ink placeholder:text-ink-faint"
+            className="w-full h-12 rounded-xl bg-surface border border-linen pl-3 text-[16px] text-ink placeholder:text-ink-faint"
           />
-          {error && <p className="text-sm text-rose-600">{error}</p>}
+          {error && <p className="text-[14px] text-rose-700">{error}</p>}
           <button
             type="submit"
             disabled={loading !== null}
-            className="h-11 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[15px] font-bold disabled:opacity-50 transition-colors"
+            className="h-12 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[15px] font-bold disabled:opacity-50 transition-colors"
           >
-            {loading === 'password' ? 'Criando...' : 'Criar acesso'}
+            {loading === 'password' ? 'Criando…' : 'Criar acesso'}
           </button>
         </form>
 
@@ -253,10 +253,10 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
           type="button"
           onClick={handleGoogleLink}
           disabled={loading !== null}
-          className="w-full h-11 rounded-xl bg-surface border border-linen text-ink text-[15px] font-bold disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
+          className="w-full h-12 rounded-xl bg-surface border border-linen text-ink text-[15px] font-bold disabled:opacity-50 transition-colors flex items-center justify-center gap-2"
         >
           {loading === 'google' ? (
-            'Redirecionando...'
+            'Redirecionando…'
           ) : (
             <>
               <GoogleIcon className="w-4 h-4" />
