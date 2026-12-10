@@ -4,7 +4,7 @@ import { getStudioForProfessionalApp } from '@/lib/studio-service';
 import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { getInicioNumbers } from '@/lib/dashboard/inicio-service';
 import { formatBRL } from '@/lib/service-format';
-import { PendingAttentionCard, QuickActions, TodayAgendaCard } from '@/components/inicio/InicioCards';
+import { TodayAgendaCard } from '@/components/inicio/InicioCards';
 import { getAppointmentsForDay, getPendingAppointments, getRecentClientActivity } from '@/lib/scheduling/agenda-service';
 import { ClientActivityCard } from '@/components/app-shell/ClientActivityCard';
 import { getBusinessHours } from '@/lib/scheduling/config-service';
@@ -20,7 +20,7 @@ import { countSelfServeStepsDone, SELF_SERVE_STEP_ORDER } from '@/lib/self-serve
 import { getSelfServeFacts } from '@/lib/self-serve-progress';
 import Link from 'next/link';
 import { CaktoPlanCard } from '@/components/billing/CaktoPlanCard';
-import { CalendarDays, Share2, Home, ListChecks, ChevronRight, Wallet, TrendingUp, UserPlus, BarChart3 } from 'lucide-react';
+import { Clock, Share2, Home, ListChecks, ChevronRight, Wallet, TrendingUp, BarChart3 } from 'lucide-react';
 
 interface InicioPageProps {
   params: Promise<{ slug: string }>;
@@ -59,7 +59,8 @@ export default async function InicioPage({ params }: InicioPageProps) {
   const isSelfServe = order.plan_status !== 'preview';
   const [todayAppointments, pendingAppointments, businessHours, clientActivity, numbers, selfServeFacts] = await Promise.all([
     getAppointmentsForDay(order.id, todayStr),
-    getPendingAppointments(order.id),
+    // Quadrado "Aguardando você" (só a quantidade).
+    hasPaidAccess ? getPendingAppointments(order.id) : Promise.resolve([]),
     // Só o checklist de "próximos passos" usa isso (item de horários).
     hasPaidAccess ? getBusinessHours(order.id) : Promise.resolve([]),
     // Novidades das clientes (F5.6) — também com a agenda pausada, para ela
@@ -135,34 +136,42 @@ export default async function InicioPage({ params }: InicioPageProps) {
         </Link>
       )}
 
-      {/* Painel (F9.1): atenção primeiro, números, agenda de hoje e ações
-       *  rápidas. Só com o app completo (a Agenda fica travada sem ele). */}
+      {/* Painel (F9.1): agenda de hoje (fechada; desde 2026-12-10 no lugar do
+       *  card de pendentes, que saiu) e números. Os botões Novo agendamento e
+       *  Trancar horário saíram em 2026-12-10: ficam só na Agenda. Só com o app
+       *  completo (a Agenda fica travada sem ele). */}
       {hasPaidAccess && (
         <>
-          <PendingAttentionCard slug={slug} pending={pendingAppointments} todayStr={todayStr} />
+          <TodayAgendaCard slug={slug} appointments={todayAppointments} />
 
           {numbers && (
             <div className="grid grid-cols-2 gap-3" data-tour="stat-today">
-              <StatCard icon={CalendarDays} label="Agendamentos hoje" value={todayAppointments.length} href={`/app/${slug}/agenda`} />
+              {/* 2026-12-10: no lugar de "Agendamentos hoje" (repetia a faixa da
+               *  Agenda de hoje). Traz de volta, pequeno, o aviso dos pendentes;
+               *  amarelo quando há algum esperando. */}
+              <StatCard
+                icon={Clock}
+                label="Aguardando você"
+                value={pendingAppointments.length}
+                tone={pendingAppointments.length > 0 ? 'amber' : 'rose'}
+                href={`/app/${slug}/agenda#pendentes`}
+              />
               <StatCard icon={Wallet} label="Faturado hoje" value={formatBRL(numbers.revenueToday)} />
               <StatCard icon={TrendingUp} label="Faturado no mês" value={formatBRL(numbers.revenueMonth)} />
-              <StatCard icon={UserPlus} label="Clientes novas no mês" value={numbers.newClientsMonth} href={`/app/${slug}/clientes`} />
+              {/* Relatórios (F9.2) neste quadrado desde 2026-12-10, no lugar de
+               *  "Clientes novas no mês"; o botão comprido "Ver relatórios" saiu. */}
+              <StatCard
+                icon={BarChart3}
+                label="Relatórios"
+                value={
+                  <span className="inline-flex items-center gap-1">
+                    Ver <ChevronRight className="w-5 h-5" />
+                  </span>
+                }
+                href={`/app/${slug}/relatorios`}
+              />
             </div>
           )}
-
-          {/* Relatórios por período (F9.2). */}
-          <Link
-            href={`/app/${slug}/relatorios`}
-            className="flex items-center gap-3 rounded-2xl p-4 bg-surface border border-linen shadow-sm active:scale-[0.98] transition-transform -mt-1"
-          >
-            <BarChart3 className="w-5 h-5 text-rose-600 shrink-0" />
-            <span className="flex-1 font-bold text-[15px] text-ink">Ver relatórios</span>
-            <ChevronRight className="w-5 h-5 text-ink-faint shrink-0" />
-          </Link>
-
-          <TodayAgendaCard slug={slug} appointments={todayAppointments} />
-
-          <QuickActions slug={slug} />
         </>
       )}
 
@@ -201,7 +210,6 @@ export default async function InicioPage({ params }: InicioPageProps) {
         hasAccount={Boolean(order.auth_user_id)}
         hoursDone={hoursDone}
         selfServePending={showSelfServeContinue}
-        hasPending={pendingAppointments.length > 0}
       />
       </main>
     </>
