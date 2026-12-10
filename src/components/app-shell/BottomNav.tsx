@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Settings, CalendarCheck, Users } from 'lucide-react';
+import { Home, Settings, CalendarCheck, Users, Pencil } from 'lucide-react';
 
 interface BottomNavProps {
   slug: string;
@@ -13,18 +13,22 @@ const TABS_LEFT = [
   { key: 'inicio', label: 'Início', icon: Home },
   { key: 'clientes', label: 'Clientes', icon: Users },
 ] as const;
-const TABS_RIGHT = [{ key: 'config', label: 'Config', icon: Settings }] as const;
+const TABS_RIGHT = [
+  // U5 (2026-12-10): o Catálogo volta para a barra, abrindo o editor; lápis = edição.
+  { key: 'catalogo', label: 'Catálogo', icon: Pencil },
+  { key: 'config', label: 'Config', icon: Settings },
+] as const;
 type Tab = (typeof TABS_LEFT)[number] | (typeof TABS_RIGHT)[number];
 
-/** Navegação inferior do app da profissional — Início à esquerda, Config à
- *  direita, e um botão central elevado pra Agenda, mesmo padrão do `TabBar`
- *  do LashAgenda (docs/historico/REESTRUTURACAO_VISUAL_APP.md, Fase 1). O Catálogo
- *  saiu da tabbar — agora só se chega lá pelo card de destaque no Início. */
+/** Navegação inferior do app da profissional — Início e Clientes à esquerda,
+ *  Catálogo (editor) e Config à direita, e um botão central elevado pra Agenda
+ *  (docs/historico/REESTRUTURACAO_VISUAL_APP.md, Fase 1). Duas de cada lado
+ *  desde a U5 (2026-12-10); antes o lado direito tinha só Config e a barra
+ *  ficava torta. */
 export const BottomNav: React.FC<BottomNavProps> = ({ slug }) => {
   const pathname = usePathname();
 
-  // O editor do catálogo (chegado pelo card do Início, não mais uma aba) já
-  // tem sua própria barra flutuante fixa na base (`#lm-editor-bottom-bar`,
+  // O editor do catálogo já tem sua própria barra flutuante fixa na base (`#lm-editor-bottom-bar`,
   // `bottom:16px`) — duas barras fixas na base colidiriam visualmente, então
   // a navegação continua escondida enquanto o editor está aberto.
   if (pathname?.includes(`/app/${slug}/catalogo`)) return null;
@@ -69,7 +73,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ slug }) => {
       <div className="max-w-md mx-auto relative flex items-stretch h-[68px]">
         {/* Duas metades com um vão no meio pro botão central (posicionado de
          *  forma absoluta por cima): Início e Clientes (F7.1) à esquerda,
-         *  Config à direita. */}
+         *  Catálogo e Config à direita. */}
         <div className="flex-1 flex">{TABS_LEFT.map(renderTab)}</div>
         <div className="w-20 shrink-0" aria-hidden="true" />
         <div className="flex-1 flex">{TABS_RIGHT.map(renderTab)}</div>
