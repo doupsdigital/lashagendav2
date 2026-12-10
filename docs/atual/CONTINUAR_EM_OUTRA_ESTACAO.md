@@ -17,6 +17,11 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
 
 ## 2. Onde estamos
 
+- **Atualização 2026-12-10:** F14 encerrada (Mensal a R$ 22,90 na Cakto, conferido). Melhorias
+  de UI U1–U7 em produção (PRs #14–#17). **Fase atual: F15**, começando pela landing. **Meta
+  (pixel, campanhas, anúncios) só na estação de casa** — na do trabalho ela não tem acesso.
+  F15.4 decidida: StudioMenu não é porta de entrada por enquanto.
+
 - **Código:** F1–F13 prontas. **Produção no ar** em `www.lashagenda.com` (raiz → `www`, curinga
   `*.lashagenda.com` para os catálogos), projeto Vercel `lashagendav2`, banco
   `lashagendav2-prod`. O v1 saiu do ar (projeto `lashagenda-v0` ficou sem domínio).
