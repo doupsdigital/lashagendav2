@@ -11,8 +11,6 @@ interface InicioTourProps {
   hasAccount: boolean;
   hoursDone: boolean;
   selfServePending: boolean;
-  /** Card de pendentes na tela (F9.1: só aparece quando há algum). */
-  hasPending: boolean;
 }
 
 /** Tour guiado da tela Início (Fase 20) — primeiro os 2 cards de estatística
@@ -26,23 +24,16 @@ interface InicioTourProps {
  *  qualquer motivo, aqui ou numa mudança futura) recria os objetos e o
  *  Joyride mostra o balão duplicado (achado de verdade na Config, corrigido
  *  lá — aplicado aqui também de forma preventiva). */
-export const InicioTour: React.FC<InicioTourProps> = ({ slug, hasPaidAccess, hasAccount, hoursDone, selfServePending, hasPending }) => {
+export const InicioTour: React.FC<InicioTourProps> = ({ slug, hasPaidAccess, hasAccount, hoursDone, selfServePending }) => {
   const steps = useMemo<Step[]>(() => {
     const list: Step[] = [];
 
     // Painel (F9.1): só com o app completo, como os cards.
-    if (hasPaidAccess && hasPending) {
-      list.push({
-        target: '[data-tour="stat-pending"]',
-        title: 'Aguardando você',
-        content: 'Agendamentos que esperam sua confirmação aparecem primeiro, aqui no topo.',
-      });
-    }
     if (hasPaidAccess) {
       list.push({
         target: '[data-tour="stat-today"]',
         title: 'Seus números',
-        content: 'Agendamentos e faturado de hoje, e como está o mês.',
+        content: 'Quantos agendamentos esperam sua confirmação, o faturado de hoje e do mês, e seus relatórios.',
       });
     }
 
@@ -60,7 +51,7 @@ export const InicioTour: React.FC<InicioTourProps> = ({ slug, hasPaidAccess, has
     }
 
     return list;
-  }, [slug, hasPaidAccess, hasAccount, hoursDone, selfServePending, hasPending]);
+  }, [slug, hasPaidAccess, hasAccount, hoursDone, selfServePending]);
 
   return <ProductTour tourId="inicio" slug={slug} steps={steps} enabled={hasPaidAccess} />;
 };
