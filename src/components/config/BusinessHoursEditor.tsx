@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Utensils, X } from 'lucide-react';
+import { Check, Plus, Utensils, X } from 'lucide-react';
 import type { BusinessHoursConfigRow } from '@/lib/scheduling/config-service';
 import { MAX_RANGES_PER_DAY, findRangeProblem, type TimeRange } from '@/lib/scheduling/business-hours';
 
@@ -124,7 +124,7 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
         const canAddLunch = Boolean(single && single.start_time < LUNCH_START && single.end_time > LUNCH_END);
         return (
           <div key={weekday} className="rounded-xl border border-linen bg-cream/50 p-3">
-            <label className="flex items-center gap-2.5 text-[15px] font-semibold text-ink">
+            <label className="flex items-center gap-2.5 text-[15px] font-bold text-ink">
               <input
                 type="checkbox"
                 checked={day.open}
@@ -165,7 +165,7 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
                   </div>
                 ))}
 
-                {problems[weekday] && <p className="text-sm text-rose-600">{problems[weekday]}</p>}
+                {problems[weekday] && <p className="text-[14px] text-rose-700">{problems[weekday]}</p>}
 
                 <div className="flex flex-wrap gap-2">
                   {canAddLunch && (
@@ -197,16 +197,16 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
         );
       })}
 
-      {error && <p className="text-sm text-rose-600">{error}</p>}
-      {hasProblem && <p className="text-sm text-rose-600">Corrija os horários marcados em vermelho para salvar.</p>}
+      {error && <p className="text-[14px] text-rose-700">{error}</p>}
+      {hasProblem && <p className="text-[14px] text-rose-700">Corrija os horários marcados em vermelho para salvar.</p>}
 
       <button
         type="button"
         onClick={handleSave}
         disabled={saving || hasProblem}
-        className="mt-1 h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50"
+        className="mt-1 h-12 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50 flex items-center justify-center gap-2"
       >
-        {saving ? 'Salvando...' : saved ? 'Salvo ✓' : 'Salvar horários'}
+        {saving ? 'Salvando…' : saved ? (<><Check className="w-4 h-4" /> Salvo</>) : 'Salvar horários'}
       </button>
     </div>
   );

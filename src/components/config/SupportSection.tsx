@@ -36,7 +36,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ slug }) => {
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="text-sm text-ink-soft leading-relaxed">
+      <p className="text-[14px] text-ink-soft leading-snug">
         Alguma dúvida sobre como usar o app, ou precisa de ajuda com alguma coisa? Fala direto com a gente pelo WhatsApp.
       </p>
 
@@ -55,7 +55,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ slug }) => {
       <button
         type="button"
         onClick={() => setTipsReset(resetTips(slug))}
-        className="flex items-center justify-center gap-2 h-11 rounded-xl border border-linen bg-surface text-ink text-[15px] font-bold"
+        className="flex items-center justify-center gap-2 h-12 rounded-xl border border-linen bg-surface text-ink text-[15px] font-bold"
       >
         {tipsReset ? <Check className="w-4 h-4" /> : <RotateCcw className="w-4 h-4" />}
         {tipsReset ? 'Pronto! As dicas voltam ao abrir cada tela' : 'Ver de novo as dicas do app'}

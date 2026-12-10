@@ -137,11 +137,11 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
     }
   };
 
-  const inputClass = 'w-full min-w-0 h-11 rounded-xl bg-surface border border-linen px-3 text-[15px] text-ink';
+  const inputClass = 'w-full min-w-0 h-12 rounded-xl bg-surface border border-linen px-3 text-[16px] text-ink';
 
   return (
     <div>
-      <p className="text-sm text-ink-soft mb-3">
+      <p className="text-[14px] text-ink-soft leading-snug mb-3">
         Folgas, férias, feriados ou um horário que você não vai atender. Nesses períodos a cliente não consegue agendar.
       </p>
 
@@ -153,7 +153,7 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
               setShowForm(true);
               setWarning(null);
             }}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-rose-100 text-rose-600 text-[15px] font-bold"
+            className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-rose-100 text-rose-700 text-[15px] font-bold"
           >
             <Plus className="w-4 h-4" /> Novo bloqueio
           </button>
@@ -163,11 +163,11 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
       {showForm && (
         <form onSubmit={handleCreate} className="rounded-2xl bg-cream border border-linen p-4 flex flex-col gap-3 mb-3">
           <div className="flex gap-2">
-            <label className="flex-1 min-w-0 flex flex-col gap-1 text-sm font-semibold text-ink-soft">
+            <label className="flex-1 min-w-0 flex flex-col gap-1.5 text-[15px] font-bold text-ink">
               De
               <input type="date" value={startDate} min={today} onChange={(e) => handleStartChange(e.target.value)} className={inputClass} />
             </label>
-            <label className="flex-1 min-w-0 flex flex-col gap-1 text-sm font-semibold text-ink-soft">
+            <label className="flex-1 min-w-0 flex flex-col gap-1.5 text-[15px] font-bold text-ink">
               Até
               <input
                 type="date"
@@ -179,7 +179,7 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
             </label>
           </div>
 
-          <label className="flex items-center gap-2.5 text-[15px] text-ink">
+          <label className="flex items-center gap-2.5 text-[15px] font-bold text-ink">
             <input type="checkbox" checked={allDay} onChange={(e) => setAllDay(e.target.checked)} className="w-5 h-5 accent-rose-600" />
             Dia inteiro
           </label>
@@ -204,7 +204,7 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
             </div>
           )}
           {!allDay && startDate && endDate && endDate !== startDate && (
-            <p className="text-sm text-ink-soft">Esse horário fica bloqueado em cada dia do período.</p>
+            <p className="text-[14px] text-ink-soft leading-snug">Esse horário fica bloqueado em cada dia do período.</p>
           )}
 
           <input
@@ -213,22 +213,22 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
             value={reason}
             maxLength={MAX_BLOCK_REASON}
             onChange={(e) => setReason(e.target.value)}
-            className="h-12 rounded-xl bg-surface border border-linen px-3 text-base text-ink placeholder:text-ink-faint"
+            className="h-12 rounded-xl bg-surface border border-linen px-3 text-[16px] text-ink placeholder:text-ink-faint"
           />
 
-          {problem && <p className="text-sm text-rose-600">{problem}</p>}
-          {!problem && endBeforeToday && <p className="text-sm text-ink-soft">Esse período já passou.</p>}
+          {problem && <p className="text-[14px] text-rose-700">{problem}</p>}
+          {!problem && endBeforeToday && <p className="text-[14px] text-ink-soft">Esse período já passou.</p>}
 
           <div className="flex gap-2">
-            <button type="button" onClick={resetForm} className="flex-1 h-11 rounded-xl bg-linen text-ink-soft text-[15px] font-bold">
+            <button type="button" onClick={resetForm} className="flex-1 h-12 rounded-xl bg-surface border border-linen text-ink text-[15px] font-bold">
               Cancelar
             </button>
             <button
               type="submit"
               disabled={submitting || !startDate || Boolean(problem)}
-              className="flex-1 h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50"
+              className="flex-1 h-12 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50"
             >
-              {submitting ? 'Criando...' : 'Criar bloqueio'}
+              {submitting ? 'Criando…' : 'Criar bloqueio'}
             </button>
           </div>
         </form>
@@ -237,14 +237,14 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
       {warning && (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 mb-3 flex items-start gap-2.5">
           <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
-          <p className="flex-1 text-sm text-amber-900">{warning}</p>
+          <p className="flex-1 text-[14px] text-amber-900 leading-snug">{warning}</p>
           <button type="button" aria-label="Fechar aviso" onClick={() => setWarning(null)} className="shrink-0 text-amber-700">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {error && <p className="text-sm text-rose-600 mb-2">{error}</p>}
+      {error && <p className="text-[14px] text-rose-700 mb-2">{error}</p>}
 
       {upcoming.length === 0 ? (
         <p className="text-[15px] text-ink-faint py-4 text-center">Nenhum bloqueio daqui pra frente.</p>
@@ -258,8 +258,8 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
                 <div className="flex items-center justify-between gap-3">
                   <div className="min-w-0">
                     <p className="text-[15px] font-bold text-ink">{label.dates}</p>
-                    <p className="text-sm text-ink-soft mt-0.5">{label.time}</p>
-                    {b.reason && <p className="text-sm text-ink-faint truncate mt-0.5">{b.reason}</p>}
+                    <p className="text-[14px] text-ink-soft mt-0.5">{label.time}</p>
+                    {b.reason && <p className="text-[14px] text-ink-faint truncate mt-0.5">{b.reason}</p>}
                   </div>
                   {!confirming && (
                     <button
@@ -274,11 +274,11 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
                 </div>
                 {confirming && (
                   <div className="mt-3 flex items-center gap-2">
-                    <p className="flex-1 text-sm text-ink">Apagar esse bloqueio?</p>
+                    <p className="flex-1 text-[14px] font-bold text-ink">Apagar esse bloqueio?</p>
                     <button
                       type="button"
                       onClick={() => setConfirmingId(null)}
-                      className="h-9 px-3 rounded-lg bg-linen text-ink-soft text-sm font-bold"
+                      className="h-9 px-3 rounded-lg bg-surface border border-linen text-ink text-[14px] font-bold"
                     >
                       Não
                     </button>
@@ -286,9 +286,9 @@ export const ScheduleBlocksManager: React.FC<ScheduleBlocksManagerProps> = ({ sl
                       type="button"
                       disabled={deletingId === b.id}
                       onClick={() => handleDelete(b.id)}
-                      className="h-9 px-3 rounded-lg bg-rose-600 text-white text-sm font-bold disabled:opacity-50"
+                      className="h-9 px-3 rounded-lg bg-rose-600 text-white text-[14px] font-bold disabled:opacity-50"
                     >
-                      {deletingId === b.id ? 'Apagando...' : 'Apagar'}
+                      {deletingId === b.id ? 'Apagando…' : 'Apagar'}
                     </button>
                   </div>
                 )}

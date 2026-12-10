@@ -97,7 +97,7 @@ export const LinkSection: React.FC<LinkSectionProps> = ({ slug, qrDataUrl }) => 
     }
   };
 
-  const btn = 'flex-1 h-11 rounded-xl text-[15px] font-bold flex items-center justify-center gap-2';
+  const btn = 'flex-1 h-12 rounded-xl text-[15px] font-bold flex items-center justify-center gap-2';
 
   return (
     <div className="flex flex-col gap-4">
@@ -149,8 +149,8 @@ export const LinkSection: React.FC<LinkSectionProps> = ({ slug, qrDataUrl }) => 
           </ul>
 
           <label className="flex flex-col gap-1.5">
-            <span className="text-[14px] font-semibold text-ink-soft">Novo endereço</span>
-            <div className="flex items-center rounded-xl border border-linen bg-surface overflow-hidden focus-within:ring-2 focus-within:ring-rose-300">
+            <span className="text-[15px] font-bold text-ink">Novo endereço</span>
+            <div className="flex items-center rounded-xl border border-linen bg-cream overflow-hidden focus-within:ring-2 focus-within:ring-rose-300">
               <input
                 value={draft}
                 onChange={(e) => {
@@ -171,7 +171,7 @@ export const LinkSection: React.FC<LinkSectionProps> = ({ slug, qrDataUrl }) => 
             ) : draft && candidate === slug ? (
               <span className="text-[14px] text-ink-soft">Esse já é o seu endereço.</span>
             ) : (
-              <span className="text-[13px] text-ink-faint">Letras, números e hífen.</span>
+              <span className="text-[14px] text-ink-soft leading-snug">Letras, números e hífen.</span>
             )}
           </label>
 
