@@ -153,12 +153,20 @@ O carro-chefe vendido é o agendamento (automático ou com aprovação).
 - Domínio: **`lashagenda.com`** (já é da usuária, está ativo).
 - Link da profissional: **`<slug>.lashagenda.com`** (como `fernanda.studiomenu.art`).
 - Nome do produto: **LashAgenda**. "v2" é só o nome do repositório.
-- **Paleta do app da profissional (2026-11-24): a do LashAgenda v1** — fundo bege `#F7F3EE`,
-  cards brancos, rosa-terroso (`#A85560` nos botões), dourado `#C9A96E` de destaque, texto
-  `#2C1810`. Os temas do catálogo público (Rosé/Luxury) não mudam.
+- **Paleta do app da profissional (2026-12-10, U4): a do StudioMenu**, idêntica à de
+  `Downloads/studiomenu/tailwind.config.js`:
+  - fundo cinza claro `#F3F5F8` e bordas `#E7E9EE`;
+  - cards brancos;
+  - rosa `#B04E6C` nos botões (escala `rose` do StudioMenu);
+  - texto `#2C1810`;
+  - barra do app instalado `#A93259`.
+
+  Substitui a paleta do LashAgenda v1 (bege `#F7F3EE`, vinho `#A85560`), escolhida em
+  2026-11-24. Nesta troca não mudaram: os temas do catálogo público (Rosé/Luxury), a página
+  de vendas e os e-mails. O ícone e a splash continuam os do v1.
 - **Referência visual do app:** `docs/referencias/prototipo-inicio-app.html` (aprovado pela
   usuária em 2026-11-24, incluindo os ícones). As telas do app, em especial o Início (F9.1),
-  devem seguir esse protótipo.
+  devem seguir o arranjo desse protótipo. As cores agora são as do StudioMenu (U4).
 - **Agenda sem visão semana (2026-11-25, F6.2):** no celular 7 colunas ficam apertadas; Dia
   (com as setas) + Mês (com marcações) bastam.
 

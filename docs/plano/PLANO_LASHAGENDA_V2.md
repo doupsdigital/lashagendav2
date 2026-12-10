@@ -61,8 +61,8 @@ cobre, **pare e pergunte**. Depois de decidida, registre em `DECISOES_DE_PRODUTO
 | F10 | Configurações | Negócio, regras de agendamento, WhatsApp, conta, ajuda, link + QR | ✅ |
 | F11 | Venda e acesso (prévia + Cakto + e-mail) | Ciclo completo: prévia → compra → ativação → e-mail → primeiros passos | ✅ |
 | F12 | Admin + PWA + notificações | Painel admin, app instalável, push de novo agendamento | ✅ |
-| F13 | Produção e domínio | `lashagenda.com` + subdomínios no ar, banco prod, Cakto real | ⬜ |
-| F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ⬜ |
+| F13 | Produção e domínio | `lashagenda.com` + subdomínios no ar, banco prod, Cakto real | ✅ |
+| F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ✅ (2026-12-04; compra real a R$ 5 em vez de cupom; falta só o preço do Mensal na Cakto) |
 | F15 | Página de venda + marketing | Landing de autosserviço, pixel novo, campanha no ar | ⬜ |
 
 **Marcos:**

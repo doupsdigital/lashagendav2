@@ -12,7 +12,7 @@ export default function manifest(): MetadataRoute.Manifest {
     // atrás do ícone na splash screen que o Android monta sozinho, não a cor
     // de fundo do app em si (ver app/[slug]/manifest.webmanifest/route.ts).
     background_color: '#F7ECEB',
-    theme_color: '#A85560',
+    theme_color: '#a93259',
     icons: [
       { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
       { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

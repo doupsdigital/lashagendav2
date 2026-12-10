@@ -35,7 +35,7 @@ export async function GET(_request: Request, { params }: RouteParams) {
       // do app, dava pra ver a borda do ícone como um quadrado flutuando
       // (achado testando de verdade, Fase 21).
       background_color: '#F7ECEB',
-      theme_color: '#A85560',
+      theme_color: '#a93259',
       icons: [
         { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
         { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },

@@ -174,6 +174,7 @@ for colocado. Até lá, nenhuma página do v2 tem pixel.
 | — | **Pendências em casa** | B4, C2/D1 e os dois do Google estão em `docs/atual/PENDENCIAS.md`. |
 | — | **H pendente** | (1) Google no **app instalado do iPhone** (risco: o app do iPhone guarda o login separado do Safari). (2) **Vincular o Google pelo botão** em Config → Conta num estúdio **sem** acesso. A dona decidiu deixar para depois (2026-12-03). |
 | 2026-12-03 | Google publicado | App **Em produção** (qualquer conta Google entra). Para publicar antes de sair da estação com acesso ao Google Cloud, o endereço `https://www.lashagenda.com/privacidade` foi colocado no Branding **antes de a página existir** (com só nome/e-mail, o Google não revisa a página). Página `/privacidade` criada em 2026-12-03 (sem pixel; a ficha aparece só como "fichas de atendimento"/"informações sensíveis"); `privacidade` entrou nos `RESERVED_SLUGS`. Contato (2026-12-03): WhatsApp do suporte + e-mail doupsdigital@gmail.com; sem razão social/CNPJ por enquanto (a dona ainda não tem). |
+| 2026-12-04 | **Pendentes B4, C2/D1 e H** | **Feitos** com iPhone e POCO — ver `docs/atual/PENDENCIAS.md` (P1–P4), com 2 correções (PRs #12 e #13). **Roteiro F14 concluído**; só o I1 (preço do Mensal) aguarda a Cakto. |
 
 ## Melhorias de UI/UX anotadas (fazer no fim dos testes)
 
