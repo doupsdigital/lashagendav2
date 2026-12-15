@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { LashFan } from './LashFan';
+import { LashPhoto } from './LashPhoto';
 
 /** "PDF riscado → catálogo" do topo (2026-12-15, só em `/lash-nova`).
  *
@@ -16,8 +16,9 @@ import { LashFan } from './LashFan';
  *  Tudo é CSS (`landing-v2.css`, bloco 2): uma linha do tempo só, de 8,5 s,
  *  para o giro, o X e o brilho nunca saírem de sincronia. O JS daqui só
  *  pausa a animação quando o topo sai da tela (sem JS ela roda sempre).
- *  Atrás do cartão, o leque de cílios (`LashFan`) abre ao carregar e fecha
- *  como pálpebra ao rolar.
+ *  Atrás do cartão, a foto dos cílios (`LashPhoto`) em loop, com a linha
+ *  dos cílios no vão entre o texto e o cartão; ao rolar ela desce devagar e
+ *  se apaga.
  *  Com "reduzir movimento" o cartão some e entra a imagem parada de hoje
  *  (`fallbackSrc`), que só é baixada nesse caso (truque do `<picture>`). */
 
@@ -49,10 +50,10 @@ export function HeroFlipCard({ alt, fallbackSrc }: HeroFlipCardProps) {
     return () => observer.disconnect();
   }, []);
 
-  // Leque fecha como pálpebra conforme o topo sai da tela (scaleY 1 → 0,35,
-  // do topo da seção no topo da tela até o fim dela no topo da tela, igual à
-  // versão experimental, sem GSAP). O listener de rolagem só existe enquanto
-  // a seção está perto da tela, e escreve no máximo uma vez por quadro.
+  // A foto dos cílios desce devagar e se apaga conforme o topo sai da tela
+  // (do topo da seção no topo da tela até o fim dela no topo da tela). O
+  // listener de rolagem só existe enquanto a seção está perto da tela, e
+  // escreve no máximo uma vez por quadro.
   useEffect(() => {
     const lid = lidRef.current;
     const section = lid?.closest('section');
@@ -62,7 +63,8 @@ export function HeroFlipCard({ alt, fallbackSrc }: HeroFlipCardProps) {
       frame = 0;
       const { top, height } = section.getBoundingClientRect();
       const progress = Math.min(1, Math.max(0, -top / height));
-      lid.style.transform = `scaleY(${(1 - 0.65 * progress).toFixed(3)})`;
+      lid.style.transform = `translate(-50%, ${(progress * 22).toFixed(2)}%)`;
+      lid.style.opacity = (1 - 0.75 * progress).toFixed(3);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -134,9 +136,7 @@ export function HeroFlipCard({ alt, fallbackSrc }: HeroFlipCardProps) {
   return (
     <div className="lpv2-flip-wrap">
       <div ref={rootRef} className="lpv2-flip" role="img" aria-label={alt}>
-        <div ref={lidRef} className="lpv2-fan-lid" aria-hidden="true">
-          <LashFan />
-        </div>
+        <LashPhoto ref={lidRef} className="lpv2-lphoto--hero" priority="low" />
         <div ref={tiltRef} className="lpv2-tilt">
           <div className="lpv2-flip-card">
             <div className="lpv2-flip-face lpv2-flip-front">

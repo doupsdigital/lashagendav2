@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
-import { CheckCircle } from "lucide-react";
+import { CheckCircle, Link2 } from "lucide-react";
+import { RevealTitle } from "./RevealTitle";
 
-/** "Ela escolhe, vê o preço e marca o horário" (2026-12-15, só em
- *  `/lash-nova`) — adaptado de `Booking.tsx` da versão experimental, com os
+/** "Agora é a sua vez: seja a cliente." (2026-12-15, só em
+ *  `/lash-nova`; antes "Ela escolhe, vê o preço e marca o horário", com dois
+ *  pontos numerados — saíram: o simulador mostra o 1º, e o 2º, o link do
+ *  agendamento, foi para a confirmação) — adaptado de `Booking.tsx` da versão experimental, com os
  *  dois ajustes combinados:
  *  - sem a chave "Confirmar sozinho, sem você aprovar";
  *  - a confirmação aparece num modal no centro, animado, no molde do
@@ -31,17 +34,6 @@ const FREE: Record<number, string[]> = {
   6: ["10:00", "16:00"],
 };
 const TZ = "America/Sao_Paulo";
-
-const POINTS = [
-  {
-    title: "A cliente vê só os horários livres",
-    body: "E escolhe sozinha o serviço, o dia e a hora. Nada de “esse não dá”.",
-  },
-  {
-    title: "Ela recebe o link do agendamento",
-    body: "Para ver o horário, salvar na agenda do celular e cancelar sozinha, dentro do prazo que você escolher.",
-  },
-];
 
 interface Day {
   key: string;
@@ -84,115 +76,6 @@ function nextDays(): Day[] {
   return days;
 }
 
-/** Os pontos, numerados e ligados por uma linha que se desenha com a
- *  rolagem (o mesmo efeito do antigo "Simples assim"): cada número acende
- *  quando a linha chega nele, e o texto dele aparece. Só `transform` e
- *  `opacity`. Sem JS (ou com "reduzir movimento") fica tudo aceso: o
- *  atributo `data-motion`, posto pelo script, é a única coisa que apaga. */
-function BookingPoints() {
-  const listRef = useRef<HTMLOListElement>(null);
-  const lineRef = useRef<HTMLSpanElement>(null);
-
-  useEffect(() => {
-    const list = listRef.current;
-    const line = lineRef.current;
-    if (
-      !list ||
-      !line ||
-      !window.matchMedia("(prefers-reduced-motion: no-preference)").matches
-    )
-      return;
-    const items = Array.from(list.querySelectorAll<HTMLElement>("li"));
-    const nums = items.map(
-      (li) => li.querySelector<HTMLElement>("[data-num]") as HTMLElement,
-    );
-    let stops: number[] = [];
-
-    // A linha vai do centro do primeiro número ao centro do último
-    // (medido em relação ao invólucro, que é onde a linha está).
-    const measure = () => {
-      const origin = (line.parentElement as HTMLElement).getBoundingClientRect()
-        .top;
-      const centers = nums.map((n) => {
-        const r = n.getBoundingClientRect();
-        return r.top + r.height / 2 - origin;
-      });
-      const top = centers[0];
-      const bottom = centers[centers.length - 1];
-      line.style.top = `${top}px`;
-      line.style.height = `${bottom - top}px`;
-      stops = centers.map((c) =>
-        bottom === top ? 0 : (c - top) / (bottom - top),
-      );
-    };
-
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const rect = list.getBoundingClientRect();
-      const vh = window.innerHeight;
-      // Começa com o topo da lista a 80% da tela e termina com o fim a 60%.
-      const start = vh * 0.8;
-      const end = vh * 0.6;
-      const p = Math.min(
-        1,
-        Math.max(0, (start - rect.top) / (start - end + rect.height)),
-      );
-      line.style.setProperty("--p", p.toFixed(4));
-      items.forEach((li, i) =>
-        li.toggleAttribute("data-on", p > 0 && p >= stops[i] - 0.001),
-      );
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-
-    list.setAttribute("data-motion", "");
-    measure();
-    update();
-    const resize = new ResizeObserver(() => {
-      measure();
-      onScroll();
-    });
-    resize.observe(list);
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        window.addEventListener("scroll", onScroll, { passive: true });
-        onScroll();
-      } else {
-        window.removeEventListener("scroll", onScroll);
-      }
-    });
-    observer.observe(list);
-    return () => {
-      resize.disconnect();
-      observer.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-      list.removeAttribute("data-motion");
-    };
-  }, []);
-
-  return (
-    <div className="lpv2-points-wrap">
-      <span ref={lineRef} className="lpv2-points-line" aria-hidden="true" />
-      <ol ref={listRef} className="lpv2-points">
-        {POINTS.map((point, i) => (
-          <li key={point.title}>
-            <span data-num aria-hidden="true">
-              {i + 1}
-            </span>
-            <div>
-              <h3>{point.title}</h3>
-              <p>{point.body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 export function BookingDemo() {
   const [days] = useState(nextDays);
   const [service, setService] = useState(0);
@@ -220,16 +103,18 @@ export function BookingDemo() {
   return (
     <section className="lpv2-booking" id="agendamento">
       <div className="lp-container lpv2-booking-grid">
-        <div>
-          <h2 className="lp-section-title" data-reveal>
-            Ela escolhe, vê o preço e{" "}
-            <span className="lp-text-gradient">marca o horário</span>.
-          </h2>
-          <BookingPoints />
+        <div className="lpv2-booking-head">
+          <RevealTitle
+            className="lpv2-booking-title"
+            parts={[
+              { text: "Agora é a sua vez:", br: true },
+              { text: "seja a cliente.", hl: "color" },
+            ]}
+          />
+          <p>Escolha um serviço, um dia e um horário livre.</p>
         </div>
 
         <div className="lpv2-demo">
-          <h3>Teste como se fosse sua cliente</h3>
           <fieldset>
             <legend>Serviço</legend>
             {SERVICES.map((option, i) => (
@@ -331,6 +216,15 @@ export function BookingDemo() {
               <dd>R$ {chosen.price}</dd>
             </div>
           </dl>
+          {/* O "link do agendamento" (antes um ponto numerado da seção):
+              aparece aqui, onde a cliente vê acontecer. */}
+          <p className="lpv2-booked-link">
+            <Link2 aria-hidden="true" />
+            <span>
+              Você recebeu o link do agendamento: dá para ver o horário,
+              salvar na agenda do celular e cancelar, se precisar.
+            </span>
+          </p>
           <button
             type="button"
             className="lp-btn lp-btn--primary lpv2-booked-ok"

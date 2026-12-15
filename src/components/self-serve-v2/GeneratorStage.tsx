@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useEffect, useRef } from 'react';
-import { LashFan } from './LashFan';
+import { LashPhoto } from './LashPhoto';
 
 /** O "palco" do gerador (2026-12-15, só em `/lash-nova`): o clímax da
  *  página, depois que ela viu o App por dentro. Quando a seção entra na
  *  tela:
- *  1. o leque de cílios (o mesmo do hero) se abre atrás do cartão;
+ *  1. a foto dos cílios (close de volume russo) surge atrás do cartão e
+ *     fica viva em loop: aproximação lenta, uma luz de estúdio passando
+ *     pelos fios e um brilho rosa que respira (CSS, bloco 16);
  *  2. o cartão sobe com um pequeno salto;
  *  3. o título entra palavra por palavra.
  *  O brilho dourado no botão e a capa com o nome ao vivo ficam no CSS e em
@@ -36,9 +38,7 @@ export function GeneratorStage({ children }: { children: React.ReactNode }) {
 
   return (
     <div ref={ref} className="lpv2-gen-stage">
-      <div className="lpv2-gen-fan" aria-hidden="true">
-        <LashFan />
-      </div>
+      <LashPhoto className="lpv2-lphoto--gen" />
       {children}
     </div>
   );

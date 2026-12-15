@@ -261,19 +261,8 @@
    `overflow-x: hidden` da raiz `.lp-lashmenu`. No celular o leque abre
    inteiro de uma vez (fio a fio travava a página na versão experimental);
    no desktop (≥ 900px) abre fio a fio, do centro para os cantos.
-   O fechamento como pálpebra ao rolar é o `scaleY` que `HeroFlipCard` põe
-   em `.lpv2-fan-lid`; a transição curta suaviza como o `scrub` do GSAP. */
-.lpv2 .lpv2-fan-lid {
-  position: absolute;
-  left: 50%;
-  top: -3%;
-  width: 170%;
-  margin-left: -85%;
-  transform-origin: 50% 70%;
-  transition: transform 0.15s linear;
-  pointer-events: none;
-}
-
+   (Desde 2026-12-15 o topo usa a foto dos cílios, bloco 16; o leque segue
+   na tela "Criando seu catálogo".) */
 .lpv2 .lpv2-fan {
   display: block;
   width: 100%;
@@ -1860,140 +1849,62 @@
   color: #ffffff;
 }
 
-.lpv2 .lpv2-booking .lp-section-title {
+/* Cabeçalho no padrão das dobras vizinhas (técnicas, App): título grande
+   com as palavras subindo (`RevealTitle`), destaque dourado, uma linha de
+   subtítulo em rosa claro — e logo abaixo o simulador, o protagonista. */
+.lpv2 .lpv2-booking-head {
+  text-align: center;
+}
+
+.lpv2 .lpv2-booking .lpv2-booking-title {
+  margin-bottom: 0;
+  font-size: clamp(2rem, 7.6vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
   color: #ffffff;
 }
 
-.lpv2 .lpv2-booking .lp-text-gradient {
-  color: #ffd9e5;
+.lpv2 .lpv2-booking .lpv2-rhl {
+  color: #ffe3a3;
+}
+
+.lpv2 .lpv2-booking-head p {
+  margin-top: 0.75rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #ffd9e4;
 }
 
 .lpv2 .lpv2-booking-grid {
   display: grid;
-  gap: 3rem;
-  padding-block: clamp(4rem, 8vw, 7rem);
+  gap: 1.75rem;
+  padding-block: clamp(2.5rem, 8vw, 7rem) clamp(3rem, 8vw, 7rem);
   align-items: center;
 }
 
-.lpv2 .lpv2-booking .lp-section-title {
-  text-align: left;
-}
-
-/* Pontos numerados, ligados por uma linha que se desenha com a rolagem
-   (`BookingPoints`). Cartões em branco translúcido para destacar do rosa. */
-.lpv2 .lpv2-points-wrap {
-  position: relative;
-  margin-top: 2rem;
-}
-
-.lpv2 .lpv2-points {
-  position: relative;
-  display: grid;
-  gap: 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.lpv2 .lpv2-points li {
-  position: relative;
+/* O "link do agendamento" na confirmação. */
+.lpv2 .lpv2-booked-link {
   display: flex;
-  gap: 1rem;
+  gap: 0.6rem;
   align-items: flex-start;
-  max-width: 34rem;
-  padding: 1.15rem 1.2rem;
-  border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
-}
-
-.lpv2 .lpv2-points [data-num] {
-  position: relative;
-  z-index: 1;
-  flex: none;
-  display: grid;
-  place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  background: #ffffff;
-  color: var(--lp-accent-dark);
-  font-size: 1.1rem;
-  font-weight: 800;
-  box-shadow: 0 6px 16px rgba(60, 10, 30, 0.25);
-}
-
-.lpv2 .lpv2-points h3 {
-  margin: 0.35rem 0 0;
-  font-size: 1.2rem;
-  font-weight: 800;
-  line-height: 1.25;
-  color: #ffffff;
-  text-align: left;
-}
-
-.lpv2 .lpv2-points p {
-  margin: 0.4rem 0 0;
-  font-size: 1.02rem;
+  margin: 0 0 1.1rem;
+  padding: 0.8rem 0.9rem;
+  border-radius: 0.9rem;
+  background: var(--lp-accent-light);
+  font-size: 0.92rem;
   font-weight: 500;
-  line-height: 1.5;
-  color: #ffffff;
+  line-height: 1.4;
+  text-align: left;
+  color: var(--lp-text);
 }
 
-/* A linha: trilho translúcido e o traço branco que cresce com `--p`. Fica
-   atrás dos cartões, aparecendo no espaço entre eles e passando pelos
-   números (centro do número = 1,2rem de margem + 1,25rem). */
-.lpv2 .lpv2-points-line {
-  display: none;
-  position: absolute;
-  left: calc(1.2rem + 1.25rem - 1.5px);
-  width: 3px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.3);
-  overflow: hidden;
-}
-
-.lpv2 .lpv2-points-line::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: #ffffff;
-  transform-origin: top;
-  transform: scaleY(var(--p, 0));
-}
-
-.lpv2 .lpv2-points-wrap:has(> [data-motion]) .lpv2-points-line {
-  display: block;
-}
-
-/* Com o script: apagado até a linha chegar. */
-.lpv2 .lpv2-points[data-motion] li {
-  transition: background-color 0.5s ease, box-shadow 0.5s ease;
-}
-
-.lpv2 .lpv2-points[data-motion] li:not([data-on]) {
-  background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
-}
-
-.lpv2 .lpv2-points[data-motion] [data-num] {
-  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.4s ease, color 0.4s ease;
-}
-
-.lpv2 .lpv2-points[data-motion] li:not([data-on]) [data-num] {
-  transform: scale(0.8);
-  background: var(--lp-accent-dark);
-  color: rgba(255, 255, 255, 0.75);
-  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.4);
-}
-
-.lpv2 .lpv2-points[data-motion] li > div {
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.lpv2 .lpv2-points[data-motion] li:not([data-on]) > div {
-  opacity: 0;
-  transform: translateY(14px);
+.lpv2 .lpv2-booked-link svg {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  margin-top: 0.1rem;
+  color: var(--lp-accent);
 }
 
 .lpv2 .lpv2-demo {
@@ -2009,11 +1920,6 @@
   box-shadow: 0 34px 80px rgba(60, 10, 30, 0.4);
 }
 
-.lpv2 .lpv2-demo h3 {
-  font-size: 1.5rem;
-  line-height: 1.15;
-  text-align: left;
-}
 
 .lpv2 .lpv2-demo fieldset {
   display: grid;
@@ -2263,6 +2169,10 @@
     grid-template-columns: 1.1fr 1fr;
     gap: 5rem;
   }
+
+  .lpv2 .lpv2-booking-head {
+    text-align: left;
+  }
 }
 
 /* 13. (Olho que abre no fechamento — removido da página, 2026-12-15.) */
@@ -2290,8 +2200,8 @@
 .lpv2 .lpv2-gen {
   position: relative;
   overflow: hidden;
-  /* Em cima, espaço para as pontas do leque (saem 7,5rem acima do cartão). */
-  padding-block: 9rem clamp(4rem, 8vw, 6rem);
+  /* Em cima, espaço para os cílios que saem acima do cartão. */
+  padding-block: clamp(9.5rem, 24vw, 15rem) clamp(4rem, 8vw, 6rem);
   background: var(--lp-text);
 }
 
@@ -2307,27 +2217,8 @@
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
 }
 
-/* O leque: largo, saindo de trás do topo do cartão. */
-.lpv2 .lpv2-gen-fan {
-  position: absolute;
-  z-index: 0;
-  left: 50%;
-  top: -7.5rem;
-  width: min(170%, 50rem);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.lpv2 .lpv2-gen-fan .lpv2-fan {
-  fill: var(--lp-accent);
-}
-
-/* Entrada (só com o script): leque fechado, cartão abaixo, palavras
+/* Entrada (só com o script): cílios recolhidos, cartão abaixo, palavras
    escondidas, até a seção acender. */
-.lpv2 .lpv2-gen-stage[data-motion]:not([data-on]) .lpv2-fan,
-.lpv2 .lpv2-gen-stage[data-motion]:not([data-on]) .lpv2-fan path {
-  animation-play-state: paused;
-}
 
 .lpv2 .lpv2-gen-stage[data-motion] > .lp-ss-gen-card {
   transition:
@@ -2486,4 +2377,179 @@
 
 @media (prefers-reduced-motion: reduce) {
   .lpv2 .lpv2-caret { animation: none; }
+}
+
+/* 16. Foto dos cílios em loop (2026-12-15) — `LashPhoto.tsx`, atrás do
+   cartão do gerador e do cartão do topo. Close de volume russo
+   (`cilios-faixa.webp`, 34 KB) que se desfaz no fundo pelas bordas.
+   Loop, só `transform`/`opacity` (leve no celular):
+   - a foto se aproxima e se afasta devagar (16s);
+   - uma faixa de luz de estúdio atravessa os fios (7s);
+   - um brilho rosa respira por cima (5s).
+   Com "reduzir movimento": a foto parada, sem loop. */
+.lpv2 .lpv2-lphoto {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 50%;
+  aspect-ratio: 820 / 450;
+  pointer-events: none;
+}
+
+.lpv2 .lpv2-lphoto-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.lpv2 .lpv2-lphoto img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.06);
+  transform-origin: 42% 55%;
+}
+
+/* Brilho rosa por cima da foto (integra a pele à paleta). */
+.lpv2 .lpv2-lphoto-in::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 55% at 42% 55%, rgba(200, 75, 114, 0.55), transparent 75%);
+  mix-blend-mode: soft-light;
+  opacity: 0.6;
+}
+
+/* Faixa de luz que atravessa os fios. */
+.lpv2 .lpv2-lphoto-sweep {
+  position: absolute;
+  top: -20%;
+  bottom: -20%;
+  left: 0;
+  width: 35%;
+  background: linear-gradient(100deg, transparent, rgba(255, 236, 214, 0.45) 50%, transparent);
+  mix-blend-mode: soft-light;
+  opacity: 0;
+  transform: translateX(-120%) skewX(-12deg);
+}
+
+/* Gerador (fundo escuro): larga, saindo de trás do topo do cartão. */
+.lpv2 .lpv2-gen {
+  padding-top: clamp(12rem, 30vw, 19rem);
+}
+
+.lpv2 .lpv2-lphoto--gen {
+  width: min(135%, 44rem);
+  transform: translate(-50%, -78%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 55%, transparent 100%);
+}
+
+/* Topo (fundo claro): a linha dos cílios fica no vão entre o texto e o
+   cartão, com as pontas encostando no topo da tabela; a pálpebra sobe por
+   trás do texto mas se apaga antes (máscara mais baixa que a do gerador),
+   então o texto continua legível. O vão a mais (`margin-top` do quadro) é
+   o espaço dos cílios. Medidas em % da largura do quadro: a tabela começa
+   a 13,5% e a foto tem 82% de altura (150% × 450/820). */
+.lpv2 .lpv2-flip:has(.lpv2-lphoto--hero) {
+  margin-top: 15%;
+}
+
+.lpv2 .lpv2-lphoto--hero {
+  width: 150%;
+  margin-top: -44%;
+  transform: translateX(-50%);
+  -webkit-mask-image: radial-gradient(ellipse 50% 36% at 50% 60%, #000 52%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 36% at 50% 60%, #000 52%, transparent 100%);
+}
+
+/* O texto do topo fica por cima da pálpebra (o quadro do cartão, com
+   `perspective`, seria pintado por cima dele). */
+.lpv2 .lp-hero-title,
+.lpv2 .lp-hero-tagline {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Gerador: acende quando a seção chega, e só então o loop liga. */
+  .lpv2 .lpv2-gen-stage[data-motion] .lpv2-lphoto-in {
+    opacity: 0;
+    transform: scale(1.08);
+    transition:
+      opacity 1.4s ease,
+      transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .lpv2 .lpv2-gen-stage[data-on] .lpv2-lphoto-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  .lpv2 .lpv2-gen-stage[data-on] .lpv2-lphoto img,
+  .lpv2 .lpv2-lphoto--hero img {
+    animation: lpv2-photo-drift 16s ease-in-out 1.2s infinite alternate;
+    will-change: transform;
+  }
+
+  .lpv2 .lpv2-gen-stage[data-on] .lpv2-lphoto-sweep,
+  .lpv2 .lpv2-lphoto--hero .lpv2-lphoto-sweep {
+    animation: lpv2-photo-sweep 7s ease-in-out 2s infinite;
+  }
+
+  .lpv2 .lpv2-gen-stage[data-on] .lpv2-lphoto-in::after,
+  .lpv2 .lpv2-lphoto--hero .lpv2-lphoto-in::after {
+    animation: lpv2-photo-glow 5s ease-in-out 1.5s infinite alternate;
+  }
+
+  /* Topo: entra ao carregar (sem depender de JS) e pausa fora da tela. */
+  .lpv2 .lpv2-lphoto--hero .lpv2-lphoto-in {
+    animation: lpv2-photo-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .lpv2 .lpv2-flip[data-paused] .lpv2-lphoto--hero img,
+  .lpv2 .lpv2-flip[data-paused] .lpv2-lphoto--hero .lpv2-lphoto-sweep,
+  .lpv2 .lpv2-flip[data-paused] .lpv2-lphoto--hero .lpv2-lphoto-in::after {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes lpv2-photo-in {
+  from { opacity: 0; transform: scale(1.08); }
+}
+
+@keyframes lpv2-photo-drift {
+  from { transform: scale(1.06) translate(0, 0); }
+  to { transform: scale(1.16) translate(-2%, -1.5%); }
+}
+
+@keyframes lpv2-photo-sweep {
+  0% { opacity: 0; transform: translateX(-120%) skewX(-12deg); }
+  15% { opacity: 1; }
+  55% { opacity: 1; transform: translateX(320%) skewX(-12deg); }
+  60%, 100% { opacity: 0; transform: translateX(320%) skewX(-12deg); }
+}
+
+@keyframes lpv2-photo-glow {
+  from { opacity: 0.35; }
+  to { opacity: 0.8; }
+}
+
+/* 17. Topo um pouco mais alto no celular (2026-12-15): o "Ei, LashDesigner"
+   sobe — 50px → 32px acima dele (a faixa do canto continua livre). */
+@media (max-width: 600px) {
+  .lpv2 .lp-hero-section {
+    padding-top: 32px;
+  }
+}
+
+/* Subheadline com respiro antes da foto dos cílios (2026-12-15): a foto
+   colava no texto e a frase parecia menor. Fonte um pouco maior no
+   celular, mais espaço embaixo, e a pálpebra começa a aparecer mais baixo
+   (máscara do bloco 16 com centro mais para baixo). */
+.lpv2 .lp-hero-tagline {
+  font-size: clamp(1.15rem, 2.26vw, 1.31rem);
+  line-height: 1.42;
+  margin-bottom: 1.6rem;
 }

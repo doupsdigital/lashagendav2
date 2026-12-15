@@ -255,7 +255,14 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
                   </h1>
                 </div>
                 <h2 className="lp-hero-title">{content.heroTitle}</h2>
-                {content.heroTagline && <p className="lp-hero-tagline">{content.heroTagline}</p>}
+                {/* Subheadline própria desta cópia (2026-12-15): fala do catálogo e
+                    do agendamento, e puxa a dor do WhatsApp que a página mostra
+                    logo depois. Não usa `content.heroTagline` (texto da original). */}
+                <p className="lp-hero-tagline">
+                  Seu catálogo com preços e fotos em um link,{' '}
+                  <strong className="lp-text-gradient">e a cliente agenda sem te chamar no</strong>{' '}
+                  <strong className="lp-text-wine">WhatsApp.</strong>
+                </p>
                 {content.whatsappPainImage && (
                   <div className="lp-hero-pain-image-wrap">
                     {/* Tabela riscada que vira o catálogo (2026-12-15, só nesta cópia). */}
