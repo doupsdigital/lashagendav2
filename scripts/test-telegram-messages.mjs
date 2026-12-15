@@ -28,7 +28,7 @@ check('prévia: resumida (2 linhas, nome e link)', prev.split('\n').length === 2
 
 const sale = saleMessage({ plan: 'anual', priceLabel: 'R$ 197,00', buyerName: 'Ana', slug: 'ana', withoutPreview: false, emailNote: 'e-mail de acesso enviado', at: AT });
 check('venda: plano, preço, nome, link, hora de São Paulo, e-mail', sale.includes('Anual R$ 197,00') && sale.includes('👤 Ana') && sale.includes('27/11/2026, 12:30') && sale.includes('📧 e-mail de acesso enviado') && !sale.includes('Sem prévia'), sale);
-const saleNoPrev = saleMessage({ plan: 'mensal', priceLabel: 'R$ 22,90', buyerName: 'Bia', slug: 'bia', withoutPreview: true, emailNote: '', at: AT });
+const saleNoPrev = saleMessage({ plan: 'mensal', priceLabel: 'R$ 24,90', buyerName: 'Bia', slug: 'bia', withoutPreview: true, emailNote: '', at: AT });
 check('venda sem prévia: aviso para conferir, sem linha de e-mail vazia', saleNoPrev.includes('Sem prévia') && saleNoPrev.includes('Mensal') && !saleNoPrev.includes('📧'), saleNoPrev);
 
 check('cancelamento: data de acesso em São Paulo', canceledMessage({ name: 'Ana', slug: 'ana', paidUntil: '2026-12-01T02:00:00Z' }).includes('Acesso até 30/11/2026'));

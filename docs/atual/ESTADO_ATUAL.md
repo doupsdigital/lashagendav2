@@ -11,7 +11,7 @@
 
 | | |
 |---|---|
-| **Fase atual** | **F15 — Página de venda + marketing** (desde 2026-12-10). **F15.1 (landing) concluída em 2026-12-15** — PR #18 na `main`. F14 encerrada: o Mensal está a **R$ 22,90** na Cakto (I1, conferido nos checkouts de produção; Anual R$ 197). Melhorias de UI U1–U7 em produção (PRs #14–#17; registro em `docs/atual/MELHORIAS-UI.md`). |
+| **Fase atual** | **F15 — Página de venda + marketing** (desde 2026-12-10). **F15.1 (landing) concluída em 2026-12-15** — PR #18 na `main`. F14 encerrada. **Preço do Mensal: R$ 24,90 desde 2026-12-15** (era R$ 22,90; Anual R$ 197). Na mesma data, a landing passou a mostrar o **Mensal primeiro e o Anual abaixo**. Melhorias de UI U1–U7 em produção (PRs #14–#17; registro em `docs/atual/MELHORIAS-UI.md`). |
 | **Próxima etapa** | **F15.2 — rastreamento.** Já pronto: PostHog com o funil e a versão da página (`variant`), e os eventos Lead/AddToCart no código (disparam se o pixel estiver na página). Falta: pixel novo da Meta na landing, InitiateCheckout/Purchase na Cakto e conferir se as UTMs chegam até a compra. Depois a **F15.3** (criativos e campanha, um conjunto para `/lash` e outro para `/lashc`). **Meta (pixel novo, campanhas, anúncios — F15.2/F15.3) só na estação de casa**: na do trabalho ela não tem acesso; o código do pixel pode ser preparado aqui. **F15.4 decidida (2026-12-10):** o StudioMenu não vira porta de entrada por enquanto; o LashAgenda é anunciado sozinho. Produção: `doniteste` é o estúdio de teste permanente (Liberado à mão). |
 | **Fases concluídas** | F0, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 (F12: teste da usuária — instalar no celular, push de agendamento, +1 mês pelo admin — fica para os testes do fim; F11: teste do marco M3 pela usuária ainda a fazer — Vercel, Cakto de teste e Resend já configurados; F10: teste do marco M2 pela usuária ainda a fazer — "dia de trabalho" simulado; F9: teste da usuária da F9 ainda a fazer; F8: teste da usuária da F8 ainda a fazer; F7: teste da usuária da F7 ainda a fazer; F6: teste do marco M1 pela usuária ainda a fazer; F2: teste superficial da usuária ok em 2026-11-24; teste a fundo fica para a fase de testes) |
 | **Bloqueios** | Nenhum |
@@ -317,7 +317,7 @@
 
 LashAgenda v2: catálogo digital (experiência do StudioMenu) + agendamento automático ou com
 aprovação + agenda + clientes + ficha técnica, só para lash designers autônomas. Plano único,
-**R$ 22,90/mês ou R$ 197/ano**, vendido pela Cakto sem X1 (prévia pelo nome de 24h). Domínio
+**R$ 24,90/mês ou R$ 197/ano**, vendido pela Cakto sem X1 (prévia pelo nome de 24h). Domínio
 `lashagenda.com`, link da profissional `<slug>.lashagenda.com`.
 
 ## 4. Stack (alvo)

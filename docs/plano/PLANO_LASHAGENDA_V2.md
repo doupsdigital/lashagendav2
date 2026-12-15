@@ -62,7 +62,7 @@ cobre, **pare e pergunte**. Depois de decidida, registre em `DECISOES_DE_PRODUTO
 | F11 | Venda e acesso (prévia + Cakto + e-mail) | Ciclo completo: prévia → compra → ativação → e-mail → primeiros passos | ✅ |
 | F12 | Admin + PWA + notificações | Painel admin, app instalável, push de novo agendamento | ✅ |
 | F13 | Produção e domínio | `lashagenda.com` + subdomínios no ar, banco prod, Cakto real | ✅ |
-| F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ✅ (2026-12-04; compra real a R$ 5 em vez de cupom; preço do Mensal em R$ 22,90 desde 2026-12-10) |
+| F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ✅ (2026-12-04; compra real a R$ 5 em vez de cupom; preço do Mensal em R$ 22,90 desde 2026-12-10 e R$ 24,90 desde 2026-12-15) |
 | F15 | Página de venda + marketing | Landing de autosserviço, pixel novo, campanha no ar | 🟨 (desde 2026-12-10; F15.1 landing ✅ em 2026-12-15) |
 
 **Marcos:**
@@ -179,7 +179,7 @@ upgrades vitalício, login de cliente, portal "Meus agendamentos" com conta, app
 | Supabase prod | Projeto `lashagendav2-prod` | usuária | F13 |
 | Domínio | `lashagenda.com` com DNS na Vercel (nameservers `ns1/ns2.vercel-dns.com`) + wildcard `*.lashagenda.com`. Hoje o domínio aponta para o v1 — será movido. | usuária, com guia | F13 |
 | Resend | Verificar `lashagenda.com` na conta "doupsdigital" (registros DKIM/SPF na Vercel) | usuária, com guia | F11 (dev pode usar o remetente de teste) / F13 |
-| Cakto | 2 produtos (mensal R$ 22,90 cartão · anual R$ 197), página de obrigado, webhook, pixel novo | usuária, com guia | F11 (teste) / F13 (real) |
+| Cakto | 2 produtos (mensal R$ 24,90 cartão ou Pix — era R$ 22,90 até 2026-12-15 · anual R$ 197), página de obrigado, webhook, pixel novo | usuária, com guia | F11 (teste) / F13 (real) |
 | Meta | **Pixel novo** do LashAgenda v2 | usuária | F15 |
 | PostHog | Projeto novo "LashAgenda" | usuária | F1 (chave) |
 | Telegram | Reaproveitar o bot; definir se usa o mesmo chat | usuária | F11 |
