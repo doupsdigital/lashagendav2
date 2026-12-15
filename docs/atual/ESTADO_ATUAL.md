@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-10 — F14 encerrada (Mensal a R$ 22,90), melhorias U1–U7 em produção, início da F15.**
+> Última atualização: **2026-12-15 — F15.1 concluída: landing nova no ar em `/` e `/lash` (longa) e `/lashc` (curta, teste A/B).**
 
 ---
 
@@ -11,8 +11,8 @@
 
 | | |
 |---|---|
-| **Fase atual** | **F15 — Página de venda + marketing** (desde 2026-12-10). F14 encerrada: o Mensal está a **R$ 22,90** na Cakto (I1, conferido nos checkouts de produção; Anual R$ 197). Melhorias de UI U1–U7 em produção (PRs #14–#17; registro em `docs/atual/MELHORIAS-UI.md`). |
-| **Próxima etapa** | **F15.1 — landing**, nesta estação, a partir das ideias da dona para a página e os anúncios. **Meta (pixel novo, campanhas, anúncios — F15.2/F15.3) só na estação de casa**: na do trabalho ela não tem acesso. **F15.4 decidida (2026-12-10):** o StudioMenu não vira porta de entrada por enquanto; o LashAgenda é anunciado sozinho. Produção: `doniteste` é o estúdio de teste permanente (Liberado à mão). |
+| **Fase atual** | **F15 — Página de venda + marketing** (desde 2026-12-10). **F15.1 (landing) concluída em 2026-12-15** — PR #18 na `main`. F14 encerrada: o Mensal está a **R$ 22,90** na Cakto (I1, conferido nos checkouts de produção; Anual R$ 197). Melhorias de UI U1–U7 em produção (PRs #14–#17; registro em `docs/atual/MELHORIAS-UI.md`). |
+| **Próxima etapa** | **F15.2 — rastreamento.** Já pronto: PostHog com o funil e a versão da página (`variant`), e os eventos Lead/AddToCart no código (disparam se o pixel estiver na página). Falta: pixel novo da Meta na landing, InitiateCheckout/Purchase na Cakto e conferir se as UTMs chegam até a compra. Depois a **F15.3** (criativos e campanha, um conjunto para `/lash` e outro para `/lashc`). **Meta (pixel novo, campanhas, anúncios — F15.2/F15.3) só na estação de casa**: na do trabalho ela não tem acesso; o código do pixel pode ser preparado aqui. **F15.4 decidida (2026-12-10):** o StudioMenu não vira porta de entrada por enquanto; o LashAgenda é anunciado sozinho. Produção: `doniteste` é o estúdio de teste permanente (Liberado à mão). |
 | **Fases concluídas** | F0, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 (F12: teste da usuária — instalar no celular, push de agendamento, +1 mês pelo admin — fica para os testes do fim; F11: teste do marco M3 pela usuária ainda a fazer — Vercel, Cakto de teste e Resend já configurados; F10: teste do marco M2 pela usuária ainda a fazer — "dia de trabalho" simulado; F9: teste da usuária da F9 ainda a fazer; F8: teste da usuária da F8 ainda a fazer; F7: teste da usuária da F7 ainda a fazer; F6: teste do marco M1 pela usuária ainda a fazer; F2: teste superficial da usuária ok em 2026-11-24; teste a fundo fica para a fase de testes) |
 | **Bloqueios** | Nenhum |
 
@@ -252,13 +252,28 @@
   só para teste local (ignorado em produção). Bot próprio **@LashAgendaAvisosBot** (2026-11-27),
   mesmo bot e chat no `.env.local`, no Preview e na produção; aviso de prévia conferido no local
   e na Vercel.
+- **Landing (F15.1, 2026-12-15):** `src/components/self-serve-v2/` + `src/styles/landing-v2.css`
+  (todo seletor sob a classe raiz `.lpv2`, keyframes com prefixo `lpv2-`). Uma página só,
+  `SelfServeLandingPage`, em duas versões (`version`): **longa** em `/` e `/lash` (topo com a
+  tabela riscada que vira catálogo → galeria de técnicas → cena do WhatsApp → "a cliente agenda
+  pelo seu link" → simulador de agendamento → "Do outro lado, o seu App" com telas reais do app e
+  dados de exemplo → gerador da prévia → planos → FAQ) e **curta** em `/lashc` (topo → gerador →
+  planos; `noindex`, só anúncio). Entrada com rastreamento em `LashLandingEntry` (FbclidTracker +
+  PostHogTracker com `variant`; visita = `landing_variant_view`; eventos do funil com `variant`).
+  `/lash-nova` (antiga rota de teste) redireciona para `/lash`. Animações sem GSAP, só
+  `transform`/`opacity`, pausam fora da tela, respeitam "reduzir movimento" e funcionam sem JS.
+  Foto dos cílios em loop: `public/landing/cilios-faixa.webp` (`LashPhoto`). O simulador calcula
+  os dias só no navegador (a página é gerada no build). A página anterior (2026-11-17) fica
+  guardada, sem uso, em `src/components/self-serve/` + `data/landing-niche-content.tsx`. Sem
+  pixel da Meta ainda (F15.2). `lashc` e `lash-nova` reservados como slug; `/lashc` no
+  subdomínio de catálogo vai para o `www`.
 - Segurança (F13, código): revisadas as 45 rotas (sessão/admin/segredo/rate limit), nenhum
   segredo no navegador, RLS conferido no banco dev com a chave pública (13 tabelas, storage e
   RPC fechados), ficha de saúde só sai do servidor na tela da ficha, isolamento entre estúdios
   testado (10 ações cruzadas barradas). `RESERVED_SLUGS` ampliado (55 nomes) com
   `scripts/test-reserved-slugs.mjs` (toda pasta de `src/app` e `public/` tem que estar lá);
   conferir de novo contra o DNS real na F13.2. Subdomínio de catálogo redireciona `/app`,
-  `/entrar`, `/ativando`, `/lash`, `/a`, `/e` para o `www` (308). `X-Frame-Options: DENY` em
+  `/entrar`, `/ativando`, `/lash`, `/lashc`, `/a`, `/e` para o `www` (308). `X-Frame-Options: DENY` em
   `/app`, `/entrar`, `/ativando` (além de `/admin`); `Permissions-Policy` bloqueia câmera,
   microfone, localização. Link mágico (`edit_token`) nunca vence, nem depois de criar e-mail e
   senha — **mantido assim por decisão da dona (2026-11-27)**. **Produção:** `ADMIN_PASSWORD` forte e

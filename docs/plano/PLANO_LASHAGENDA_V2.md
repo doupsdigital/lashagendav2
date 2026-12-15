@@ -63,7 +63,7 @@ cobre, **pare e pergunte**. Depois de decidida, registre em `DECISOES_DE_PRODUTO
 | F12 | Admin + PWA + notificações | Painel admin, app instalável, push de novo agendamento | ✅ |
 | F13 | Produção e domínio | `lashagenda.com` + subdomínios no ar, banco prod, Cakto real | ✅ |
 | F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ✅ (2026-12-04; compra real a R$ 5 em vez de cupom; preço do Mensal em R$ 22,90 desde 2026-12-10) |
-| F15 | Página de venda + marketing | Landing de autosserviço, pixel novo, campanha no ar | 🟨 (desde 2026-12-10, começando pela landing) |
+| F15 | Página de venda + marketing | Landing de autosserviço, pixel novo, campanha no ar | 🟨 (desde 2026-12-10; F15.1 landing ✅ em 2026-12-15) |
 
 **Marcos:**
 - **M1 — "Agenda funciona" (fim da F6):** já dá para usar o produto de verdade em uma
@@ -582,7 +582,8 @@ StudioMenu **não** vira porta de entrada; o LashAgenda é anunciado sozinho.
 
 **Etapas:**
 
-**F15.1 — Landing de autosserviço** (modelo da página Lash do StudioMenu): promessa
+**F15.1 — Landing de autosserviço** ✅ (2026-12-15, PR #18: longa em `/` e `/lash`, curta em
+`/lashc` para o teste A/B; ver `ESTADO_ATUAL.md` e `DECISOES_DE_PRODUTO.md`, seção 4) (modelo da página Lash do StudioMenu): promessa
 ("seu catálogo que agenda sozinho"), demonstração ao vivo, prévia pelo nome no topo, oferta
 com os dois planos, perguntas frequentes. **Sem nenhum termo de saúde** (regra da seção 5 das
 decisões). Texto curto e foco em: link na bio bonito, cliente agenda sozinha, menos tempo no
