@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from 'react';
 import { CAKTO_CHECKOUT_URLS } from '@/lib/cakto-checkout';
+import { capture } from '@/lib/analytics';
 
 /** Utilitários do funil de autosserviço `/lash` (2026-11-17).
  *
- *  CÓPIA DE TESTE (`/lash-nova`): `trackPixel` e `trackFunnel` não enviam
- *  nada, para a rota de teste não sujar o funil nem o pixel. */
+ *  Landing nova (2026-12-15): servida em duas versões para o teste A/B dos
+ *  anúncios — a longa (`/` e `/lash`) e a curta (`/lashc`). Todo evento do
+ *  funil leva `variant` (o mesmo nome do `landing_variant_view` do
+ *  `PostHogTracker`), para comparar as duas no PostHog. */
 
 export type CaktoPlanKey = 'mensal' | 'anual';
 
@@ -98,14 +101,27 @@ export function buildCheckoutUrl(plan: CaktoPlanKey, previewCode: string | null)
 }
 
 /** Evento do Pixel da Meta (o script é carregado por `MetaPixelTracker`). */
+type Fbq = (action: 'track' | 'trackCustom', event: string, params?: Record<string, unknown>) => void;
+
+export type LandingVersion = 'longa' | 'curta';
+let landingVersion: LandingVersion = 'longa';
+
+/** Marca qual versão da landing está aberta (chamado pela página). */
+export function setLandingVersion(version: LandingVersion) {
+  landingVersion = version;
+}
+
 export function trackPixel(event: string, params?: Record<string, unknown>) {
-  void event;
-  void params;
+  try {
+    const fbq = (window as unknown as { fbq?: Fbq }).fbq;
+    fbq?.('track', event, params);
+  } catch {
+    // pixel bloqueado (adblock) — não interfere na página
+  }
 }
 
 export function trackFunnel(event: string, properties?: Record<string, unknown>) {
-  void event;
-  void properties;
+  capture(event, { funnel: 'lash_self_serve', variant: landingVersion, ...properties });
 }
 
 /** Tempo restante até `expiresAt`, atualizado a cada `intervalMs`. */

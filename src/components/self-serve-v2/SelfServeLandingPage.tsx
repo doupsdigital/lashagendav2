@@ -20,6 +20,7 @@ import { SelfServeFaq } from './SelfServeFaq';
 import {
   buildCheckoutUrl,
   clearPreview,
+  setLandingVersion,
   guessSlug,
   loadPreview,
   savePreview,
@@ -27,6 +28,7 @@ import {
   trackPixel,
   type CaktoPlanKey,
   type FunnelPreview,
+  type LandingVersion,
 } from './funnel';
 
 const AVATARS = ['/landing/avatar-lash-1.webp', '/landing/avatar-lash-2.webp', '/landing/avatar-lash-3.webp'];
@@ -36,12 +38,16 @@ const IFRAME_LOAD_TIMEOUT_MS = 7000;
 
 interface SelfServeLandingPageProps {
   content: LandingNicheContent;
+  /** `longa` (`/` e `/lash`): a história inteira. `curta` (`/lashc`, só
+   *  anúncio): topo, gerador e planos. Teste A/B pelos anúncios, 2026-12-15. */
+  version?: LandingVersion;
 }
 
-/** CÓPIA DE TESTE (`/lash-nova`, 2026-12-15) da landing que está no ar,
- *  tirada do commit d8737aa. Aqui entram as animações; a original
- *  (`src/components/self-serve/`) não é tocada. A classe raiz `lpv2` é o
- *  escopo de todo CSS novo (`src/styles/landing-v2.css`).
+/** Landing nova com as animações (2026-12-15), nascida como cópia de teste
+ *  (`/lash-nova`) da landing anterior, que continua guardada em
+ *  `src/components/self-serve/`. A classe raiz `lpv2` é o escopo de todo CSS
+ *  novo (`src/styles/landing-v2.css`). Duas versões (`version`): longa em
+ *  `/` e `/lash`, curta em `/lashc`.
  *
  *  Página de vendas de autosserviço do nicho Lash (`/lash`, 2026-11-17).
  *
@@ -53,7 +59,9 @@ interface SelfServeLandingPageProps {
  *  Reaproveita o visual (classes `lp-*`) e o conteúdo nichado da página `/`
  *  (`LANDING_NICHE_CONTENT.lash`), sem alterar a `/`, que continua no ar
  *  rodando a campanha atual. */
-export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
+export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLandingPageProps) {
+  setLandingVersion(version);
+  const long = version === 'longa';
   useScrollReveal();
 
   const [name, setName] = useState('');
@@ -280,6 +288,10 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
           </div>
         </section>
 
+        {/* Da galeria ao App: só na versão longa. A curta vai do topo direto
+            para o gerador e os planos (2026-12-15). */}
+        {long && (
+          <>
         {/* Galeria de técnicas: cartões em anel, sem GSAP (2026-12-15). */}
         <Techniques />
 
@@ -295,6 +307,8 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
 
         {/* App só seu: abas com as telas reais do app (2026-12-15). */}
         <AppTour />
+          </>
+        )}
 
         {/* "Simples assim" saiu desta versão (pedido da dona, 2026-12-15). */}
 
@@ -326,8 +340,8 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
         {/* 4. OFERTA */}
         <SelfServeOffer preview={preview} onCheckout={handleCheckout} />
 
-        {/* 5. DÚVIDAS */}
-        <SelfServeFaq />
+        {/* 5. DÚVIDAS (só na versão longa) */}
+        {long && <SelfServeFaq />}
       </main>
 
       <footer className="lp-site-footer">
