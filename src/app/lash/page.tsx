@@ -1,18 +1,20 @@
 import type { Metadata } from 'next';
-import { LashSelfServeEntry } from '@/components/self-serve/LashSelfServeEntry';
+import { LashLandingEntry } from '@/components/self-serve-v2/LashLandingEntry';
 
 export const metadata: Metadata = {
   title: 'LashAgenda — Catálogo e agendamento para Lash Designers',
-  description: 'Digite seu nome e veja seu Catálogo Digital de Lash Designer pronto em segundos. Grátis, sem cadastro.',
+  description: 'Digite seu nome e veja seu catálogo com agendamento pronto em segundos. Grátis, sem cadastro.',
   openGraph: {
-    title: 'Veja o seu Catálogo Digital de Lash Designer pronto em segundos',
+    title: 'Veja o seu catálogo com agendamento pronto em segundos',
     description: 'Digite seu nome e veja como fica. Grátis, sem cadastro.',
     type: 'website',
   },
 };
 
-/** Página de vendas de autosserviço do nicho Lash (2026-11-17). O mesmo
- *  conteúdo também é servido em `/?nicho=lash` (link do anúncio atual). */
+/** Landing de Lash, versão longa (2026-12-15; antes, a página de
+ *  autosserviço de 2026-11-17, guardada em `components/self-serve/`). A
+ *  mesma versão também é servida em `/` (link dos anúncios). A curta, só
+ *  para anúncio, fica em `/lashc`. */
 export default function LashSelfServePage() {
-  return <LashSelfServeEntry />;
+  return <LashLandingEntry version="longa" />;
 }

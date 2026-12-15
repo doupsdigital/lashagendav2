@@ -38,6 +38,9 @@ StudioMenu e com o modelo de dados do LashAgenda.
   StudioMenu → LashAgenda ser quase direta (ver `BACKLOG_FUTURO.md`).
 - O LashAgenda também precisa funcionar **sozinho**, com anúncio e página próprios — não só
   como upgrade do StudioMenu.
+- **Decisão de 2026-12-10 (F15.4):** por enquanto o StudioMenu **não** será porta de entrada
+  para o LashAgenda. A dona vai anunciar o LashAgenda sozinho. A ideia da vitrine fica para
+  depois, se fizer sentido com dados.
 
 ---
 

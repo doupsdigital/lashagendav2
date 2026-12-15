@@ -62,8 +62,8 @@ cobre, **pare e pergunte**. Depois de decidida, registre em `DECISOES_DE_PRODUTO
 | F11 | Venda e acesso (prévia + Cakto + e-mail) | Ciclo completo: prévia → compra → ativação → e-mail → primeiros passos | ✅ |
 | F12 | Admin + PWA + notificações | Painel admin, app instalável, push de novo agendamento | ✅ |
 | F13 | Produção e domínio | `lashagenda.com` + subdomínios no ar, banco prod, Cakto real | ✅ |
-| F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ✅ (2026-12-04; compra real a R$ 5 em vez de cupom; falta só o preço do Mensal na Cakto) |
-| F15 | Página de venda + marketing | Landing de autosserviço, pixel novo, campanha no ar | ⬜ |
+| F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ✅ (2026-12-04; compra real a R$ 5 em vez de cupom; preço do Mensal em R$ 22,90 desde 2026-12-10) |
+| F15 | Página de venda + marketing | Landing de autosserviço, pixel novo, campanha no ar | 🟨 (desde 2026-12-10, começando pela landing) |
 
 **Marcos:**
 - **M1 — "Agenda funciona" (fim da F6):** já dá para usar o produto de verdade em uma
@@ -572,7 +572,13 @@ que aparecer, sempre pela `desenv` → `main`.
 
 ---
 
-### F15 — Página de venda + marketing — **marco M5**
+### F15 — Página de venda + marketing — **marco M5** 🟨
+
+**Combinado com a dona (2026-12-10):** começa pela **F15.1 (landing)**, nesta estação, com as
+ideias dela para a página e os anúncios. **Tudo da Meta (pixel, campanhas, anúncios — F15.2 e
+F15.3) só na estação de casa**: aqui ela não tem acesso. O código do pixel pode ser preparado
+aqui, mas ligar, conferir eventos e subir campanha é lá. **F15.4 decidida:** por enquanto o
+StudioMenu **não** vira porta de entrada; o LashAgenda é anunciado sozinho.
 
 **Etapas:**
 
@@ -587,7 +593,7 @@ InitiateCheckout/Purchase na Cakto), PostHog com o funil (prévia → clique →
 "pare de agendar pelo WhatsApp"; antes/depois do link na bio; demonstração do agendamento),
 campanha com o pixel novo, orçamento de teste igual ao do StudioMenu. Reaproveitar os scripts
 de Meta Ads do StudioMenu (`marketing/scripts`) se fizer sentido.
-**F15.4 — Estratégia StudioMenu → LashAgenda:** decidir (com dados das duas operações) se e
+**F15.4 — Estratégia StudioMenu → LashAgenda** (✅ decidida em 2026-12-10: por enquanto não; anunciar o LashAgenda sozinho)**:** decidir (com dados das duas operações) se e
 como o StudioMenu vira a vitrine de entrada; texto de upgrade dentro do app do StudioMenu.
 Fica registrado em `DECISOES_DE_PRODUTO.md`.
 

@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-11-27 — F13: partes de código concluídas (revisão de segurança + endereços reservados).**
+> Última atualização: **2026-12-10 — F14 encerrada (Mensal a R$ 22,90), melhorias U1–U7 em produção, início da F15.**
 
 ---
 
@@ -11,8 +11,8 @@
 
 | | |
 |---|---|
-| **Fase atual** | **Melhorias de UI/UX** (pós-testes, antes da F15) — F13 e F14 concluídas em 2026-12-04 |
-| **Próxima etapa** | **Melhorias de UI/UX apontadas pela dona**, uma por vez, registradas em `docs/atual/MELHORIAS-UI.md` (U1 — Mensal no cartão ou Pix — em produção pelo PR #14). Depois: **F15** (landing, pixel novo, campanha), que depende do visual final. **Único item em aberto da F14: I1** — trocar o Mensal de R$ 5 para R$ 22,90 na Cakto quando ela devolver o Pix Automático (fora do ar do lado deles; chamado aberto). Resumo da F14: roteiro A–I em produção (`docs/testes/ROTEIRO_TESTES_F14.md`), pendências P1–P4 feitas no iPhone/POCO (`docs/atual/PENDENCIAS.md`), correções pelos PRs #2–#5, #12 e #13, melhorias M1–M4 pelos PRs #7–#10. Produção: `doniteste` é o estúdio de teste permanente (Liberado à mão); `lashagenda-v0` apagado; login com Google publicado; `/privacidade` no ar. |
+| **Fase atual** | **F15 — Página de venda + marketing** (desde 2026-12-10). F14 encerrada: o Mensal está a **R$ 22,90** na Cakto (I1, conferido nos checkouts de produção; Anual R$ 197). Melhorias de UI U1–U7 em produção (PRs #14–#17; registro em `docs/atual/MELHORIAS-UI.md`). |
+| **Próxima etapa** | **F15.1 — landing**, nesta estação, a partir das ideias da dona para a página e os anúncios. **Meta (pixel novo, campanhas, anúncios — F15.2/F15.3) só na estação de casa**: na do trabalho ela não tem acesso. **F15.4 decidida (2026-12-10):** o StudioMenu não vira porta de entrada por enquanto; o LashAgenda é anunciado sozinho. Produção: `doniteste` é o estúdio de teste permanente (Liberado à mão). |
 | **Fases concluídas** | F0, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 (F12: teste da usuária — instalar no celular, push de agendamento, +1 mês pelo admin — fica para os testes do fim; F11: teste do marco M3 pela usuária ainda a fazer — Vercel, Cakto de teste e Resend já configurados; F10: teste do marco M2 pela usuária ainda a fazer — "dia de trabalho" simulado; F9: teste da usuária da F9 ainda a fazer; F8: teste da usuária da F8 ainda a fazer; F7: teste da usuária da F7 ainda a fazer; F6: teste do marco M1 pela usuária ainda a fazer; F2: teste superficial da usuária ok em 2026-11-24; teste a fundo fica para a fase de testes) |
 | **Bloqueios** | Nenhum |
 
