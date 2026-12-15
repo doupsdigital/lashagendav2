@@ -12,7 +12,7 @@ import { AnswerScene, ChatScene } from './ConversationScene';
 import { AppTour } from './AppTour';
 import { Techniques } from './Techniques';
 import { BookingDemo } from './BookingDemo';
-import { ClosingEye } from './ClosingEye';
+import { GeneratorStage } from './GeneratorStage';
 import { CreatingOverlay } from './CreatingOverlay';
 import { PreviewRevealModal } from './PreviewRevealModal';
 import { SelfServeOffer } from './SelfServeOffer';
@@ -273,9 +273,29 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
           </div>
         </section>
 
-        {/* 2. GERADOR */}
-        <section id="criar" className="lp-ss-gen-section" ref={generatorRef}>
+        {/* Galeria de técnicas: cartões em anel, sem GSAP (2026-12-15). */}
+        <Techniques />
+
+        {/* Conversa do WhatsApp: cena de uma dobra inteira (2026-12-15). */}
+        <ChatScene />
+
+        {/* "A cliente agenda pelo seu link": mural, uma dobra inteira, sem
+            botão — a história segue no simulador (2026-12-15). */}
+        <AnswerScene />
+
+        {/* Simulador de agendamento, sem "confirmar sozinho" (2026-12-15). */}
+        <BookingDemo />
+
+        {/* App só seu: abas com as telas reais do app (2026-12-15). */}
+        <AppTour />
+
+        {/* "Simples assim" saiu desta versão (pedido da dona, 2026-12-15). */}
+
+        {/* GERADOR — no fim da história, logo antes dos planos: depois de ver
+            tudo, ela cria o dela (a "surpresa"). Pedido da dona, 2026-12-15. */}
+        <section id="criar" className="lp-ss-gen-section lpv2-gen" ref={generatorRef}>
           <div className="lp-container">
+            <GeneratorStage>
             <PreviewGenerator
               ref={inputRef}
               preview={preview}
@@ -291,34 +311,16 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
               onActivate={() => goToOffer('generator_card')}
               onStartOver={handleStartOver}
             />
+            </GeneratorStage>
           </div>
         </section>
 
-        {/* Conversa do WhatsApp: cena de uma dobra inteira (2026-12-15). */}
-        <ChatScene />
-
-        {/* Galeria de técnicas: cartões em anel, sem GSAP (2026-12-15). */}
-        <Techniques />
-
-        {/* "A cliente agenda pelo seu link": mural, uma dobra inteira (2026-12-15). */}
-        <AnswerScene onCta={() => goToOffer('answer_scene')} />
-
-        {/* Simulador de agendamento, sem "confirmar sozinho" (2026-12-15). */}
-        <BookingDemo />
-
-        {/* App só seu: abas com as telas reais do app (2026-12-15). */}
-        <AppTour />
-
-        {/* "Simples assim" saiu desta versão (pedido da dona, 2026-12-15). */}
 
         {/* 4. OFERTA */}
-        <SelfServeOffer preview={preview} onCheckout={handleCheckout} onCreateFirst={focusGenerator} />
+        <SelfServeOffer preview={preview} onCheckout={handleCheckout} />
 
         {/* 5. DÚVIDAS */}
         <SelfServeFaq />
-
-        {/* Fechamento: o olho que abre com a rolagem (2026-12-15). */}
-        <ClosingEye onCreate={focusGenerator} />
       </main>
 
       <footer className="lp-site-footer">

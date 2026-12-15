@@ -553,7 +553,7 @@
 }
 
 .lpv2 .lpv2-answer p {
-  margin: 1.5rem 0 2rem;
+  margin: 1.5rem 0 0;
   max-width: 32ch;
   font-size: 1.15rem;
   font-weight: 500;
@@ -561,10 +561,6 @@
   color: rgba(255, 255, 255, 0.88);
 }
 
-.lpv2 .lpv2-scene-cta {
-  padding: 16px 28px;
-  font-size: 1rem;
-}
 
 /* Modo animado: cada seção vira uma pista de rolagem (3,6 telas a da
    conversa e 4 a da resposta; batem com `CHAT_SCREENS`/`ANSWER_SCREENS`) e a cena fica presa no topo. A margem
@@ -643,24 +639,40 @@
 
 /* 10. "App só seu" com abas e telas reais (2026-12-15) — `AppTour.tsx` +
    `AppScreens.tsx`, adaptado de `.la-tour`/`.la-tabs`/`.la-screens`.
-   Celular: abas em botões numa linha, descrição da aba ativa logo abaixo e
-   o aparelho dimensionado pela altura da tela (nunca cortado embaixo).
+   Uma dobra inteira (2026-12-15): a seção tem a altura da tela; título,
+   abas e a frase da aba em cima, e o aparelho ocupa o que sobra (medido
+   com container queries), nunca cortado. Embaixo, folga para o botão
+   flutuante do celular.
    Desktop (≥ 900px): abas em lista à esquerda, aparelho à direita. */
 .lpv2 .lpv2-tour {
-  padding: clamp(44px, 7vw, 88px) 0;
+  display: flex;
+  flex-direction: column;
+  height: max(100vh, 36rem);
+  height: max(100svh, 36rem);
+  padding-block: 2rem 6rem;
   background: var(--lp-accent-light);
 }
 
 .lpv2 .lpv2-tour-grid {
-  display: grid;
-  gap: 22px;
-  align-items: center;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lpv2 .lpv2-tour-sub {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--lp-text);
 }
 
 .lpv2 .lpv2-tabs {
   display: flex;
   gap: 8px;
-  margin-top: 18px;
+  margin-top: 14px;
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 2px;
@@ -720,20 +732,23 @@
 }
 
 .lpv2 .lpv2-tab-now {
-  margin-top: 12px;
+  margin-top: 8px;
   text-align: center;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   font-weight: 600;
+  line-height: 1.4;
   color: var(--lp-muted);
-  min-height: 2.9em;
+  min-height: 2.8em;
 }
 
 
 
 
-/* Título com destaque (`TourTitle`). */
+/* Título que entra palavra por palavra (`RevealTitle`), usado aqui e na
+   galeria. O tamanho é de cada seção; o movimento é comum. */
 .lpv2 .lpv2-tour .lpv2-tour-title {
-  font-size: clamp(2.1rem, 8.4vw, 3.4rem);
+  margin-bottom: 0;
+  font-size: clamp(1.95rem, 8vw, 3.4rem);
   font-weight: 900;
   line-height: 1.08;
   letter-spacing: -0.035em;
@@ -741,15 +756,19 @@
   color: var(--lp-text);
 }
 
-.lpv2 .lpv2-tour-hl {
-  position: relative;
-  display: inline-block;
+.lpv2 .lpv2-rhl {
   color: var(--lp-accent);
+}
+
+.lpv2 .lpv2-rhl--mark {
+  position: relative;
+  z-index: 0;
+  display: inline-block;
   white-space: nowrap;
 }
 
-/* Faixa rosa clara por baixo de "app só seu". */
-.lpv2 .lpv2-tour-hl::before {
+/* Faixa rosa clara por baixo do trecho `mark`. */
+.lpv2 .lpv2-rhl--mark::before {
   content: '';
   position: absolute;
   z-index: -1;
@@ -762,52 +781,61 @@
   transform-origin: left;
 }
 
-.lpv2 .lpv2-tour-hl {
-  z-index: 0;
-}
-
 .lpv2 .lpv2-w {
   display: inline-block;
 }
 
 /* Com o script: escondido até entrar na tela. As palavras sobem por trás
    de uma "janela" (o `overflow` da palavra), uma a cada 70 ms. */
-.lpv2 .lpv2-tour-title[data-motion] .lpv2-w {
+.lpv2 .lpv2-rtitle[data-motion] .lpv2-w {
   overflow: hidden;
   vertical-align: top;
   padding-block: 0.06em 0.16em;
   margin-block: -0.06em -0.16em;
 }
 
-.lpv2 .lpv2-tour-title[data-motion] .lpv2-w > span {
+.lpv2 .lpv2-rtitle[data-motion] .lpv2-w > span {
   display: inline-block;
   transform: translateY(105%);
   transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
   transition-delay: calc(var(--i) * 70ms);
 }
 
-.lpv2 .lpv2-tour-title[data-motion] .lpv2-tour-hl::before {
+.lpv2 .lpv2-rtitle[data-motion] .lpv2-rhl--mark::before {
   transform: scaleX(0);
   transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
   transition-delay: calc(var(--i) * 70ms + 0.35s);
 }
 
-.lpv2 .lpv2-tour-title[data-on] .lpv2-w > span,
-.lpv2 .lpv2-tour-title[data-on] .lpv2-tour-hl::before {
+.lpv2 .lpv2-rtitle[data-on] .lpv2-w > span,
+.lpv2 .lpv2-rtitle[data-on] .lpv2-rhl--mark::before {
   transform: none;
 }
 
 .lpv2 .lpv2-tour-phone {
+  flex: 1;
+  min-height: 0;
   display: grid;
   place-items: center;
 }
 
-/* 414×868 = tela de design 390×844 + moldura de 12px. A largura respeita a
-   altura da tela (12rem livres para título e abas), então cabe inteiro. */
+/* 414×868 = tela de design 390×844 + moldura de 12px. A largura sai do
+   espaço que sobra para o aparelho (`cqw`/`cqh`), então ele cabe inteiro;
+   navegador sem container queries usa a conta pela altura da tela. */
 .lpv2 .lpv2-tour-frame {
-  width: min(19.5rem, 80vw, calc((100svh - 12rem) * 414 / 868));
+  width: min(19.5rem, 80vw, calc((100svh - 22rem) * 414 / 868));
   aspect-ratio: 414 / 868;
   box-sizing: border-box;
+}
+
+@supports (container-type: size) {
+  .lpv2 .lpv2-tour-phone {
+    container-type: size;
+  }
+
+  .lpv2 .lpv2-tour-frame {
+    width: min(19.5rem, 100cqw, 100cqh * 414 / 868);
+  }
 }
 
 .lpv2 .lpv2-tour-screen {
@@ -877,12 +905,28 @@
 .lpv2 .lpv2-app-screen .leading-tight { line-height: 1.25; }
 
 @media (min-width: 900px) {
+  .lpv2 .lpv2-tour {
+    height: max(100svh, 44rem);
+    padding-block: 3rem;
+  }
+
   .lpv2 .lpv2-tour-grid {
+    display: grid;
     grid-template-columns: 1.1fr 1fr;
+    grid-template-rows: minmax(0, 1fr);
     gap: 64px;
   }
 
-  .lpv2 .lpv2-tour .lp-section-title {
+  .lpv2 .lpv2-tour-copy {
+    align-self: center;
+  }
+
+  .lpv2 .lpv2-tour-phone {
+    height: 100%;
+  }
+
+  .lpv2 .lpv2-tour .lp-section-title,
+  .lpv2 .lpv2-tour-sub {
     text-align: left;
   }
 
@@ -1462,10 +1506,40 @@
    largura do aberto e andam só com `transform` + `clip-path`. Sem JS, uma
    fileira que rola para o lado, com todos abertos. */
 .lpv2 .lpv2-tech {
-  padding-block: clamp(4rem, 8vw, 7rem);
+  /* Uma dobra inteira: a seção tem a altura da tela e a fileira de
+     cartões estica para ocupar o que sobra abaixo do título. Embaixo, folga
+     para o botão flutuante do celular não cobrir os cartões. */
+  display: flex;
+  flex-direction: column;
+  height: max(100vh, 38rem);
+  height: max(100svh, 38rem);
+  padding-block: 3rem 6.5rem;
   overflow: hidden;
-  /* Fundo claro: contraste com a cena escura da conversa, logo abaixo. */
-  background: var(--lp-bg);
+  /* Rosa escuro (o degradê do simulador e do gerador): separa do hero,
+     claro, logo acima, e da cena escura da conversa, logo abaixo. */
+  background: linear-gradient(160deg, var(--lp-accent) 0%, var(--lp-accent-dark) 100%);
+  color: #ffffff;
+}
+
+.lpv2 .lpv2-tech .lpv2-tech-title {
+  font-size: clamp(2rem, 7.6vw, 3.2rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+}
+
+/* Destaque no dourado do botão "Criar meu catálogo grátis" (o mesmo
+   #ffe3a3 que o cartão do gerador usa em texto sobre rosa). */
+.lpv2 .lpv2-tech .lpv2-rhl {
+  color: #ffe3a3;
+}
+
+.lpv2 .lpv2-tech > .lp-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .lpv2 .lpv2-tech-head {
@@ -1475,16 +1549,19 @@
 .lpv2 .lpv2-tech-head p {
   margin-top: 0.75rem;
   font-size: 1.05rem;
-  font-weight: 600;
-  color: var(--lp-muted);
+  font-weight: 500;
+  /* Rosa bem claro (o do subtítulo do cartão do gerador): mais suave que
+     o título branco, sem ficar apagado. */
+  color: #ffd9e4;
 }
 
 .lpv2 .lpv2-track {
   position: relative;
   display: flex;
   gap: 0.4rem;
-  height: 30rem;
-  margin-top: 2.25rem;
+  flex: 1;
+  min-height: 22rem;
+  margin-top: 1.75rem;
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -1671,8 +1748,13 @@
 }
 
 @media (min-width: 900px) {
+  /* No computador não há botão flutuante: folga igual em cima e embaixo. */
+  .lpv2 .lpv2-tech {
+    padding-block: 4rem;
+  }
+
   .lpv2 .lpv2-track {
-    height: clamp(30rem, 42vw, 37rem);
+    min-height: 28rem;
   }
 }
 
@@ -2104,65 +2186,7 @@
   }
 }
 
-/* 13. Olho que abre no fechamento (2026-12-15) — `ClosingEye.tsx`,
-   adaptado de `.la-closing`/`.la-eye` da versão experimental. Fundo escuro
-   (`--lp-text`) entre o FAQ e o rodapé, claros. A foto é recortada pelo
-   `clipPath` #lpv2-eye, que o script vai abrindo com a rolagem. */
-.lpv2 .lpv2-closing {
-  position: relative;
-  overflow: hidden;
-  padding-block: clamp(4rem, 8vw, 7rem);
-  background: var(--lp-text);
-  color: #ffffff;
-  text-align: center;
-}
-
-.lpv2 .lpv2-closing-defs {
-  position: absolute;
-}
-
-.lpv2 .lpv2-eye {
-  position: relative;
-  width: min(100% - 2rem, 54rem);
-  aspect-ratio: 2 / 1;
-  margin-inline: auto;
-  overflow: hidden;
-  -webkit-clip-path: url(#lpv2-eye);
-  clip-path: url(#lpv2-eye);
-}
-
-.lpv2 .lpv2-eye img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  will-change: transform;
-}
-
-.lpv2 .lpv2-closing h2 {
-  max-width: 14ch;
-  margin: 2.5rem auto 0;
-  font-size: clamp(2.1rem, 7vw, 3.6rem);
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-  color: #ffffff;
-}
-
-.lpv2 .lpv2-closing p {
-  max-width: 34ch;
-  margin: 1.25rem auto 2rem;
-  font-size: 1.1rem;
-  font-weight: 500;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.9);
-}
-
-.lpv2 .lpv2-closing-cta {
-  padding: 16px 28px;
-  font-size: 1rem;
-}
+/* 13. (Olho que abre no fechamento — removido da página, 2026-12-15.) */
 
 /* 14. Chegada ao gerador vinda de longe (2026-12-15) — `focusGenerator`
    pula direto e o cartão dá um "toque" para mostrar onde ela está. */
@@ -2175,4 +2199,212 @@
 @keyframes lpv2-flash {
   0% { opacity: 0; transform: scale(0.94); }
   100% { opacity: 1; transform: none; }
+}
+
+/* 15. O gerador como clímax (2026-12-15) — `GeneratorStage.tsx` +
+   `CoverPreview` em `PreviewGenerator.tsx`. Três camadas:
+   1. palco escuro, com o leque de cílios do hero abrindo atrás do cartão,
+      o cartão subindo e o título entrando palavra por palavra;
+   2. a capa do catálogo com o nome dela ao vivo (e o link);
+   3. um brilho dourado passando de tempos em tempos no botão.
+   Sem JS ou com "reduzir movimento": tudo pronto, sem brilho. */
+.lpv2 .lpv2-gen {
+  position: relative;
+  overflow: hidden;
+  /* Em cima, espaço para as pontas do leque (saem 7,5rem acima do cartão). */
+  padding-block: 9rem clamp(4rem, 8vw, 6rem);
+  background: var(--lp-text);
+}
+
+.lpv2 .lpv2-gen-stage {
+  position: relative;
+  max-width: 480px;
+  margin-inline: auto;
+}
+
+.lpv2 .lpv2-gen-stage > .lp-ss-gen-card {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
+/* O leque: largo, saindo de trás do topo do cartão. */
+.lpv2 .lpv2-gen-fan {
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: -7.5rem;
+  width: min(170%, 50rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.lpv2 .lpv2-gen-fan .lpv2-fan {
+  fill: var(--lp-accent);
+}
+
+/* Entrada (só com o script): leque fechado, cartão abaixo, palavras
+   escondidas, até a seção acender. */
+.lpv2 .lpv2-gen-stage[data-motion]:not([data-on]) .lpv2-fan,
+.lpv2 .lpv2-gen-stage[data-motion]:not([data-on]) .lpv2-fan path {
+  animation-play-state: paused;
+}
+
+.lpv2 .lpv2-gen-stage[data-motion] > .lp-ss-gen-card {
+  transition:
+    opacity 0.6s ease,
+    transform 0.9s cubic-bezier(0.34, 1.4, 0.64, 1);
+  transition-delay: 0.15s;
+}
+
+.lpv2 .lpv2-gen-stage[data-motion]:not([data-on]) > .lp-ss-gen-card {
+  opacity: 0;
+  transform: translateY(4rem) scale(0.94);
+}
+
+.lpv2 .lpv2-gen-title .lpv2-w {
+  display: inline-block;
+}
+
+.lpv2 .lpv2-gen-stage[data-motion] .lpv2-gen-title .lpv2-w {
+  overflow: hidden;
+  vertical-align: top;
+  padding-block: 0.06em 0.16em;
+  margin-block: -0.06em -0.16em;
+}
+
+.lpv2 .lpv2-gen-stage[data-motion] .lpv2-gen-title .lpv2-w > span {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(0.45s + var(--i) * 80ms);
+}
+
+.lpv2 .lpv2-gen-stage[data-on] .lpv2-gen-title .lpv2-w > span {
+  transform: none;
+}
+
+/* A capa com o nome ao vivo (mesma composição da capa do catálogo). */
+.lpv2 .lpv2-cover-wrap {
+  margin: 4px 0 18px;
+}
+
+.lpv2 .lpv2-cover {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 800 / 364;
+  border-radius: 16px;
+  box-shadow: 0 12px 30px rgba(60, 10, 30, 0.35);
+}
+
+.lpv2 .lpv2-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lpv2 .lpv2-cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(26, 18, 32, 0.78) 0%, rgba(26, 18, 32, 0.45) 55%, rgba(26, 18, 32, 0.1) 100%);
+}
+
+.lpv2 .lpv2-cover-text {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  right: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  gap: 4px;
+  text-align: left;
+}
+
+.lpv2 .lpv2-cover-studio {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.lpv2 .lpv2-cover-studio i {
+  width: 28px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+.lpv2 .lpv2-cover-name {
+  min-height: 1.15em;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(1.6rem, 7vw, 2rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #ffffff;
+  overflow-wrap: anywhere;
+}
+
+/* Cursor piscando atrás do nome. */
+.lpv2 .lpv2-caret {
+  display: inline-block;
+  width: 2px;
+  height: 0.9em;
+  margin-left: 3px;
+  vertical-align: -0.08em;
+  background: #ffe3a3;
+  animation: lpv2-caret 1s steps(1) infinite;
+}
+
+@keyframes lpv2-caret {
+  50% { opacity: 0; }
+}
+
+.lpv2 .lpv2-cover-url {
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.9);
+  overflow-wrap: anywhere;
+}
+
+.lpv2 .lpv2-cover-url span {
+  font-weight: 800;
+  color: #ffe3a3;
+}
+
+/* O brilho dourado no botão: uma faixa clara atravessa a cada ~4 s. */
+.lpv2 .lpv2-gen .lp-ss-gen-card--dark .lp-btn--primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lpv2 .lpv2-gen .lp-ss-gen-card--dark .lp-btn--primary::after {
+    animation: lpv2-shine 4.2s ease-in-out 1.6s infinite;
+  }
+}
+
+@keyframes lpv2-shine {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  28%, 100% { transform: translateX(330%) skewX(-18deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lpv2 .lpv2-caret { animation: none; }
 }

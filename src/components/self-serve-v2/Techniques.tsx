@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { RevealTitle } from './RevealTitle';
 
 /** "Cada técnica com foto, preço e duração" (2026-12-15, só em `/lash-nova`)
  *  — adaptado de `Techniques.tsx` + `useExpandableGallery.ts` da versão
@@ -147,9 +148,10 @@ export function Techniques() {
     <section className="lpv2-tech">
       <div className="lp-container">
         <div className="lpv2-tech-head">
-          <h2 className="lp-section-title" data-reveal>
-            Cada técnica com <span className="lp-text-gradient">foto, preço e duração</span>.
-          </h2>
+          <RevealTitle
+            className="lpv2-tech-title"
+            parts={[{ text: 'Cada técnica com', br: true }, { text: 'foto, preço e duração.', hl: 'color' }]}
+          />
           <p>Nada de tabela solta na conversa. A melhor experiência para suas clientes.</p>
         </div>
         <div

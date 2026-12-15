@@ -154,8 +154,9 @@ export function ChatScene() {
   );
 }
 
-/** `onCta`: o botão leva aos cartões de preço (pedido da dona, 2026-12-15). */
-export function AnswerScene({ onCta }: { onCta: () => void }) {
+/** Sem botão: a história segue no simulador logo abaixo (pedido da dona,
+ *  2026-12-15). */
+export function AnswerScene() {
   const rootRef = useRef<HTMLElement>(null);
 
   useScrollScene(rootRef, (root) => {
@@ -210,11 +211,6 @@ export function AnswerScene({ onCta }: { onCta: () => void }) {
               ))}
             </h2>
             <p data-fade>{BODY}</p>
-            <div data-fade>
-              <button type="button" className="lp-btn lp-btn--primary lpv2-scene-cta" onClick={onCta}>
-                Ver os planos
-              </button>
-            </div>
           </div>
         </div>
         <div data-shade className="lpv2-scene-shade" aria-hidden="true" />

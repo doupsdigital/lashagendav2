@@ -8,7 +8,6 @@ import { useOpeningPlans } from './useOpeningPlans';
 interface SelfServeOfferProps {
   preview: FunnelPreview | null;
   onCheckout: (plan: CaktoPlanKey) => void;
-  onCreateFirst: () => void;
 }
 
 function brl(value: number): string {
@@ -27,7 +26,7 @@ const ANNUAL_SAVINGS = CAKTO_MENSAL_PRICE * 12 - CAKTO_ANUAL_PRICE;
 /** Oferta da página `/lash` (2026-11-17): Anual no Pix em destaque (o que a
  *  dona quer estimular) e Mensal (cartão ou Pix, U1) com "cancele quando quiser" bem
  *  visível. Personalizada quando já existe prévia (nome + tempo restante). */
-export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout, onCreateFirst }) => {
+export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout }) => {
   const remaining = useRemaining(preview?.expiresAt, 30_000);
   const gridRef = useRef<HTMLDivElement>(null);
   const annualRef = useRef<HTMLDivElement>(null);
@@ -112,42 +111,6 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
               ATIVAR MENSAL
             </button>
           </div>
-        </div>
-
-        {!preview && (
-          <p className="lp-ss-offer-nudge">
-            Quer ver como fica com o seu nome antes?{' '}
-            <button type="button" className="lp-ss-text-link" onClick={onCreateFirst}>
-              Criar minha prévia grátis
-            </button>
-          </p>
-        )}
-
-        <div className="lp-ss-after" data-reveal>
-          <h3 className="lp-ss-after-title">O que acontece depois de pagar</h3>
-          <ol className="lp-ss-after-steps">
-            <li>
-              <span className="lp-ss-after-num">1</span>
-              <div>
-                <strong>Seu catálogo é ativado na hora</strong>
-                <p>O mesmo link que você acabou de ver passa a ser seu.</p>
-              </div>
-            </li>
-            <li>
-              <span className="lp-ss-after-num">2</span>
-              <div>
-                <strong>Você entra no seu app</strong>
-                <p>Um passo a passo mostra exatamente onde tocar para editar.</p>
-              </div>
-            </li>
-            <li>
-              <span className="lp-ss-after-num">3</span>
-              <div>
-                <strong>Coloca seus serviços e preços</strong>
-                <p>Depois é só colocar o link na bio do Instagram e mandar no WhatsApp.</p>
-              </div>
-            </li>
-          </ol>
         </div>
       </div>
     </section>

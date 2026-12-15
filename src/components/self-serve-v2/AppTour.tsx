@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import dynamic from 'next/dynamic';
+import { RevealTitle } from './RevealTitle';
 
 /** "Sua agenda e suas clientes, num app só seu" (2026-12-15, só em
  *  `/lash-nova`) — adaptado de `AppTour.tsx` da versão experimental, com os
@@ -30,52 +31,6 @@ const COUNT = TABS.length;
 const DESIGN_W = 390;
 const DESIGN_H = 844;
 const BEZEL = 12;
-
-/** Título com destaque: as palavras sobem uma a uma, por trás de uma
- *  "janela", quando ele entra na tela; depois uma faixa rosa passa por
- *  baixo de "app só seu". Só uma vez. Sem JS (ou com "reduzir movimento")
- *  fica tudo visível: o atributo `data-motion`, posto pelo script, é a
- *  única coisa que esconde. */
-function TourTitle() {
-  const ref = useRef<HTMLHeadingElement>(null);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !window.matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
-    el.setAttribute('data-motion', '');
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        el.setAttribute('data-on', '');
-        observer.disconnect();
-      },
-      { threshold: 0.5 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
-
-  let i = 0;
-  const words = (text: string) =>
-    text.split(' ').map((word) => (
-      <React.Fragment key={`${word}-${i}`}>
-        <span className="lpv2-w" style={{ '--i': i++ } as React.CSSProperties}>
-          <span>{word}</span>
-        </span>{' '}
-      </React.Fragment>
-    ));
-
-  return (
-    <h2 ref={ref} className="lp-section-title lpv2-tour-title">
-      {words('Sua agenda e suas clientes,')}
-      <br />
-      {words('num')}
-      <span className="lpv2-tour-hl" style={{ '--i': i + 3 } as React.CSSProperties}>
-        {words('app só seu.')}
-      </span>
-    </h2>
-  );
-}
 
 export function AppTour() {
   const rootRef = useRef<HTMLElement>(null);
@@ -158,7 +113,11 @@ export function AppTour() {
     <section ref={rootRef} className="lpv2-tour">
       <div className="lp-container lpv2-tour-grid">
         <div className="lpv2-tour-copy">
-          <TourTitle />
+          <RevealTitle
+            className="lpv2-tour-title"
+            parts={[{ text: 'Do outro lado,', br: true }, { text: 'o seu App.', hl: 'mark' }]}
+          />
+          <p className="lpv2-tour-sub">Tudo que ela agenda cai aqui. Veja por dentro.</p>
           <div role="tablist" aria-label="O que tem no app" className="lpv2-tabs" onKeyDown={onKeyDown}>
             {TABS.map((tab, i) => (
               <button
