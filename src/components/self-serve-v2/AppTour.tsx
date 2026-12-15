@@ -44,18 +44,22 @@ export function AppTour() {
   const [scale, setScale] = useState(0.7);
 
   // Começa a trocar na primeira vez que aparece (se ela não pediu menos movimento).
+  // Conta o APARELHO (metade dele na tela), não a seção: com a seção, a cena
+  // da Agenda (10 s) rodava enquanto só o título e as abas apareciam, e
+  // acabava antes de o celular entrar na tela (bug de 2026-12-15).
   useEffect(() => {
-    const el = rootRef.current;
+    const el = phoneRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        setVisible(entry.isIntersecting);
-        if (entry.isIntersecting && !decided.current) {
+        const seen = entry.intersectionRatio >= 0.5;
+        setVisible(seen);
+        if (seen && !decided.current) {
           decided.current = true;
           setPlaying(window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
         }
       },
-      { threshold: 0.3 }
+      { threshold: [0, 0.5] }
     );
     observer.observe(el);
     return () => observer.disconnect();
