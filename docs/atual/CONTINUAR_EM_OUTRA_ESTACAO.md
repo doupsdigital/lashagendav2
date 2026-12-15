@@ -17,6 +17,7 @@ a dona gosta de trabalhar e o que aprendemos na prática. O resto está nos docu
 
 ## 2. Onde estamos
 
+- **Atualização 2026-12-15:** Mensal passou para **R$ 24,90** (Cakto + `src/lib/pricing.ts`) e a landing mostra o **Mensal primeiro, Anual abaixo**. Criativos em vídeo (Remotion) ficam na pasta separada `Downloads/lashagenda-videos` (fora deste repositório), com e sem voz.
 - **Atualização 2026-12-10:** F14 encerrada (Mensal a R$ 22,90 na Cakto, conferido). Melhorias
   de UI U1–U7 em produção (PRs #14–#17). **Fase atual: F15**, começando pela landing. **Meta
   (pixel, campanhas, anúncios) só na estação de casa** — na do trabalho ela não tem acesso.

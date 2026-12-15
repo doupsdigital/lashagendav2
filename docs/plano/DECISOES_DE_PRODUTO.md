@@ -63,8 +63,9 @@ StudioMenu e com o modelo de dados do LashAgenda.
 | Item | Decisão |
 |---|---|
 | Planos no lançamento | **Um plano só**, com tudo dentro. A progressão de valor no lançamento é StudioMenu → LashAgenda. Uma divisão Básico/Pro pode vir depois, com dados de uso; a estrutura para restringir por plano fica pronta, mas desligada. |
-| Mensal | **R$ 22,90/mês** (Cakto, assinatura, **cartão ou Pix** — mudado em 2026-12-04, U1 de `docs/atual/MELHORIAS-UI.md`: antes era só cartão; quem não tem cartão ficava de fora. Com Pix comum a cliente paga a cobrança todo mês; com Pix Automático, quando a Cakto o devolver, o débito é automático) |
+| Mensal | **R$ 24,90/mês** desde 2026-12-15 (antes R$ 22,90; o número das telas fica em `src/lib/pricing.ts`) (Cakto, assinatura, **cartão ou Pix** — mudado em 2026-12-04, U1 de `docs/atual/MELHORIAS-UI.md`: antes era só cartão; quem não tem cartão ficava de fora. Com Pix comum a cliente paga a cobrança todo mês; com Pix Automático, quando a Cakto o devolver, o débito é automático) |
 | Anual | **R$ 197/ano** (Cakto, **Pix, pagamento único**, acesso de 1 ano — decidido em 2026-11-26, F11.2) |
+| Ordem dos planos na landing (2026-12-15) | **Mensal primeiro, Anual logo abaixo** (no computador: Mensal à esquerda, Anual à direita) — decisão da dona. O Anual continua com o selo "MAIS VANTAJOSO" e o "Economize R$ X no ano". Na animação dos planos, o Mensal fica por cima e o Anual sai de trás dele. |
 | Gateway | **Cakto** (substitui o Asaas; não há clientes antigos a migrar) |
 | Venda | Autosserviço, **sem X1**: anúncio → página → prévia pelo nome → Cakto → ativação automática → e-mail de acesso (Resend) |
 | Teste grátis | O **trial de 7 dias do v1 morre**; a **prévia de 24h** pelo nome substitui |
