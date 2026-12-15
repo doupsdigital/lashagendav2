@@ -649,7 +649,7 @@
   flex-direction: column;
   height: max(100vh, 36rem);
   height: max(100svh, 36rem);
-  padding-block: 2rem 6rem;
+  padding-block: 1.5rem 5rem;
   background: var(--lp-accent-light);
 }
 
@@ -658,21 +658,23 @@
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
+/* Uma linha só no celular: a fonte encolhe com a largura da tela. */
 .lpv2 .lpv2-tour-sub {
   margin-top: 6px;
   text-align: center;
-  font-size: 1.05rem;
+  font-size: clamp(0.8rem, 3.75vw, 1.05rem);
   font-weight: 600;
+  white-space: nowrap;
   color: var(--lp-text);
 }
 
 .lpv2 .lpv2-tabs {
   display: flex;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 12px;
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 2px;
@@ -734,11 +736,11 @@
 .lpv2 .lpv2-tab-now {
   margin-top: 8px;
   text-align: center;
-  font-size: 0.92rem;
+  font-size: clamp(0.8rem, 3.6vw, 0.92rem);
   font-weight: 600;
   line-height: 1.4;
+  white-space: nowrap;
   color: var(--lp-muted);
-  min-height: 2.8em;
 }
 
 
@@ -819,13 +821,90 @@
   place-items: center;
 }
 
-/* 414×868 = tela de design 390×844 + moldura de 12px. A largura sai do
-   espaço que sobra para o aparelho (`cqw`/`cqh`), então ele cabe inteiro;
-   navegador sem container queries usa a conta pela altura da tela. */
+/* 402×856 = tela de design 390×844 + moldura fina de 6px (estilo iPhone
+   Pro: borda preta fina, aro de metal em volta e a ilha no topo). A largura
+   sai do espaço que sobra para o aparelho (`cqw`/`cqh`), então ele cabe
+   inteiro; navegador sem container queries usa a conta pela altura. */
 .lpv2 .lpv2-tour-frame {
-  width: min(19.5rem, 80vw, calc((100svh - 22rem) * 414 / 868));
-  aspect-ratio: 414 / 868;
+  width: min(20.5rem, 86vw, calc((100svh - 19rem) * 402 / 856));
+  aspect-ratio: 402 / 856;
   box-sizing: border-box;
+  border-radius: 2.6rem;
+  background: #0b0a0b;
+  box-shadow:
+    0 0 0 1.5px #4a4448,
+    0 0 0 2.5px #1c1a1b,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 26px 60px -18px rgba(60, 20, 35, 0.45);
+}
+
+.lpv2 .lpv2-tour-frame .lp-mockup-modal-screen {
+  border-radius: calc(2.6rem - 6px);
+  box-shadow: none;
+}
+
+/* Barra de status do iPhone (`StatusBar`), em pixels de design 390×844:
+   hora, ilha e ícones na mesma faixa de 54px, e o app começa abaixo dela —
+   como num iPhone de verdade, a ilha nunca fica em cima do conteúdo. */
+.lpv2 .lpv2-statusbar {
+  position: absolute;
+  z-index: 50;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 30px 0 40px;
+  color: #1a1418;
+  font: 600 17px/1 -apple-system, 'SF Pro Text', system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.lpv2 .lpv2-sb-island {
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  width: 124px;
+  height: 36px;
+  margin-left: -62px;
+  border-radius: 999px;
+  background: #000;
+}
+
+.lpv2 .lpv2-sb-icons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lpv2 .lpv2-sb-battery {
+  position: relative;
+  width: 26px;
+  height: 13px;
+  padding: 2px;
+  border: 1.5px solid rgba(26, 20, 24, 0.4);
+  border-radius: 4px;
+}
+
+.lpv2 .lpv2-sb-battery::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  right: -4px;
+  width: 2px;
+  height: 4px;
+  border-radius: 0 1px 1px 0;
+  background: rgba(26, 20, 24, 0.4);
+}
+
+.lpv2 .lpv2-sb-battery i {
+  display: block;
+  width: 75%;
+  height: 100%;
+  border-radius: 1.5px;
+  background: currentColor;
 }
 
 @supports (container-type: size) {
@@ -834,7 +913,7 @@
   }
 
   .lpv2 .lpv2-tour-frame {
-    width: min(19.5rem, 100cqw, 100cqh * 414 / 868);
+    width: min(20.5rem, 100cqw, 100cqh * 402 / 856);
   }
 }
 
@@ -885,8 +964,8 @@
 .lpv2 .lpv2-app-screen {
   position: relative;
   height: 100%;
-  /* Respiro entre a barrinha preta do aparelho e o título da tela. */
-  padding-top: 16px;
+  /* O app começa abaixo da barra de status (54px), como no iPhone. */
+  padding-top: 54px;
   overflow: hidden;
   text-align: left;
   line-height: 1.5;
@@ -1170,7 +1249,7 @@
    "Concluir e Fechar" (6,6 s), ela some e o cartão da Mariana troca para
    confirmado (7,2 s), com um contorno que acende. */
 .lpv2 .lpv2-appt-notif {
-  transform: translateY(-130%);
+  transform: translateY(calc(-100% - 70px));
 }
 
 .lpv2 .lpv2-appt-dim,
@@ -1239,9 +1318,9 @@
 }
 
 @keyframes lpv2-appt-notif {
-  0%, 10% { transform: translateY(-130%); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  0%, 10% { transform: translateY(calc(-100% - 70px)); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
   15%, 25% { transform: none; animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0); }
-  29%, 100% { transform: translateY(-130%); }
+  29%, 100% { transform: translateY(calc(-100% - 70px)); }
 }
 
 @keyframes lpv2-appt-tap1 {

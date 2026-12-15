@@ -256,7 +256,7 @@ function PushNotice({ appt }: { appt: AgendaAppointment }) {
   const dayMonth = starts.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: TZ });
   const time = starts.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
   return (
-    <div className="lpv2-appt-notif absolute left-3 right-3 top-3 z-50 rounded-[22px] bg-white/95 shadow-xl px-3.5 py-3 flex gap-3 items-start">
+    <div className="lpv2-appt-notif absolute left-3 right-3 top-[58px] z-50 rounded-[22px] bg-white/95 shadow-xl px-3.5 py-3 flex gap-3 items-start">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/icon-192.png" alt="" width={38} height={38} className="w-[38px] h-[38px] rounded-[10px] shrink-0" />
       <div className="min-w-0 flex-1">
