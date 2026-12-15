@@ -56,7 +56,7 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
               </div>
             </>
           ) : (
-            <h2 className="lp-section-title">Ative seu Catálogo Digital</h2>
+            <h2 className="lp-section-title">Ative seu LashAgenda</h2>
           )}
         </div>
 
@@ -77,8 +77,9 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
             <p className="lp-ss-savings">Economize R$ {brl(ANNUAL_SAVINGS)} no ano</p>
             <ul className="lp-tier-bullets">
               <li>{CHECK}<span><strong>Pague uma vez no Pix, sem mensalidade</strong></span></li>
-              <li>{CHECK}<span>Seu catálogo no ar por 12 meses</span></li>
-              <li>{CHECK}<span>Edite serviços, fotos e preços pelo celular</span></li>
+              <li>{CHECK}<span>Catálogo e agendamento pelo seu link, por 12 meses</span></li>
+              <li>{CHECK}<span>App com agenda, clientes e faturamento</span></li>
+              <li>{CHECK}<span>Aviso no celular a cada agendamento</span></li>
               <li>{CHECK}<span>Ativação na hora, assim que o Pix cair</span></li>
             </ul>
             <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block lp-tier-cta-pulse" onClick={() => onCheckout('anual')}>
@@ -104,7 +105,8 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
             </div>
             <ul className="lp-tier-bullets">
               <li>{CHECK}<span>Pague pouco por mês para testar com suas clientes</span></li>
-              <li>{CHECK}<span>Edite serviços, fotos e preços pelo celular</span></li>
+              <li>{CHECK}<span>Catálogo e agendamento pelo seu link</span></li>
+              <li>{CHECK}<span>App com agenda, clientes e faturamento</span></li>
               <li>{CHECK}<span>Ativação na hora</span></li>
             </ul>
             <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block" onClick={() => onCheckout('mensal')}>

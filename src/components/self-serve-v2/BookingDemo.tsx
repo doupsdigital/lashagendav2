@@ -77,15 +77,19 @@ function nextDays(): Day[] {
 }
 
 export function BookingDemo() {
-  const [days] = useState(nextDays);
+  // Os dias saem da data de HOJE, então só são calculados no navegador: a
+  // página é gerada no build, e calcular no servidor gravaria os dias do
+  // dia do build no HTML (e o navegador acusaria a diferença). Até lá, 4
+  // espaços vazios do mesmo tamanho seguram o lugar.
+  const [days, setDays] = useState<Day[]>([]);
   const [service, setService] = useState(0);
-  // Começa no sábado, se ele estiver entre os 4 dias (o da conversa).
-  const [day, setDay] = useState(() =>
-    Math.max(
-      0,
-      days.findIndex((d) => d.weekday === 6),
-    ),
-  );
+  const [day, setDay] = useState(0);
+  useEffect(() => {
+    const next = nextDays();
+    setDays(next);
+    // Começa no sábado, se ele estiver entre os 4 dias (o da conversa).
+    setDay(Math.max(0, next.findIndex((d) => d.weekday === 6)));
+  }, []);
   const [time, setTime] = useState<string | null>(null);
   const [booked, setBooked] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -97,7 +101,8 @@ export function BookingDemo() {
     if (!booked && dialog.open) dialog.close();
   }, [booked]);
 
-  const free = FREE[days[day].weekday] ?? [];
+  const current = days[day];
+  const free = current ? FREE[current.weekday] ?? [] : [];
   const chosen = SERVICES[service];
 
   return (
@@ -134,6 +139,15 @@ export function BookingDemo() {
           </fieldset>
           <fieldset className="lpv2-demo-days">
             <legend>Dia</legend>
+            {days.length === 0 &&
+              [0, 1, 2, 3].map((n) => (
+                <label key={n} aria-hidden="true">
+                  <input type="radio" name="lpv2-day" disabled />
+                  <span>
+                    &nbsp;<b>&nbsp;</b>
+                  </span>
+                </label>
+              ))}
             {days.map((d, i) => (
               <label key={d.key}>
                 <input
@@ -174,7 +188,7 @@ export function BookingDemo() {
             onClick={() => setBooked(true)}
           >
             {time
-              ? `Agendar ${days[day].short}, ${time}`
+              ? `Agendar ${current?.short ?? ""}, ${time}`
               : "Escolha um horário livre"}
           </button>
         </div>
@@ -208,7 +222,7 @@ export function BookingDemo() {
             <div>
               <dt>Quando</dt>
               <dd>
-                {days[day].long} às {time}
+                {current?.long} às {time}
               </dd>
             </div>
             <div>

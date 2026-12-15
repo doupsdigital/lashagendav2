@@ -3,7 +3,7 @@ import { LashNovaEntry } from '@/components/self-serve-v2/LashNovaEntry';
 
 export const metadata: Metadata = {
   title: 'LashAgenda — Catálogo e agendamento para Lash Designers',
-  description: 'Digite seu nome e veja seu Catálogo Digital de Lash Designer pronto em segundos. Grátis, sem cadastro.',
+  description: 'Digite seu nome e veja seu catálogo com agendamento pronto em segundos. Grátis, sem cadastro.',
   robots: { index: false, follow: false },
 };
 

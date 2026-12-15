@@ -121,7 +121,7 @@ export const LANDING_NICHE_CONTENT: Record<LandingNiche, LandingNicheContent> = 
     // nova). Idêntica à de `lashdesigner` abaixo de propósito, exceto
     // `whatsappPainImage` (pedido real, 2026-10-20) — só nas páginas ao
     // vivo (`lash`/`nail`), não nas de backup/referência.
-    heroBrandName: { prefix: 'Ei, ', highlight: 'LashDesigner' },
+    heroBrandName: { prefix: 'Ei, ', highlight: 'Lash Designer' },
     eyebrow: (
       <>
         Feito para <span className="lp-eyebrow-highlight">Lash Designer</span>
@@ -135,7 +135,7 @@ export const LANDING_NICHE_CONTENT: Record<LandingNiche, LandingNicheContent> = 
     heroTitle: (
       <>
         Não mande mais <span className="lp-text-wine lpv2-strike">PDF</span> para suas{' '}
-        <span className="lp-text-gradient">Clientes</span>.
+        <span className="lp-text-gradient">clientes</span>.
       </>
     ),
     heroTagline: (
@@ -171,7 +171,7 @@ export const LANDING_NICHE_CONTENT: Record<LandingNiche, LandingNicheContent> = 
     ),
     goodMockupImage: '/mockup_lash_bom.webp',
     showcaseSlug: 'lashlanding',
-    socialProofHighlight: '350+ Lash Designers',
+    socialProofHighlight: '350 Lash Designers',
     faqFirstItem: {
       question: '1. Só serve pra extensão de cílios ou dá pra colocar outros serviços também?',
       answer: 'Dá pra colocar qualquer serviço que você oferecer no seu studio! Fio a Fio, Volume Russo, Híbrido, Egípcio, Design de Sobrancelha, Henna — você organiza o seu Catálogo Digital do jeitinho que atende de verdade, sem limite de categoria.',

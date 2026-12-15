@@ -227,7 +227,7 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
             </div>
             <div className="lp-topbar-stars">★★★★★</div>
             <span className="lp-announcement-text">
-              <strong>4.9/5</strong> · Mais de <strong>{content.socialProofHighlight}</strong> já usam
+              <strong>4,9/5</strong> · Mais de <strong>{content.socialProofHighlight}</strong> já usam
             </span>
           </div>
         </div>
@@ -272,7 +272,7 @@ export function SelfServeLandingPage({ content }: SelfServeLandingPageProps) {
                     />
                   </div>
                 )}
-                <p className="lp-hero-subtitle">{content.heroSubtitle}</p>
+                {/* "Conheça o LashAgenda…" saiu (2026-12-15): repetia a subheadline. */}
               </div>
               {/* Sem o celular de exemplo (2026-11-18): a primeira vez que ela
                   vê um menu completo é o DELA, na revelação depois do nome. */}
