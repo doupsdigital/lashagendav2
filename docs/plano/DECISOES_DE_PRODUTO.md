@@ -62,7 +62,8 @@ StudioMenu e com o modelo de dados do LashAgenda.
 
 | Item | Decisão |
 |---|---|
-| Planos no lançamento | **Um plano só**, com tudo dentro. A progressão de valor no lançamento é StudioMenu → LashAgenda. Uma divisão Básico/Pro pode vir depois, com dados de uso; a estrutura para restringir por plano fica pronta, mas desligada. |
+| Planos no lançamento | **Um plano só**, com tudo dentro. A progressão de valor no lançamento é StudioMenu → LashAgenda. Uma divisão Básico/Pro pode vir depois, com dados de uso; a estrutura para restringir por plano fica pronta, mas desligada. **Atualizado em 2026-12-17 (parte 2):** dois planos — Básico (Mensal/Anual) e Pro (linha abaixo). |
+| Plano Pro (2026-12-17) | **R$ 39,90/mês**, só mensal (Cakto, assinatura, cartão ou Pix). Inclui tudo do básico + **ficha da cliente** e **relatórios** (e, depois, lembrete de manutenção, clientes sumidas, sinal e fidelidade). Vendido **só dentro do app** por enquanto (a ficha não pode ir para fora — seção 5). Upgrade de quem paga o Mensal: assina o Pro e a dona cancela o Mensal na Cakto. Detalhes em `docs/plano/PARTE2_PLANO_PRO.md`. |
 | Mensal | **R$ 24,90/mês** desde 2026-12-15 (antes R$ 22,90; o número das telas fica em `src/lib/pricing.ts`) (Cakto, assinatura, **cartão ou Pix** — mudado em 2026-12-04, U1 de `docs/atual/MELHORIAS-UI.md`: antes era só cartão; quem não tem cartão ficava de fora. Com Pix comum a cliente paga a cobrança todo mês; com Pix Automático, quando a Cakto o devolver, o débito é automático) |
 | Anual | **R$ 197/ano** (Cakto, **Pix, pagamento único**, acesso de 1 ano — decidido em 2026-11-26, F11.2) |
 | Ordem dos planos na landing (2026-12-15) | **Mensal primeiro, Anual logo abaixo** (no computador: Mensal à esquerda, Anual à direita) — decisão da dona. O Anual continua com o selo "MAIS VANTAJOSO" e o "Economize R$ X no ano". Na animação dos planos, o Mensal fica por cima e o Anual sai de trás dele. |
@@ -114,8 +115,8 @@ superior no futuro; no lançamento está no plano único) · ❌ sai.
 | 8 | Variações de serviço | ✅ **Usar** (ex.: manutenção fio a fio / volume russo) | F3 |
 | 9 | Lista de clientes (busca, WhatsApp, cadastro automático ao agendar) | ✅ | F7 |
 | 10 | Perfil da cliente (dados, histórico, faltas, atendimento manual) | ✅ | F7 |
-| 11 | Ficha de anamnese + ficha técnica (curvatura, espessura, mapping, técnica, retenção) | ⭐ Mantida, **só dentro do app** (regra da seção 5) | F8 |
-| 12 | Relatórios por período | ⭐ | F9 |
+| 11 | Ficha de anamnese + ficha técnica (curvatura, espessura, mapping, técnica, retenção) | ⭐ Mantida, **só dentro do app** (regra da seção 5). **No plano Pro desde 2026-12-17** | F8 |
+| 12 | Relatórios por período | ⭐ **No plano Pro desde 2026-12-17** (o básico fica com "Faturado hoje/no mês" do Início) | F9 |
 | 13 | Link de agendamento | 🔁 Vira `fernanda.lashagenda.com` + QR code | F10/F13 |
 | 14 | Dados do negócio (nome, descrição, Instagram, endereço, logo) | ✅ | F10 |
 | 15 | Identidade visual (paletas, cores, modo escuro) | 🔁 Temas e modelos do StudioMenu (Rosé/Luxury, Mosaico/Clássico) | F3 |

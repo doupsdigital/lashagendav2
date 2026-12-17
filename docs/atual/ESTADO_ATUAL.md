@@ -342,10 +342,15 @@ Web Push.
 
 ## 7. Pendências conhecidas
 
-- [ ] **Parte 2 (depois da F15): plano Pro e vitrine de produtos** — ideias e decisões de
-      2026-12-17 em `docs/plano/PARTE2_PLANO_PRO.md`. Nada implementado. **Ainda não há assinante
-      paga**; quando a primeira entrar, a dona avisa e o registro da seção 10 desse documento é
-      atualizado.
+- [ ] **Parte 2: plano Pro (R$ 39,90/mês)** — decisões em `docs/plano/PARTE2_PLANO_PRO.md`.
+      **Na `desenv` desde 2026-12-17** (seção 11 de lá): ficha e relatórios no Pro, compra do Pro
+      pela Cakto (`pro_mensal`), tela `/app/<slug>/pro`, menu lateral ☰, slide de faturamento da
+      landing trocado pelo Início. **Falta:** P4 (criar o produto Pro na Cakto e as variáveis
+      `NEXT_PUBLIC_CAKTO_CHECKOUT_PRO_MENSAL` e `…:pro_mensal` no `CAKTO_PRODUCT_MAP` na Vercel,
+      compra-teste com reembolso) e produção. ⚠️ **Antes do merge na `main`: rodar
+      `docs/migrations/20261217_plano_pro.sql` no Supabase de produção** (a lista do admin já lê as
+      colunas novas). Depois: recursos A/B/D/H e a vitrine "Para você". **Ainda não há assinante
+      paga**; quando a primeira entrar, a dona avisa e a seção 10 de lá é atualizada.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.

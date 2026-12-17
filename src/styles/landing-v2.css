@@ -1470,102 +1470,79 @@
   }
 }
 
-/* 10e. Faturamento: Hoje → Este mês (2026-12-15) — `ReportScreen` em
-   `AppScreens.tsx`. Cena de 8 s, mesma lógica da 10b (o estado sem animação
-   é o final: "Este mês", já rolado até o gráfico): toque em "Este mês"
-   (1,4 s), os números trocam (1,8–2,3 s), a tela "rola" 152 px (2,6–3,4 s),
-   as barras do gráfico crescem (3,4–4,3 s) e o "Valor recebido" acende. */
-.lpv2 .lpv2-rep-clip {
-  overflow: hidden;
+/* 10e. Faturamento (2026-12-17) — `RevenueScreen` em `AppScreens.tsx`: o
+   Início do plano básico (a tela de Relatórios virou do Pro). Cena de 8 s; o
+   estado sem animação é o final (números novos). O aviso "Atendimento
+   concluído" desce (1,2–1,6 s), os números trocam (2,2–2,6 s) e os dois
+   quadrinhos acendem; o aviso sobe de novo (5,6–6 s). */
+.lpv2 .lpv2-rev-num {
+  display: inline-grid;
 }
 
-.lpv2 .lpv2-rep-before {
+.lpv2 .lpv2-rev-num > * {
+  grid-area: 1 / 1;
+}
+
+.lpv2 .lpv2-rev-old {
   opacity: 0;
 }
 
-.lpv2 .lpv2-rep-after {
-  transform: translateY(-152px);
-}
-
-/* Chip "Este mês" do "antes" (o `ReportView` é o real: sem lugar para o
-   círculo do toque, que vai no ::after). */
-.lpv2 .lpv2-rep-before a[href$='=mes'] {
-  position: relative;
-}
-
-.lpv2 .lpv2-rep-before a[href$='=mes']::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 46px;
-  height: 46px;
-  margin: -23px 0 0 -23px;
-  border-radius: 50%;
-  background: rgba(44, 24, 16, 0.16);
+.lpv2 .lpv2-rev-toast {
   opacity: 0;
+  transform: translateY(-140%);
 }
 
-.lpv2 .lpv2-rep-after [role='img'] {
-  transform-origin: bottom;
-}
-
-.lpv2 .lpv2-rep-after .bg-gradient-to-br {
+.lpv2 .lpv2-rev-card {
   position: relative;
 }
 
-.lpv2 .lpv2-rep-after .bg-gradient-to-br::after {
+.lpv2 .lpv2-rev-card::after {
   content: '';
   position: absolute;
   inset: 0;
   border: 2px solid #c84b72;
   border-radius: 16px;
   opacity: 0;
+  pointer-events: none;
 }
 
-.lpv2 .lpv2-screen[data-on] .lpv2-rep-before { animation: lpv2-rep-before 8s linear both; }
-.lpv2 .lpv2-screen[data-on] .lpv2-rep-after { animation: lpv2-rep-after 8s linear both; }
-.lpv2 .lpv2-screen[data-on] .lpv2-rep-before a[href$='=mes'] { animation: lpv2-rep-press 8s linear both; }
-.lpv2 .lpv2-screen[data-on] .lpv2-rep-before a[href$='=mes']::after { animation: lpv2-rep-tap 8s ease-out both; }
-.lpv2 .lpv2-screen[data-on] .lpv2-rep-after [role='img'] { animation: lpv2-rep-chart 8s linear both; }
-.lpv2 .lpv2-screen[data-on] .lpv2-rep-after .bg-gradient-to-br { animation: lpv2-lock-row 8s linear 0.4s both; }
-.lpv2 .lpv2-screen[data-on] .lpv2-rep-after .bg-gradient-to-br::after { animation: lpv2-lock-ring 8s linear 0.4s both; }
+.lpv2 .lpv2-screen[data-on] .lpv2-rev-toast { animation: lpv2-rev-toast 8s linear both; }
+.lpv2 .lpv2-screen[data-on] .lpv2-rev-old { animation: lpv2-rev-old 8s linear both; }
+.lpv2 .lpv2-screen[data-on] .lpv2-rev-new { animation: lpv2-rev-new 8s linear both; }
+.lpv2 .lpv2-screen[data-on] .lpv2-rev-card { animation: lpv2-rev-pop 8s linear both; }
+.lpv2 .lpv2-screen[data-on] .lpv2-rev-card::after { animation: lpv2-rev-ring 8s linear both; }
 
-@keyframes lpv2-rep-press {
-  0%, 17.5% { transform: none; }
-  19.5% { transform: scale(0.93); }
-  22%, 100% { transform: none; }
+@keyframes lpv2-rev-toast {
+  0%, 15% { opacity: 0; transform: translateY(-140%); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
+  20%, 70% { opacity: 1; transform: none; animation-timing-function: ease-in; }
+  75%, 100% { opacity: 0; transform: translateY(-140%); }
 }
 
-@keyframes lpv2-rep-tap {
-  0%, 17% { opacity: 0; transform: scale(0.4); }
-  19% { opacity: 1; transform: scale(0.8); }
-  24%, 100% { opacity: 0; transform: scale(1.5); }
+@keyframes lpv2-rev-old {
+  0%, 27.5% { opacity: 1; transform: none; }
+  32.5%, 100% { opacity: 0; transform: translateY(-40%); }
 }
 
-@keyframes lpv2-rep-before {
-  0%, 22% { opacity: 1; }
-  25%, 100% { opacity: 0; }
+@keyframes lpv2-rev-new {
+  0%, 27.5% { opacity: 0; transform: translateY(40%); }
+  32.5%, 100% { opacity: 1; transform: none; }
 }
 
-@keyframes lpv2-rep-after {
-  0%, 25% { opacity: 0; transform: none; }
-  29%, 33% { opacity: 1; transform: none; animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1); }
-  43%, 100% { opacity: 1; transform: translateY(-152px); }
+@keyframes lpv2-rev-pop {
+  0%, 27.5% { transform: none; }
+  31% { transform: scale(1.04); }
+  35%, 100% { transform: none; }
 }
 
-@keyframes lpv2-rep-chart {
-  0%, 43% { transform: scaleY(0); animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1); }
-  54%, 100% { transform: none; }
+@keyframes lpv2-rev-ring {
+  0%, 27.5% { opacity: 0; }
+  31%, 55% { opacity: 1; }
+  65%, 100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lpv2 .lpv2-screen[data-on] :is(.lpv2-rep-before, .lpv2-rep-after),
-  .lpv2 .lpv2-screen[data-on] .lpv2-rep-before a[href$='=mes'],
-  .lpv2 .lpv2-screen[data-on] .lpv2-rep-before a[href$='=mes']::after,
-  .lpv2 .lpv2-screen[data-on] .lpv2-rep-after [role='img'],
-  .lpv2 .lpv2-screen[data-on] .lpv2-rep-after .bg-gradient-to-br,
-  .lpv2 .lpv2-screen[data-on] .lpv2-rep-after .bg-gradient-to-br::after {
+  .lpv2 .lpv2-screen[data-on] :is(.lpv2-rev-toast, .lpv2-rev-old, .lpv2-rev-new, .lpv2-rev-card),
+  .lpv2 .lpv2-screen[data-on] .lpv2-rev-card::after {
     animation: none;
   }
 }

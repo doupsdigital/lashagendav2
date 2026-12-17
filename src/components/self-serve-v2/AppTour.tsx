@@ -22,7 +22,7 @@ const AppScreens = dynamic(() => import('./AppScreens').then((m) => m.AppScreens
 const TABS = [
   { t: 'Agenda do dia', short: 'Agenda', d: 'Com um aviso no celular a cada novo agendamento.', ms: 10500 },
   { t: 'Histórico de cada cliente', short: 'Clientes', d: 'Quando veio, o que fez e quanto pagou.', ms: 8500 },
-  { t: 'Quanto você faturou', short: 'Faturamento', d: 'Hoje, no mês e em qualquer período.', ms: 8000 },
+  { t: 'Quanto você faturou', short: 'Faturamento', d: 'Hoje e no mês, sem fazer conta.', ms: 8000 },
   { t: 'Folgas e férias num toque', short: 'Folgas', d: 'Tranque horários ou dias inteiros num toque.', ms: 8500 },
 ];
 const COUNT = TABS.length;
