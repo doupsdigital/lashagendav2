@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { lapsedResponse } from '@/lib/access-guard';
+import { lapsedResponse, proRequiredResponse } from '@/lib/access-guard';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { getStudioBySlug, normalizeSlug } from '@/lib/studio-service';
@@ -24,10 +24,12 @@ async function handle(request: Request, { params }: RouteParams, slugRaw: unknow
     const studio = await getStudioBySlug(slug);
     if (!studio) return NextResponse.json({ success: false, message: 'Catálogo não encontrado.' }, { status: 404 });
     // Retirar a autorização (e apagar os dados de saúde) fica liberado mesmo
-    // com o acesso vencido — é direito da cliente (LGPD).
+    // com o acesso vencido ou sem o Pro — é direito da cliente (LGPD).
     if (action === 'give') {
       const lapsed = lapsedResponse(studio);
       if (lapsed) return lapsed;
+      const notPro = proRequiredResponse(studio, 'client_records');
+      if (notPro) return notPro;
     }
 
     const result = action === 'give' ? await giveClientConsent(studio.id, id) : await revokeClientConsent(studio.id, id);

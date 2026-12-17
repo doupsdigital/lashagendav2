@@ -79,3 +79,27 @@ body {
 .animate-marquee {
   animation: marquee-scroll 32s linear infinite;
 }
+
+/* Menu lateral do app (AppSideMenu.tsx): entra pela esquerda. */
+@keyframes side-menu-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+@keyframes side-menu-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.side-menu-panel {
+  animation: side-menu-in 0.22s ease-out;
+}
+.side-menu-fade {
+  animation: side-menu-fade-in 0.22s ease-out;
+}

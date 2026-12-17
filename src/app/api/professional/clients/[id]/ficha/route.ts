@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { lapsedResponse } from '@/lib/access-guard';
+import { lapsedResponse, proRequiredResponse } from '@/lib/access-guard';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { getStudioBySlug, normalizeSlug } from '@/lib/studio-service';
@@ -31,6 +31,8 @@ export async function PUT(request: Request, { params }: RouteParams) {
     if (!studio) return NextResponse.json({ success: false, message: 'Catálogo não encontrado.' }, { status: 404 });
     const lapsed = lapsedResponse(studio);
     if (lapsed) return lapsed;
+    const notPro = proRequiredResponse(studio, 'client_records');
+    if (notPro) return notPro;
 
     const hasTechnical = 'technical' in body;
     const hasHealth = 'health' in body;

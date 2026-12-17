@@ -103,6 +103,8 @@ interface AgendaClientProps {
   openForm?: 'novo' | 'trancar';
   /** Resumo da ficha por cliente (F8.4); quem não tem nada fica de fora. */
   sheetHighlights?: Record<string, SheetHighlight>;
+  /** Sem o Pro (parte 2), o detalhe do agendamento não mostra a ficha. */
+  hasPro?: boolean;
 }
 
 export const AgendaClient: React.FC<AgendaClientProps> = ({
@@ -121,6 +123,7 @@ export const AgendaClient: React.FC<AgendaClientProps> = ({
   prefillClient = null,
   openForm,
   sheetHighlights = {},
+  hasPro = true,
 }) => {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -557,7 +560,7 @@ export const AgendaClient: React.FC<AgendaClientProps> = ({
         <AppointmentDetailSheet
           appointment={detailAppointment}
           clientHref={`/app/${slug}/clientes/${detailAppointment.client_id}`}
-          sheetHref={`/app/${slug}/clientes/${detailAppointment.client_id}/ficha`}
+          sheetHref={hasPro ? `/app/${slug}/clientes/${detailAppointment.client_id}/ficha` : null}
           sheet={sheetHighlights[detailAppointment.client_id] || null}
           busy={busy}
           onClose={() => setDetailAppointment(null)}

@@ -17,7 +17,8 @@ interface AppointmentDetailSheetProps {
   /** Perfil da cliente (F7.5). */
   clientHref: string;
   /** Ficha da cliente (F8.4): resumo e pontos de atenção; null se vazia. */
-  sheetHref: string;
+  /** `null` = sem o Pro (parte 2): o atalho da ficha não aparece. */
+  sheetHref: string | null;
   sheet: SheetHighlight | null;
   busy: boolean;
   onClose: () => void;
@@ -186,6 +187,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
         <div className="flex flex-col gap-2 mb-5">
           {/* Fora das gravações do analytics: é dado da ficha. Só o número de
               pontos de atenção de saúde, nunca o texto. */}
+          {sheetHref && (
           <Link
             href={sheetHref}
             className="ph-no-capture rounded-xl border border-linen bg-surface px-3.5 py-2.5 flex items-center gap-3 active:bg-cream"
@@ -205,6 +207,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
             </span>
             <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
           </Link>
+          )}
           {appointment.client_notes && (
             <p className="text-sm text-ink-soft rounded-xl border border-linen px-3.5 py-2.5">
               <span className="font-semibold text-ink">Recado da cliente:</span> {appointment.client_notes}

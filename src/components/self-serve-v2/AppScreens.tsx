@@ -2,7 +2,6 @@
 
 import React from 'react';
 import {
-  BarChart3,
   CalendarClock,
   Check,
   MessageCircle,
@@ -20,16 +19,18 @@ import {
   Lock,
   Pencil,
   Settings,
+  TrendingUp,
   Users,
+  Wallet,
 } from 'lucide-react';
 import { PageTitleBarSkeleton } from '@/components/app-shell/PageTitleBarSkeleton';
 import { GradientHeader } from '@/components/app-shell/GradientHeader';
 import { DayTimeline } from '@/components/agenda/DayTimeline';
 import { SuccessModal } from '@/components/agenda/SuccessModal';
 import { ClientHistoryList, ClientHistorySummaryCard } from '@/components/clients/ClientHistory';
-import { ReportView } from '@/components/reports/ReportView';
+import { StatCard } from '@/components/app-shell/StatCard';
+import { TodayAgendaCard } from '@/components/inicio/InicioCards';
 import { getWeekdayForDate } from '@/lib/scheduling/availability';
-import { resolvePeriod, summarizeReport, type ReportRow } from '@/lib/dashboard/report';
 import { splitHistory, summarizeHistory, type HistoryAppointment } from '@/lib/clients/client-history';
 import { matchesClientQuery, visitsLabel, type ClientListItem } from '@/lib/clients/client-list';
 import type { AgendaAppointment } from '@/lib/scheduling/agenda-service';
@@ -40,8 +41,8 @@ import type { BusinessHoursConfigRow, ScheduleBlockConfigRow } from '@/lib/sched
 /** Telas REAIS do app da profissional para a seção "app só seu" da landing de
  *  teste (`/lash-nova`, 2026-12-15). Os componentes de conteúdo são os
  *  mesmos do app (`DayTimeline`, `ClientHistory*`,
- *  `ReportView`, `GradientHeader`, `PageTitleBarSkeleton`) e os números saem
- *  das mesmas funções puras (`summarizeReport`, `summarizeHistory`); só os
+ *  `StatCard`, `TodayAgendaCard`, `GradientHeader`, `PageTitleBarSkeleton`) e os
+ *  números saem das mesmas funções puras (`summarizeHistory`); só os
  *  DADOS são de exemplo, montados em volta da data de hoje.
  *
  *  O que não dá para usar direto (depende de rota, roteador ou banco) é cópia
@@ -527,50 +528,47 @@ function ClientScreen({ today }: { today: string }) {
   );
 }
 
-/** Faturamento: abre em "Hoje" → toque em "Este mês" → os números trocam,
- *  a tela "rola" até o gráfico e as barras crescem; o "Valor recebido"
- *  acende. Cena de ~5 s (CSS da landing); sem animação fica só "Este mês"
- *  já rolado (o resultado). As duas telas são o `ReportView` real. */
-function ReportScreen({ today }: { today: string }) {
-  const month = resolvePeriod('mes', today);
-  const day = resolvePeriod('hoje', today);
-  const prices: [string, number][] = [
-    ['Manutenção volume brasileiro', 90],
-    ['Volume brasileiro', 150],
-    ['Fio a fio clássico', 130],
-    ['Volume russo', 180],
-    ['Lash lifting', 120],
+/** Faturamento (desde 2026-12-17, parte 2): o INÍCIO do plano básico — os
+ *  quadrinhos "Faturado hoje" e "Faturado no mês". A tela de Relatórios
+ *  (períodos, gráfico) virou do Pro e saiu da landing. Cena de 8 s (CSS da
+ *  landing, 10e): chega o aviso "Atendimento concluído", os dois números
+ *  sobem e os quadrinhos acendem. Sem animação, fica o resultado (o "depois").
+ *  `TodayAgendaCard` e `StatCard` são os do app. */
+function RevenueScreen({ today }: { today: string }) {
+  const appts: DemoAppt[] = [
+    { date: today, time: '09:00', minutes: 120, service: 'Fio a fio clássico', price: 130, client: 'Ana Paula', status: 'completed' },
+    { date: today, time: '11:00', minutes: 60, service: 'Manutenção volume brasileiro', price: 90, client: 'Camila Duarte', status: 'completed' },
+    { date: today, time: '14:00', minutes: 120, service: 'Volume russo', price: 180, client: 'Juliana Reis', status: 'completed' },
+    { date: today, time: '16:30', minutes: 60, service: 'Lash lifting', price: 120, client: 'Mariana Souza', status: 'confirmed' },
   ];
-  const rows: ReportRow[] = [];
-  for (let date = month.from, n = 0; date <= today; date = shiftDate(date, 1), n += 1) {
-    const isToday = date === today;
-    if (getWeekdayForDate(date) === 0 && !isToday) continue;
-    // Hoje: 2 já feitos de manhã e 2 ainda por vir, para "Hoje" ter valor.
-    const count = isToday ? 4 : 2 + ((n * 7) % 3);
-    for (let k = 0; k < count; k += 1) {
-      const [service, price] = prices[(n + k * 2) % prices.length];
-      const status = isToday ? (k < 2 ? 'completed' : 'confirmed') : (n + k) % 11 === 5 ? 'canceled' : 'completed';
-      rows.push({ day: date, status, amount_received: status === 'completed' ? price : null, services: [service] });
-    }
-  }
-  const view = (period: typeof month, newClients: number) => (
-    <ReportView
-      slug={SLUG}
-      period={period}
-      selected={period.id}
-      problem={null}
-      customFrom=""
-      customTo=""
-      today={today}
-      report={{ ...summarizeReport(rows, period), newClients }}
-    />
+  const swap = (before: number, after: number) => (
+    <span className="lpv2-rev-num">
+      <span className="lpv2-rev-old">{formatBRL(before)}</span>
+      <span className="lpv2-rev-new">{formatBRL(after)}</span>
+    </span>
   );
   return (
-    <Shell title="Relatórios" icon={<BarChart3 className="w-5 h-5 text-ink-soft" />} nav="inicio">
-      <div className="lpv2-rep-clip">
-        <div className="lpv2-swap">
-          <div className="lpv2-rep-before flex flex-col gap-5">{view(day, 1)}</div>
-          <div className="lpv2-rep-after flex flex-col gap-5">{view(month, 9)}</div>
+    <Shell title="Início" icon={<Home className="w-5 h-5 text-ink-soft" />} nav="inicio">
+      <div className="lpv2-rev-toast absolute left-5 right-5 top-3 z-30 rounded-2xl bg-ink text-white px-4 py-3 shadow-xl flex items-center gap-3">
+        <span className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center shrink-0">
+          <Check className="w-4 h-4" />
+        </span>
+        <span className="flex-1 min-w-0 text-[14px] leading-tight">
+          <b className="block">Atendimento concluído</b>
+          Juliana Reis · {formatBRL(180)}
+        </span>
+      </div>
+      <GradientHeader tone="light" className="pt-5 pb-5">
+        <h1 className="font-serif-pro font-bold text-3xl">Boa tarde, Bruna!</h1>
+        <p className="text-[15px] text-rose-800/70 mt-1.5 italic">Bem-vinda ao seu Studio! ✨</p>
+      </GradientHeader>
+      <TodayAgendaCard slug={SLUG} appointments={appts.map(toAgenda)} />
+      <div className="grid grid-cols-2 gap-3">
+        <div className="lpv2-rev-card">
+          <StatCard icon={Wallet} label="Faturado hoje" value={swap(220, 400)} />
+        </div>
+        <div className="lpv2-rev-card">
+          <StatCard icon={TrendingUp} label="Faturado no mês" value={swap(4580, 4760)} />
         </div>
       </div>
     </Shell>
@@ -674,7 +672,7 @@ function LockScreen({ today }: { today: string }) {
 /** As 4 telas, na ordem das abas da seção. */
 export function AppScreens({ active }: { active: number }) {
   const today = todayInSaoPaulo();
-  const screens = [AgendaDayScreen, ClientScreen, ReportScreen, LockScreen];
+  const screens = [AgendaDayScreen, ClientScreen, RevenueScreen, LockScreen];
   return (
     <>
       {screens.map((Screen, i) => (

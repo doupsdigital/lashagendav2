@@ -1,5 +1,8 @@
 import 'server-only';
 import { timingSafeEqual } from 'crypto';
+import { CAKTO_GRACE_MS, parseCaktoProductMap, resolveCaktoProductKey, type CaktoPlan, type CaktoProductKey } from './cakto-rules';
+
+export { CAKTO_GRACE_MS, computePaidUntil, type CaktoPlan, type CaktoProductKey } from './cakto-rules';
 
 /** Integração com a Cakto (checkout do funil de autosserviço Lash, 2026-11-17).
  *
@@ -17,8 +20,6 @@ import { timingSafeEqual } from 'crypto';
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Json = any;
 
-export type CaktoPlan = 'mensal' | 'anual';
-
 /** Compra aprovada / renovação paga → libera ou estende o acesso. */
 export const CAKTO_APPROVED_EVENTS = new Set(['purchase_approved', 'subscription_renewed']);
 /** Assinatura cancelada pela cliente → para de renovar, mas ela usa até `paid_until`. */
@@ -27,13 +28,6 @@ export const CAKTO_CANCELED_EVENTS = new Set(['subscription_canceled', 'subscrip
 export const CAKTO_RENEWAL_REFUSED_EVENTS = new Set(['subscription_renewal_refused']);
 /** Dinheiro devolvido → acesso cortado na hora. */
 export const CAKTO_REVOKE_EVENTS = new Set(['refund', 'chargeback']);
-
-/** Folga depois do vencimento (`paid_until`) antes de tirar o catálogo do ar
- *  — uma renovação que atrase um pouco (cartão recusado e tentado de novo,
- *  Pix do anual pago uns dias depois) não derruba o menu dela. Aplicada só
- *  na checagem (`isCaktoAccessLapsed`), nunca gravada em `paid_until`, pra
- *  não acumular a cada renovação. */
-export const CAKTO_GRACE_MS = 3 * 24 * 60 * 60 * 1000;
 
 /** Catálogo da Cakto sem acesso pago agora (fora da folga). Usado pelo
  *  catálogo público (`catalog-service.ts`) e pela limpeza diária. */
@@ -65,21 +59,22 @@ export function isValidCaktoSecret(received: string | null | undefined): boolean
   });
 }
 
-/** `CAKTO_PRODUCT_MAP` = "id_ou_short_id:mensal,id_ou_short_id:anual" — mesmo
- *  formato do manual-lash. Sem o produto no mapa, o webhook NÃO libera nada
- *  (a mesma conta da Cakto vende outros produtos). */
-export function resolveCaktoPlan(data: Json): CaktoPlan | null {
-  const raw = process.env.CAKTO_PRODUCT_MAP || '';
-  const map: Record<string, string> = {};
-  for (const part of raw.split(',')) {
-    const [id, key] = part.split(':').map((s) => s.trim());
-    if (id && key) map[id] = key;
-  }
+/** Qual produto nosso veio no evento, pelo `CAKTO_PRODUCT_MAP`
+ *  ("id:mensal,id:anual,id:pro_mensal" — id ou short_id). Sem o produto no
+ *  mapa, o webhook NÃO libera nada (a mesma conta da Cakto vende outros
+ *  produtos). */
+export function resolveCaktoProduct(data: Json): CaktoProductKey | null {
+  const map = parseCaktoProductMap(process.env.CAKTO_PRODUCT_MAP);
   const product = data?.product ?? {};
   const ids = [pick(product, ['id']), pick(product, ['short_id']), pick(data, ['product_id'])].filter(
     (x): x is string => Boolean(x)
   );
-  const key = ids.map((id) => map[id]).find(Boolean);
+  return resolveCaktoProductKey(map, ids);
+}
+
+/** Só o plano básico (mensal/anual); o Pro devolve null. */
+export function resolveCaktoPlan(data: Json): CaktoPlan | null {
+  const key = resolveCaktoProduct(data);
   return key === 'mensal' || key === 'anual' ? key : null;
 }
 
@@ -115,19 +110,4 @@ export function extractPreviewCode(data: Json): string | null {
 
 export function extractSubscriptionRef(data: Json): string | null {
   return pick(data, ['subscription', 'id'], ['subscription_id'], ['subscriptionId'], ['subscription']);
-}
-
-/** Nova data de "pago até" depois de um pagamento aprovado — sempre soma a
- *  partir do que for maior (hoje ou o vencimento atual), então pagar uma
- *  renovação adiantada não "perde" dias. */
-export function computePaidUntil(plan: CaktoPlan, currentPaidUntil: string | null): string {
-  const now = Date.now();
-  const current = currentPaidUntil ? new Date(currentPaidUntil).getTime() : 0;
-  const base = new Date(Math.max(now, Number.isFinite(current) ? current : 0));
-  if (plan === 'anual') {
-    base.setFullYear(base.getFullYear() + 1);
-  } else {
-    base.setMonth(base.getMonth() + 1);
-  }
-  return base.toISOString();
 }

@@ -45,7 +45,7 @@ export default function middleware(request: NextRequest) {
     // App, login e ativação moram no endereço principal (F13): no subdomínio
     // do catálogo, o login criaria uma sessão presa a esse subdomínio e o app
     // instalado dali abriria no lugar errado. Leva para o `www`.
-    if (/^\/(app|entrar|ativando|lash|lashc|a|e)(\/|$)/.test(url.pathname)) {
+    if (/^\/(app|entrar|ativando|pro-ativado|lash|lashc|a|e)(\/|$)/.test(url.pathname)) {
       const target = new URL(`${url.pathname}${url.search}`, `https://www.${parts.slice(1).join('.')}`);
       return NextResponse.redirect(target, 308);
     }

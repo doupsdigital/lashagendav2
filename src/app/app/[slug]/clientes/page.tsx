@@ -24,13 +24,17 @@ export default async function ClientesPage({ params }: ClientesPageProps) {
   // Prévia não tem as abas (ver layout.tsx).
   if (studio.plan_status === 'preview') redirect(`/app/${slug}/inicio`);
 
-  const [clients, sheetStatus] = await Promise.all([getClientList(studio.id), getStudioSheetStatus(studio.id)]);
+  // Ficha é do Pro (parte 2): sem ele, nem lê a situação das fichas.
+  const [clients, sheetStatus] = await Promise.all([
+    getClientList(studio.id),
+    studio.has_pro ? getStudioSheetStatus(studio.id) : Promise.resolve({}),
+  ]);
 
   return (
     <>
       <PageTitleBar title="Clientes" icon={<Users className="w-5 h-5 text-ink-soft" />} slug={slug} />
       <main className="max-w-md mx-auto px-5 pt-6 pb-6 flex flex-col gap-4">
-        <ClientsClient slug={slug} clients={clients} sheetStatus={sheetStatus} />
+        <ClientsClient slug={slug} clients={clients} sheetStatus={sheetStatus} hasPro={studio.has_pro} />
       </main>
     </>
   );

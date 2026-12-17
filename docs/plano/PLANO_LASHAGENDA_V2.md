@@ -64,6 +64,7 @@ cobre, **pare e pergunte**. Depois de decidida, registre em `DECISOES_DE_PRODUTO
 | F13 | Produção e domínio | `lashagenda.com` + subdomínios no ar, banco prod, Cakto real | ✅ |
 | F14 | Testes finais | Roteiro completo aprovado no celular + compra real com cupom e reembolso | ✅ (2026-12-04; compra real a R$ 5 em vez de cupom; preço do Mensal em R$ 22,90 desde 2026-12-10 e R$ 24,90 desde 2026-12-15) |
 | F15 | Página de venda + marketing | Landing de autosserviço, pixel novo, campanha no ar | 🟨 (desde 2026-12-10; F15.1 landing ✅ em 2026-12-15) |
+| Parte 2 | Plano Pro | Ficha e relatórios no Pro (R$ 39,90/mês), compra do Pro no app, menu lateral | 🟨 (desde 2026-12-17; código na `desenv`, falta Cakto/Vercel e produção — `PARTE2_PLANO_PRO.md`, seção 11) |
 
 **Marcos:**
 - **M1 — "Agenda funciona" (fim da F6):** já dá para usar o produto de verdade em uma
@@ -600,6 +601,15 @@ Fica registrado em `DECISOES_DE_PRODUTO.md`.
 
 **Teste da usuária:** fazer o caminho de uma lead vinda do anúncio, no celular, até a compra
 de teste.
+
+### Parte 2 — Plano Pro 🟨
+
+Decisões e etapas em `docs/plano/PARTE2_PLANO_PRO.md` (começada em 2026-12-17, a pedido da dona,
+em paralelo à F15). Etapas: **P1** campos e regra de acesso ✅ · **P2** cadeados na ficha e nos
+relatórios ✅ · **P3** compra do Pro pela Cakto ✅ · **menu lateral** ✅ · **P4** produto Pro na
+Cakto e variáveis na Vercel (a dona, um passo por vez) ⏳ · **P5** landing e documentação ✅ ·
+**produção** (SQL no Supabase de produção antes do merge) ⏳. Depois: recursos A, B, D e H do Pro e a
+vitrine "Para você", uma etapa por vez.
 
 ---
 

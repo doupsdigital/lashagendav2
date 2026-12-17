@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { isAdminRequestAuthorized } from '@/lib/admin-session';
 
-/** PATCH /api/admin/catalog-actions  { id, disabled?, manual_plan?, agenda_paused? }
+/** PATCH /api/admin/catalog-actions  { id, disabled?, manual_plan?, manual_pro?, agenda_paused? }
  *  Ajustes manuais do admin num estúdio. A cobrança em si (plano, pago até)
  *  é do webhook da Cakto ou de `/api/admin/cakto`. */
 export async function PATCH(request: Request) {
@@ -15,6 +15,7 @@ export async function PATCH(request: Request) {
       id?: string;
       disabled?: boolean;
       manual_plan?: boolean;
+      manual_pro?: boolean;
       agenda_paused?: boolean;
     };
     if (!body.id) {
@@ -24,6 +25,7 @@ export async function PATCH(request: Request) {
     const updates: Record<string, boolean> = {};
     if (typeof body.disabled === 'boolean') updates.disabled = body.disabled;
     if (typeof body.manual_plan === 'boolean') updates.manual_plan = body.manual_plan;
+    if (typeof body.manual_pro === 'boolean') updates.manual_pro = body.manual_pro;
     if (typeof body.agenda_paused === 'boolean') updates.agenda_paused = body.agenda_paused;
     if (Object.keys(updates).length === 0) {
       return NextResponse.json({ success: false, message: 'Nada para atualizar.' }, { status: 400 });

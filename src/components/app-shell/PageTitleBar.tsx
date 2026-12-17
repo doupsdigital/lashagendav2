@@ -6,6 +6,7 @@ import { useInstallPrompt } from './InstallPromptProvider';
 import { InstallHelpSheet, type InstallHelpPlatform } from './InstallHelpSheet';
 import { usePushNotifications } from '@/hooks/usePushNotifications';
 import { NotificationCenterSheet } from '@/components/push/NotificationCenterSheet';
+import { AppSideMenuButton } from './AppSideMenu';
 
 interface PageTitleBarProps {
   title: string;
@@ -19,8 +20,8 @@ interface PageTitleBarProps {
 }
 
 /** Barra branca do topo com título centralizado + ícone da seção à direita —
- *  mesmo padrão do cabeçalho mobile do LashAgenda, sem o menu hamburguer
- *  (não há menu lateral na StudioMenu pra ele abrir). Presente nas 3 abas
+ *  mesmo padrão do cabeçalho mobile do LashAgenda. À esquerda, o botão ☰ do
+ *  menu lateral (parte 2, `AppSideMenu.tsx`; some na prévia). Presente nas 3 abas
  *  Início/Agenda/Config pra manter consistência entre elas; a aba Catálogo
  *  não usa (tem seu próprio botão de voltar flutuante sobre o editor).
  *
@@ -51,6 +52,7 @@ export const PageTitleBar: React.FC<PageTitleBarProps> = ({ title, icon, slug })
   return (
     <>
       <header className="print:hidden sticky top-0 z-20 h-[60px] bg-surface border-b border-linen flex items-center justify-center relative shrink-0 px-4">
+        <AppSideMenuButton />
         <h1 className="font-serif-pro font-semibold text-2xl text-ink leading-tight">{title}</h1>
 
         <div className="absolute right-4 flex items-center gap-3">

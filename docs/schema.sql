@@ -94,6 +94,10 @@ CREATE TABLE public.studios (
     cakto_subscription_ref     TEXT,
     paid_until                 TIMESTAMPTZ,
     manual_plan                BOOLEAN NOT NULL DEFAULT false, -- liberado à mão pelo admin
+    -- Plano Pro (parte 2, docs/migrations/20261217_plano_pro.sql): data própria, separada do básico
+    pro_until                  TIMESTAMPTZ,            -- Pro vale até (+ folga de 3 dias)
+    manual_pro                 BOOLEAN NOT NULL DEFAULT false, -- Pro liberado à mão pelo admin
+    pro_subscription_ref       TEXT,                   -- assinatura Pro na Cakto
     billing_email              TEXT,                   -- e-mail da compra (envio do acesso)
     preview_code               TEXT,
     preview_expires_at         TIMESTAMPTZ,

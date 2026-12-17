@@ -133,10 +133,13 @@ export default async function AgendaPage({ params, searchParams }: AgendaPagePro
 
   // Resumo da ficha de quem aparece na tela (F8.4) — depende dos
   // agendamentos acima, por isso numa segunda rodada (uma consulta só).
-  const sheetHighlights = await getSheetHighlights(
-    order.id,
-    [...pendingAppointments, ...dayAppointments, ...monthAppointments].map((a) => a.client_id)
-  );
+  // Ficha é do Pro (parte 2): sem ele, nem lê.
+  const sheetHighlights = order.has_pro
+    ? await getSheetHighlights(
+        order.id,
+        [...pendingAppointments, ...dayAppointments, ...monthAppointments].map((a) => a.client_id)
+      )
+    : {};
 
   const prevHref =
     view === 'mes'
@@ -220,6 +223,7 @@ export default async function AgendaPage({ params, searchParams }: AgendaPagePro
           // Ações rápidas do Início (F9.1): `?abrir=novo` ou `?abrir=trancar`.
           openForm={abrir === 'novo' || abrir === 'trancar' ? abrir : undefined}
           sheetHighlights={sheetHighlights}
+          hasPro={order.has_pro}
         />
       </div>
       </main>

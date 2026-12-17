@@ -20,6 +20,8 @@ interface ClientsClientProps {
   clients: ClientListItem[];
   /** Situação da ficha por cliente (F8.5); sem entrada = sem ficha. */
   sheetStatus?: Record<string, ClientSheetStatus>;
+  /** Sem o Pro (parte 2) somem os filtros da ficha e o aviso de atenção. */
+  hasPro?: boolean;
 }
 
 const SHEET_FILTERS: { id: SheetFilter; label: string }[] = [
@@ -31,7 +33,7 @@ const SHEET_FILTERS: { id: SheetFilter; label: string }[] = [
 /** Quantas aparecem de uma vez; o resto se acha pela busca. */
 const SHOW_LIMIT = 200;
 
-export const ClientsClient: React.FC<ClientsClientProps> = ({ slug, clients, sheetStatus = {} }) => {
+export const ClientsClient: React.FC<ClientsClientProps> = ({ slug, clients, sheetStatus = {}, hasPro = true }) => {
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [newOpen, setNewOpen] = useState(false);
@@ -94,7 +96,7 @@ export const ClientsClient: React.FC<ClientsClientProps> = ({ slug, clients, she
 
       {/* Filtro pela ficha (F8.5). Fora do analytics: "com atenção" vem da
           aba de saúde. O filtro não vai para a URL. */}
-      {clients.length > 0 && (
+      {hasPro && clients.length > 0 && (
         <div className="ph-no-capture flex gap-2 overflow-x-auto -mx-1 px-1">
           {SHEET_FILTERS.map((f) => {
             const on = sheetFilter === f.id;
@@ -153,7 +155,7 @@ export const ClientsClient: React.FC<ClientsClientProps> = ({ slug, clients, she
                 <div className="min-w-0 flex-1">
                   <p className="font-bold text-ink truncate flex items-center gap-1.5">
                     <span className="truncate">{c.name}</span>
-                    {(sheetStatus[c.id]?.healthAlerts ?? 0) > 0 && (
+                    {hasPro && (sheetStatus[c.id]?.healthAlerts ?? 0) > 0 && (
                       <AlertTriangle className="ph-no-capture w-4 h-4 text-amber-600 shrink-0" aria-label="Tem pontos de atenção na ficha" />
                     )}
                   </p>

@@ -44,7 +44,11 @@ export default async function AdminNumerosPage() {
         <h1 className="font-serif text-2xl font-bold">Números</h1>
 
         <section className="grid grid-cols-2 sm:grid-cols-3 gap-3" data-admin-metrics>
-          <Stat label="Pagantes" value={m.payingMensal + m.payingAnual} hint={`${m.payingMensal} mensal · ${m.payingAnual} anual`} />
+          <Stat
+            label="Pagantes"
+            value={m.payingMensal + m.payingAnual + m.payingPro}
+            hint={`${m.payingMensal} mensal · ${m.payingAnual} anual · ${m.payingPro} Pro`}
+          />
           <Stat label="Receita mensal (estim.)" value={brl(m.mrr)} hint="anual dividido por 12" />
           <Stat label="Prévias no ar" value={m.previewsLive} hint="dentro das 24h" />
           <Stat label="Vencidos" value={m.lapsed} hint="pagaram e não renovaram" />

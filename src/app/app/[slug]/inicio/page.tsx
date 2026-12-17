@@ -20,7 +20,7 @@ import { countSelfServeStepsDone, SELF_SERVE_STEP_ORDER } from '@/lib/self-serve
 import { getSelfServeFacts } from '@/lib/self-serve-progress';
 import Link from 'next/link';
 import { CaktoPlanCard } from '@/components/billing/CaktoPlanCard';
-import { Clock, Share2, Home, ListChecks, ChevronRight, Wallet, TrendingUp, BarChart3 } from 'lucide-react';
+import { Clock, Share2, Home, ListChecks, ChevronRight, Wallet, TrendingUp, BarChart3, Lock } from 'lucide-react';
 
 interface InicioPageProps {
   params: Promise<{ slug: string }>;
@@ -93,6 +93,9 @@ export default async function InicioPage({ params }: InicioPageProps) {
         status={order.plan_status}
         paidUntil={order.paid_until}
         checkoutRef={order.cakto_checkout_ref}
+        slug={slug}
+        proUntil={order.pro_until}
+        hasPro={order.has_pro}
       />
     </div>
   ) : null;
@@ -164,9 +167,16 @@ export default async function InicioPage({ params }: InicioPageProps) {
                 icon={BarChart3}
                 label="Relatórios"
                 value={
-                  <span className="inline-flex items-center gap-1">
-                    Ver <ChevronRight className="w-5 h-5" />
-                  </span>
+                  order.has_pro ? (
+                    <span className="inline-flex items-center gap-1">
+                      Ver <ChevronRight className="w-5 h-5" />
+                    </span>
+                  ) : (
+                    // Relatórios são do Pro (parte 2): a tela mostra o convite.
+                    <span className="inline-flex items-center gap-1">
+                      <Lock className="w-4 h-4" /> Pro
+                    </span>
+                  )
                 }
                 href={`/app/${slug}/relatorios`}
               />

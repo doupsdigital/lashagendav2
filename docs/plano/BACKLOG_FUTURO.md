@@ -8,6 +8,9 @@
 
 ## 1. Lembrete de manutenção
 
+> **2026-12-17:** vai para o plano Pro (com botão de WhatsApp e mensagem pronta) — ver
+> `PARTE2_PLANO_PRO.md`, item A.
+
 **O quê:** a extensão de cílios precisa de manutenção a cada 15–21 dias. O app avisa a
 profissional: "Faz 18 dias da Maria — chamar para manutenção?", com botão que abre o WhatsApp
 da cliente com uma mensagem pronta.
@@ -33,6 +36,9 @@ dia valer o custo de uma API oficial.
 **Exige da base:** link único do agendamento (Fase 5).
 
 ## 3. Sinal via Pix contra falta
+
+> **2026-12-17:** vai para o plano Pro, **opcional** (ela liga se quiser) — ver
+> `PARTE2_PLANO_PRO.md`, item D.
 
 **O quê:** a profissional exige um sinal (ex.: 30%) para confirmar o agendamento.
 
@@ -65,6 +71,9 @@ estúdio + serviços + fotos no LashAgenda. Depois, autosserviço.
 Fases 2 e 3.
 
 ## 6. Plano superior (Pro)
+
+> **2026-12-17: detalhado em `PARTE2_PLANO_PRO.md`** (ficha e relatórios saem do básico; Pro com
+> lembrete de manutenção, clientes sumidas, sinal opcional e cartão fidelidade; vitrine de produtos).
 
 **O quê:** dividir em Básico e Pro, se os dados de uso mostrarem que faz sentido. Candidatos a
 Pro: ficha da cliente, relatórios e os lembretes deste backlog.

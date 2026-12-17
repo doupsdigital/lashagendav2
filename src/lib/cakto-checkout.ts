@@ -22,6 +22,10 @@ function validUrl(v: string | undefined): string | null {
   }
 }
 
+/** Plano Pro (parte 2): NEXT_PUBLIC_CAKTO_CHECKOUT_PRO_MENSAL — R$ 39,90/mês,
+ *  assinatura. Comprado de dentro do app, com o `sck` do estúdio. */
+export const CAKTO_PRO_CHECKOUT_URL: string | null = validUrl(process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_PRO_MENSAL);
+
 export const CAKTO_CHECKOUT_URLS: Record<'mensal' | 'anual', string | null> = {
   mensal: validUrl(process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL),
   anual: validUrl(process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_ANUAL),

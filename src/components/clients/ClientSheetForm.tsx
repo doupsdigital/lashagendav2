@@ -221,6 +221,15 @@ function ConsentBlock({ slug, clientId, consentAt, onChange }: { slug: string; c
   );
 }
 
+/** Ficha bloqueada (sem o Pro, parte 2): só deixa RETIRAR a autorização de
+ *  saúde que já existe — direito da cliente (LGPD), mesmo sem o Pro. Sem
+ *  autorização registrada, não mostra nada. */
+export function ConsentWithdrawOnly({ slug, clientId, consentAt }: { slug: string; clientId: string; consentAt: string | null }) {
+  const [current, setCurrent] = useState(consentAt);
+  if (!current) return null;
+  return <ConsentBlock slug={slug} clientId={clientId} consentAt={current} onChange={setCurrent} />;
+}
+
 interface SheetTabProps {
   slug: string;
   clientId: string;
