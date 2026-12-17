@@ -10,6 +10,7 @@ import { OrientationLock } from '@/components/app-shell/OrientationLock';
 import { WelcomeOnboarding } from '@/components/app-shell/WelcomeOnboarding';
 import { AppPostHogTracker } from '@/components/app-shell/AppPostHogTracker';
 import { LapsedBanner } from '@/components/billing/LapsedBanner';
+import { AppMenuProvider } from '@/components/app-shell/AppSideMenu';
 import { ProfessionalLoginForm } from '@/components/auth/ProfessionalLoginForm';
 
 interface AppLayoutProps {
@@ -112,7 +113,21 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
       {/* Boas-vindas só para quem já tem o app completo (pagante). */}
       {studio?.has_paid_access && <WelcomeOnboarding slug={slug} />}
       {lapsed && <LapsedBanner slug={slug} />}
-      {children}
+      {/* Menu lateral (☰ no topo): mesma regra da barra de baixo. */}
+      <AppMenuProvider
+        value={
+          showNav && studio
+            ? {
+                slug,
+                studioName: studio.studio_name || studio.client_name,
+                hasPro: studio.has_pro,
+                showPlan: !studio.manual_plan,
+              }
+            : null
+        }
+      >
+        {children}
+      </AppMenuProvider>
       {showNav && <BottomNav slug={slug} />}
     </div>
   );
