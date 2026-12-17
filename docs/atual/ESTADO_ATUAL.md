@@ -342,6 +342,11 @@ Web Push.
 
 ## 7. Pendências conhecidas
 
+- [ ] **Parte 2 (depois da F15): plano Pro e vitrine de produtos** — ideias e decisões de
+      2026-12-17 em `docs/plano/PARTE2_PLANO_PRO.md`. Nada implementado. **Ainda não há assinante
+      paga**; quando a primeira entrar, a dona avisa e o registro da seção 10 desse documento é
+      atualizado.
+
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
 - [x] Ter um clone do StudioMenu na estação onde a F1 for feita.
