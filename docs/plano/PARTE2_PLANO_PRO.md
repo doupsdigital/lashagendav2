@@ -182,9 +182,9 @@ tudo junto.**
 | P2 | Cadeados: ficha (página e API bloqueadas no servidor; retirar a autorização continua liberado — LGPD), relatórios, filtros da lista, resumo na Agenda, quadrinho do Início; tela de venda `ProUpgrade` | ✅ |
 | P3 | Compra pela Cakto: produto `pro_mensal` no `CAKTO_PRODUCT_MAP`, ramo do Pro no webhook, avisos do Telegram, card "Meu plano", tela `/app/<slug>/pro`, "+ 1 mês Pro" e números do admin | ✅ |
 | Menu | Menu lateral ☰ (ver abaixo) | ✅ |
-| P4 | Cakto (produto "LashAgenda Pro") e Vercel (`NEXT_PUBLIC_CAKTO_CHECKOUT_PRO_MENSAL` + `…:pro_mensal` no `CAKTO_PRODUCT_MAP`), compra-teste com reembolso | ⏳ a dona, um passo por vez |
+| P4 | Cakto (produto "LashAgenda Pro") e Vercel (`NEXT_PUBLIC_CAKTO_CHECKOUT_PRO_MENSAL` + `…:pro_mensal` no `CAKTO_PRODUCT_MAP`), compra-teste com reembolso | ✅ produto `70f6ffc5-…` (R$ 39,90), obrigado em `/pro-ativado` (página criada nesta etapa), marcado no webhook de produção; imagens do checkout com o selo PRO; variáveis na Vercel (Production) |
 | P5 | Landing: o slide "Quanto você faturou" mostrava a tela de Relatórios; agora mostra o **Início** (quadrinhos "Faturado hoje/no mês", do básico), texto "Hoje e no mês, sem fazer conta."; documentação | ✅ |
-| Produção | SQL no Supabase de **produção** antes do merge → PR `desenv`→`main` → conferir no `doniteste` | ⏳ |
+| Produção | SQL no Supabase de **produção** antes do merge → PR `desenv`→`main` → conferir no `doniteste` | ✅ 2026-12-17: SQL rodado, **PR #22**, telas conferidas no `doniteste`; compra-teste real a R$ 5,00 pelo app → Pro ligou (sck certo, `pro_subscription_ref` gravado) → reembolso cortou o Pro na hora (a Cakto mandou também `subscription_canceled`) → `doniteste` acertado à mão e preço de volta a R$ 39,90 |
 
 **Como a compra funciona (regras do webhook, `src/lib/cakto-rules.ts`):**
 - O Pro guarda a própria data (`pro_until`), separada do básico (`paid_until`). Comprar ou renovar o
@@ -209,3 +209,8 @@ catálogo, Configurações), **Seu negócio** (Relatórios com 🔒 Pro, Ver meu
 Code, Primeiros passos), **Plano** (Meu plano — só assinatura Cakto) e **Ajuda** (Suporte, Minha
 conta e sair — abrem a Config na seção). É onde entram depois a vitrine "Para você", "Para chamar"
 (A/B) e a fidelidade (H).
+
+**Ajuste pendente (pequeno):** um `subscription_canceled` do Pro que chega **depois** do reembolso
+marca `plan_status = canceled`. Numa assinante que ainda pague o básico, o card "Meu plano" diria
+"cancelada" até a próxima renovação do básico (o acesso não muda). Ajuste possível: ignorar o
+cancelamento do Pro quando o Pro já foi cortado. Fazer só se a dona pedir.
