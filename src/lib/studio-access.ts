@@ -15,15 +15,38 @@ export interface StudioAccessFields {
   disabled: boolean;
   agenda_paused?: boolean;
   preview_expires_at?: string | null;
+  /** Plano Pro (parte 2). Opcionais: estúdio sem as colunas = sem Pro. */
+  pro_until?: string | null;
+  manual_pro?: boolean;
 }
 
-/** Funcionalidades que um dia podem ser separadas por plano (Básico/Pro).
- *  No lançamento há um plano só, então tudo é liberado — a estrutura fica
- *  pronta para restringir depois sem caçar `if` pelo código. */
+/** Funcionalidades separadas por plano. Desde a parte 2 (2026-12-17,
+ *  docs/plano/PARTE2_PLANO_PRO.md) a ficha da cliente e os relatórios são do
+ *  **Pro**; o resto é do básico. Fonte única: nenhuma tela ou rota decide
+ *  isso sozinha. */
 export type StudioFeature = 'booking' | 'clients' | 'client_records' | 'reports' | 'push';
 
-export function studioHasFeature(_studio: unknown, _feature: StudioFeature): boolean {
-  return true;
+const PRO_FEATURES: ReadonlySet<StudioFeature> = new Set<StudioFeature>(['client_records', 'reports']);
+
+export function isProFeature(feature: StudioFeature): boolean {
+  return PRO_FEATURES.has(feature);
+}
+
+type ProFields = Pick<StudioAccessFields, 'pro_until' | 'manual_pro'>;
+
+/** Tem o Pro agora: liberado à mão, ou `pro_until` (com a mesma folga do
+ *  básico) ainda não passou. Decide pela data, como o básico: cancelar
+ *  mantém o Pro até o fim do período pago. */
+export function hasProAccess(studio: ProFields | null | undefined, nowMs = Date.now()): boolean {
+  if (!studio) return false;
+  if (studio.manual_pro) return true;
+  if (!studio.pro_until) return false;
+  const t = new Date(studio.pro_until).getTime();
+  return Number.isFinite(t) && t + ACCESS_GRACE_MS >= nowMs;
+}
+
+export function studioHasFeature(studio: ProFields | null | undefined, feature: StudioFeature, nowMs = Date.now()): boolean {
+  return isProFeature(feature) ? hasProAccess(studio, nowMs) : true;
 }
 
 /** Prévia gratuita de 24h (página de venda), ainda não paga. */

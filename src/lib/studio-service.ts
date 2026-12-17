@@ -3,7 +3,7 @@ import { supabaseAdmin } from './supabase-admin';
 import { normalizeWhatsappBR } from './format';
 import { RESERVED_SLUGS } from './reserved-slugs';
 import { parseOnboardingSteps, type OnboardingSteps } from './self-serve-onboarding';
-import { hasPaidAccess, isAccessLapsed, isBookingLive } from './studio-access';
+import { hasPaidAccess, hasProAccess, isAccessLapsed, isBookingLive } from './studio-access';
 import { randomUUID } from 'node:crypto';
 import { resolveDurationMinutes, toNumberOrNull } from './service-format';
 import { nichePresetsMap } from '@/data/niche-presets';
@@ -381,6 +381,10 @@ export interface ProfessionalStudio {
   booking_mode: BookingMode;
   agenda_paused: boolean;
   manual_plan: boolean;
+  /** Plano Pro (parte 2): ficha da cliente e relatórios. */
+  has_pro: boolean;
+  pro_until: string | null;
+  manual_pro: boolean;
   auth_user_id: string | null;
   billing_email?: string;
   paid_until: string | null;
@@ -405,6 +409,9 @@ export function studioToProfessional(studio: StudioRow): ProfessionalStudio {
     booking_mode: studio.booking_mode,
     agenda_paused: studio.agenda_paused,
     manual_plan: studio.manual_plan,
+    has_pro: hasProAccess(studio),
+    pro_until: studio.pro_until ?? null,
+    manual_pro: Boolean(studio.manual_pro),
     auth_user_id: studio.auth_user_id,
     billing_email: studio.billing_email || undefined,
     paid_until: studio.paid_until,

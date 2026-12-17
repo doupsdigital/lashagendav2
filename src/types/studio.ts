@@ -55,6 +55,11 @@ export interface StudioRow {
   cakto_subscription_ref: string | null;
   paid_until: string | null;
   manual_plan: boolean;
+  /** Plano Pro (parte 2): vale até esta data (+ folga). Separado de `paid_until`. */
+  pro_until: string | null;
+  /** Pro liberado à mão pelo admin (nunca vence). */
+  manual_pro: boolean;
+  pro_subscription_ref: string | null;
   billing_email: string | null;
   preview_code: string | null;
   preview_expires_at: string | null;

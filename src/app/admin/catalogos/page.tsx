@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowLeft, ChevronDown, ExternalLink, RefreshCw, Search, Smartphone, Pencil, MessageCircle, Trash2, Webhook } from 'lucide-react';
 import { usesSubdomainRouting, PRODUCTION_DOMAIN } from '@/lib/public-url';
 import { normalizeWhatsappBR } from '@/lib/format';
-import { hasPaidAccess, isAccessLapsed, isPreviewExpired } from '@/lib/studio-access';
+import { hasPaidAccess, hasProAccess, isAccessLapsed, isPreviewExpired } from '@/lib/studio-access';
 import type { PlanStatus } from '@/types/studio';
 
 /** Lista de estúdios do admin — versão enxuta para o modelo v2 (F2.2). O
@@ -22,6 +22,9 @@ interface AdminStudio {
   cakto_plan: 'mensal' | 'anual' | null;
   paid_until: string | null;
   manual_plan: boolean;
+  /** Plano Pro (parte 2). */
+  pro_until: string | null;
+  manual_pro: boolean;
   disabled: boolean;
   agenda_paused: boolean;
   preview_expires_at: string | null;
@@ -122,7 +125,7 @@ export default function AdminCatalogosPage() {
     fetchStudios();
   }, []);
 
-  const patch = async (item: AdminStudio, updates: Partial<Pick<AdminStudio, 'disabled' | 'manual_plan'>>, okMsg: string) => {
+  const patch = async (item: AdminStudio, updates: Partial<Pick<AdminStudio, 'disabled' | 'manual_plan' | 'manual_pro'>>, okMsg: string) => {
     setBusyId(item.id);
     try {
       const res = await fetch('/api/admin/catalog-actions', {
@@ -272,7 +275,12 @@ export default function AdminCatalogosPage() {
                         {item.billing_email ? ` · ${item.billing_email}` : ''}
                       </p>
                     </div>
-                    <span className={`shrink-0 px-2.5 py-1 rounded-full text-[11px] font-bold ${badge.className}`}>{badge.text}</span>
+                    <div className="shrink-0 flex gap-1.5">
+                      {hasProAccess(item) && (
+                        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold bg-fuchsia-500/15 text-fuchsia-300">Pro</span>
+                      )}
+                      <span className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${badge.className}`}>{badge.text}</span>
+                    </div>
                   </div>
 
                   <p className="text-xs text-slate-400 mt-2">
@@ -323,6 +331,10 @@ export default function AdminCatalogosPage() {
                       </dd>
                       <dt className="text-slate-500">Pago até</dt>
                       <dd className="text-slate-300">{formatDate(item.paid_until)}</dd>
+                      <dt className="text-slate-500">Pro</dt>
+                      <dd className="text-slate-300">
+                        {item.manual_pro ? 'Liberado à mão' : item.pro_until ? `até ${formatDate(item.pro_until)}` : 'não'}
+                      </dd>
                       <dt className="text-slate-500">Origem</dt>
                       <dd className="text-slate-300">{SOURCE_LABEL[item.acquisition_source || ''] || item.acquisition_source || '-'}</dd>
                       <dt className="text-slate-500">Pagamentos</dt>
@@ -350,6 +362,14 @@ export default function AdminCatalogosPage() {
                       className="admin-chip"
                     >
                       {item.manual_plan ? 'Tirar liberação manual' : 'Liberar à mão'}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => patch(item, { manual_pro: !item.manual_pro }, item.manual_pro ? 'Pro à mão removido.' : 'Pro liberado à mão.')}
+                      className="admin-chip"
+                    >
+                      {item.manual_pro ? 'Tirar Pro à mão' : 'Pro à mão'}
                     </button>
                     <button
                       type="button"

@@ -5,7 +5,7 @@ import { assignAppShortCode } from '@/lib/short-link';
 
 /** Colunas que a listagem do admin mostra (`/admin/catalogos`). */
 const ADMIN_STUDIO_COLUMNS =
-  'id, slug, owner_name, studio_name, whatsapp, billing_email, plan_status, cakto_plan, paid_until, manual_plan, disabled, agenda_paused, preview_expires_at, app_short_code, edit_token, created_at, acquisition_source, auth_user_id';
+  'id, slug, owner_name, studio_name, whatsapp, billing_email, plan_status, cakto_plan, paid_until, manual_plan, pro_until, manual_pro, disabled, agenda_paused, preview_expires_at, app_short_code, edit_token, created_at, acquisition_source, auth_user_id';
 
 export async function GET() {
   if (!(await isAdminRequestAuthorized())) {
