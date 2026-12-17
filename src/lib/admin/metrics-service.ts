@@ -1,7 +1,8 @@
 import 'server-only';
 import { supabaseAdmin } from '../supabase-admin';
 import { hasPaidAccess, isAccessLapsed, isPreviewExpired } from '../studio-access';
-import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE } from '../pricing';
+import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, CAKTO_PRO_MENSAL_PRICE } from '../pricing';
+import { hasPaidPro } from '../cakto-rules';
 import { computeAdminMetrics, type AdminMetrics, type MetricsStudio } from './metrics';
 
 const DAY_MS = 86400000;
@@ -12,7 +13,7 @@ export async function getAdminMetrics(nowMs = Date.now()): Promise<AdminMetrics>
   const [studiosRes, eventsRes, logRes] = await Promise.all([
     supabaseAdmin
       .from('studios')
-      .select('plan_status, cakto_plan, paid_until, manual_plan, created_at, acquisition_source, preview_expires_at'),
+      .select('plan_status, cakto_plan, paid_until, manual_plan, created_at, acquisition_source, preview_expires_at, pro_until'),
     supabaseAdmin.from('cakto_events').select('event, result, received_at').gte('received_at', since).limit(5000),
     supabaseAdmin.from('preview_log').select('created_at').gte('created_at', since).limit(20000),
   ]);
@@ -27,6 +28,7 @@ export async function getAdminMetrics(nowMs = Date.now()): Promise<AdminMetrics>
     created_at: s.created_at,
     from_preview: s.acquisition_source === 'lp_preview',
     paid: hasPaidAccess(s, nowMs),
+    pro: hasPaidPro(s, nowMs),
     lapsed: isAccessLapsed(s, nowMs),
     preview_live: s.plan_status === 'preview' && !isPreviewExpired(s, nowMs),
   }));
@@ -38,5 +40,6 @@ export async function getAdminMetrics(nowMs = Date.now()): Promise<AdminMetrics>
     nowMs,
     mensalPrice: CAKTO_MENSAL_PRICE,
     anualPrice: CAKTO_ANUAL_PRICE,
+    proPrice: CAKTO_PRO_MENSAL_PRICE,
   });
 }

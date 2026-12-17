@@ -2,7 +2,12 @@ import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { sendTelegramMessage } from '@/lib/telegram';
 import {
+  basicEventWithProMessage,
   canceledMessage,
+  proCanceledMessage,
+  proRenewalRefusedMessage,
+  proRevokedMessage,
+  proSaleMessage,
   renewalRefusedMessage,
   revokedMessage,
   saleMessage,
@@ -14,10 +19,10 @@ import { assignAppShortCode } from '@/lib/short-link';
 import { normalizeWhatsappBR } from '@/lib/format';
 import { createSelfServeLashCatalog } from '@/lib/self-serve-catalog';
 import { buildAccessEmail, sendEmail } from '@/lib/email';
-import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, priceLabel } from '@/lib/pricing';
+import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, CAKTO_PRO_MENSAL_PRICE, priceLabel } from '@/lib/pricing';
+import { basicRevokePaidUntil, hasPaidPro, proApprovedDates, revokedUntil } from '@/lib/cakto-rules';
 import {
   CAKTO_APPROVED_EVENTS,
-  CAKTO_GRACE_MS,
   CAKTO_CANCELED_EVENTS,
   CAKTO_RENEWAL_REFUSED_EVENTS,
   CAKTO_REVOKE_EVENTS,
@@ -26,7 +31,7 @@ import {
   extractSubscriptionRef,
   isValidCaktoSecret,
   pick,
-  resolveCaktoPlan,
+  resolveCaktoProduct,
   type CaktoPlan,
   type Json,
 } from '@/lib/cakto';
@@ -34,7 +39,9 @@ import {
 /** POST /api/billing/cakto-webhook
  *
  *  Webhook da Cakto: ativa, renova, cancela e corta o acesso dos estúdios
- *  (`studios.plan_status` + `paid_until`).
+ *  (`studios.plan_status` + `paid_until`), e o LashAgenda Pro (`pro_until`,
+ *  parte 2 — docs/plano/PARTE2_PLANO_PRO.md). O Pro inclui o básico: comprar
+ *  o Pro estende também `paid_until`; evento do básico nunca tira o Pro.
  *
  *  A Cakto NÃO reenvia evento que falhou — por isso responde 200 sempre que o
  *  segredo é válido (o resultado real fica em `cakto_events`), e todo
@@ -50,9 +57,11 @@ interface StudioRow {
   paid_until: string | null;
   whatsapp: string | null;
   app_short_code: string | null;
+  cakto_plan: CaktoPlan | null;
+  pro_until: string | null;
 }
 
-const STUDIO_COLUMNS = 'id, slug, owner_name, plan_status, paid_until, whatsapp, app_short_code';
+const STUDIO_COLUMNS = 'id, slug, owner_name, plan_status, paid_until, whatsapp, app_short_code, cakto_plan, pro_until';
 
 async function logEvent(row: {
   event: string | null;
@@ -77,6 +86,129 @@ async function findOrder(column: string, value: string | null): Promise<StudioRo
     .limit(1)
     .maybeSingle();
   return (data as StudioRow | null) ?? null;
+}
+
+/** "Aprovada" atrasada chegando depois de um reembolso/chargeback do MESMO
+ *  pedido não pode devolver o acesso. */
+async function wasRevoked(caktoOrderId: string | null): Promise<boolean> {
+  if (!caktoOrderId) return false;
+  const { data: revoked } = await supabaseAdmin
+    .from('cakto_events')
+    .select('id')
+    .eq('cakto_order_id', caktoOrderId)
+    .in('event', Array.from(CAKTO_REVOKE_EVENTS))
+    .eq('result', 'processed')
+    .limit(1)
+    .maybeSingle();
+  return Boolean(revoked);
+}
+
+/** Estúdio de um pedido que já passou por aqui (reembolso do Pro sem `sck` e
+ *  sem assinatura no payload: o número do pedido do Pro não fica no estúdio). */
+async function findOrderByPastEvent(caktoOrderId: string | null): Promise<StudioRow | null> {
+  if (!caktoOrderId) return null;
+  const { data } = await supabaseAdmin
+    .from('cakto_events')
+    .select('slug')
+    .eq('cakto_order_id', caktoOrderId)
+    .eq('result', 'processed')
+    .not('slug', 'is', null)
+    .order('received_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  return data?.slug ? findOrder('slug', data.slug as string) : null;
+}
+
+type Done = (result: LogResult, message: string, slug?: string | null) => Promise<NextResponse>;
+
+/** LashAgenda Pro (parte 2, P3). Vendido só dentro do app, com o `sck` do
+ *  estúdio — sem achar o estúdio, NÃO cria catálogo (vira erro para conferir
+ *  à mão; o admin ativa pelo "+1 mês Pro"). Nunca mexe em `cakto_plan` /
+ *  `cakto_subscription_ref` (são do básico). */
+async function handlePro(input: {
+  order: StudioRow | null;
+  event: string;
+  isApproved: boolean;
+  isCanceled: boolean;
+  isRevoke: boolean;
+  caktoOrderId: string | null;
+  subscriptionRef: string | null;
+  previewCode: string | null;
+  data: Json;
+  done: Done;
+}): Promise<NextResponse> {
+  const { event, isApproved, isCanceled, isRevoke, caktoOrderId, subscriptionRef, previewCode, data, done } = input;
+  const order = input.order || (isRevoke ? await findOrderByPastEvent(caktoOrderId) : null);
+  if (!order) return done('error', `Pro: evento ${event} sem catálogo encontrado (sck=${previewCode ?? '-'}) — ativar à mão no admin`);
+
+  if (isRevoke) {
+    // Corta só o Pro, na hora. O básico fica como está (conferir à mão).
+    await supabaseAdmin.from('studios').update({ pro_until: revokedUntil() }).eq('id', order.id);
+    await sendTelegramMessage(
+      proRevokedMessage({ kind: event === 'refund' ? 'refund' : 'chargeback', name: order.owner_name, slug: order.slug, paidUntil: order.paid_until, at: new Date() })
+    );
+    return done('processed', `Pro cortado (${event})`, order.slug);
+  }
+
+  if (isCanceled) {
+    // Para de renovar; ela usa o Pro até `pro_until`.
+    await supabaseAdmin.from('studios').update({ plan_status: 'canceled' }).eq('id', order.id);
+    await sendTelegramMessage(proCanceledMessage({ name: order.owner_name, slug: order.slug, proUntil: order.pro_until }));
+    return done('processed', 'Pro cancelado (mantido até pro_until)', order.slug);
+  }
+
+  if (!isApproved) {
+    await supabaseAdmin.from('studios').update({ plan_status: 'suspended' }).eq('id', order.id);
+    await sendTelegramMessage(proRenewalRefusedMessage({ name: order.owner_name, slug: order.slug, proUntil: order.pro_until }));
+    return done('processed', 'Pro: renovação recusada (pro_until decide quando acaba)', order.slug);
+  }
+
+  if (await wasRevoked(caktoOrderId)) return done('ignored', 'Pro: aprovação de um pedido já reembolsado/estornado', order.slug);
+
+  const isNewPro = !hasPaidPro(order);
+  const dates = proApprovedDates(order);
+  const updates: Record<string, unknown> = {
+    plan_status: 'active',
+    preview_expires_at: null,
+    pro_until: dates.pro_until,
+    paid_until: dates.paid_until,
+  };
+  if (subscriptionRef) updates.pro_subscription_ref = subscriptionRef;
+  const buyerEmail = pick(data, ['customer', 'email'])?.toLowerCase() ?? null;
+  if (buyerEmail) updates.billing_email = buyerEmail;
+
+  const { error: updateError } = await supabaseAdmin.from('studios').update(updates).eq('id', order.id);
+  if (updateError) {
+    console.error('[Cakto Webhook] Erro ao ativar o Pro:', updateError);
+    return done('error', `erro ao ativar o Pro em ${order.slug}: ${updateError.message}`, order.slug);
+  }
+  const shortCode = order.app_short_code || (await assignAppShortCode(order.id));
+
+  // Comprou o Pro direto de uma prévia: primeira ativação, manda o acesso.
+  let emailNote = '';
+  if (order.plan_status === 'preview') {
+    if (buyerEmail && shortCode) {
+      const mail = buildAccessEmail({ name: order.owner_name || pick(data, ['customer', 'name']) || 'Lash Designer', slug: order.slug, shortCode });
+      const sent = await sendEmail({ to: buyerEmail, ...mail });
+      emailNote = sent.ok ? ' · e-mail de acesso enviado' : ` · e-mail FALHOU (${sent.error})`;
+    } else {
+      emailNote = ` · e-mail não enviado (${buyerEmail ? 'sem código curto' : 'compra sem e-mail'})`;
+    }
+  }
+
+  if (isNewPro) {
+    await sendTelegramMessage(
+      proSaleMessage({
+        priceLabel: priceLabel(CAKTO_PRO_MENSAL_PRICE),
+        name: order.owner_name || pick(data, ['customer', 'name']),
+        slug: order.slug,
+        basicPlan: order.plan_status === 'preview' ? null : order.cakto_plan,
+        basicPaidUntil: order.paid_until,
+        at: new Date(),
+      })
+    );
+  }
+  return done('processed', `Pro ${isNewPro ? 'ativado' : 'renovado'} até ${dates.pro_until}${emailNote}`, order.slug);
 }
 
 export async function POST(request: Request) {
@@ -129,8 +261,8 @@ export async function POST(request: Request) {
 
     // Produto fora do mapa = outro produto da mesma conta Cakto (ex: Manual
     // da Lash). Nunca libera nada por padrão.
-    const plan = resolveCaktoPlan(data);
-    if (!plan) return done('ignored', `produto fora do CAKTO_PRODUCT_MAP (${pick(data, ['product', 'id']) ?? '?'})`);
+    const product = resolveCaktoProduct(data);
+    if (!product) return done('ignored', `produto fora do CAKTO_PRODUCT_MAP (${pick(data, ['product', 'id']) ?? '?'})`);
 
     // Idempotência: o mesmo evento do mesmo pagamento chegando 2x não pode
     // estender `paid_until` 2x.
@@ -150,8 +282,24 @@ export async function POST(request: Request) {
 
     let order =
       (await findOrder('preview_code', previewCode)) ||
-      (await findOrder('cakto_subscription_ref', subscriptionRef)) ||
+      (await findOrder(product === 'pro_mensal' ? 'pro_subscription_ref' : 'cakto_subscription_ref', subscriptionRef)) ||
       (await findOrder('cakto_order_id', caktoOrderId));
+
+    if (product === 'pro_mensal') {
+      return await handlePro({ order, event, isApproved, isCanceled, isRevoke, caktoOrderId, subscriptionRef, previewCode, data, done });
+    }
+    const plan: CaktoPlan = product;
+
+    // Evento do básico com o Pro pago valendo: o acesso não muda (o Pro
+    // inclui o básico — ex.: ela cancelou o mensal depois de passar pro Pro).
+    if (!isApproved && order && hasPaidPro(order)) {
+      const what = isRevoke ? (event === 'refund' ? 'refund' : 'chargeback') : isCanceled ? 'canceled' : 'refused';
+      if (isRevoke) {
+        await supabaseAdmin.from('studios').update({ paid_until: basicRevokePaidUntil(order) }).eq('id', order.id);
+      }
+      await sendTelegramMessage(basicEventWithProMessage({ what, name: order.owner_name, slug: order.slug, proUntil: order.pro_until }));
+      return done('processed', `básico: ${event} — ela segue no Pro (até ${order.pro_until})`, order.slug);
+    }
 
     if (!isApproved) {
       if (!order) return done('error', `evento ${event} sem catálogo encontrado (sck=${previewCode ?? '-'})`);
@@ -163,7 +311,7 @@ export async function POST(request: Request) {
         await supabaseAdmin
           .from('studios')
           .update({
-            paid_until: new Date(Date.now() - CAKTO_GRACE_MS - 60_000).toISOString(),
+            paid_until: revokedUntil(),
             plan_status: 'canceled',
           })
           .eq('id', order.id);
@@ -187,19 +335,7 @@ export async function POST(request: Request) {
     }
 
     // ---- Pagamento aprovado ----
-    // "Aprovada" atrasada chegando depois de um reembolso/chargeback do
-    // MESMO pedido não pode devolver o acesso.
-    if (caktoOrderId) {
-      const { data: revoked } = await supabaseAdmin
-        .from('cakto_events')
-        .select('id')
-        .eq('cakto_order_id', caktoOrderId)
-        .in('event', Array.from(CAKTO_REVOKE_EVENTS))
-        .eq('result', 'processed')
-        .limit(1)
-        .maybeSingle();
-      if (revoked) return done('ignored', 'aprovação de um pedido já reembolsado/estornado', order?.slug);
-    }
+    if (await wasRevoked(caktoOrderId)) return done('ignored', 'aprovação de um pedido já reembolsado/estornado', order?.slug);
 
     const buyerName = pick(data, ['customer', 'name']) || 'Lash Designer';
     const buyerEmail = pick(data, ['customer', 'email'])?.toLowerCase() ?? null;
@@ -226,7 +362,7 @@ export async function POST(request: Request) {
     const updates: Record<string, unknown> = {
       plan_status: 'active',
       preview_expires_at: null,
-      paid_until: computePaidUntil(plan as CaktoPlan, order.paid_until),
+      paid_until: computePaidUntil(plan, order.paid_until),
       cakto_plan: plan,
       cakto_order_id: caktoOrderId,
     };
@@ -258,7 +394,7 @@ export async function POST(request: Request) {
     if (isFirstActivation) {
       await sendTelegramMessage(
         saleMessage({
-          plan: plan as CaktoPlan,
+          plan,
           priceLabel: priceLabel(plan === 'anual' ? CAKTO_ANUAL_PRICE : CAKTO_MENSAL_PRICE),
           buyerName,
           slug: order.slug,

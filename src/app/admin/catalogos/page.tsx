@@ -144,7 +144,7 @@ export default function AdminCatalogosPage() {
     }
   };
 
-  const activateCakto = async (item: AdminStudio, plan: 'mensal' | 'anual') => {
+  const activateCakto = async (item: AdminStudio, plan: 'mensal' | 'anual' | 'pro_mensal') => {
     setBusyId(item.id);
     try {
       const res = await fetch('/api/admin/cakto', {
@@ -154,7 +154,11 @@ export default function AdminCatalogosPage() {
       });
       const result = await res.json();
       if (!result.success) throw new Error(result.message);
-      showToast(`✅ ${plan === 'anual' ? 'Anual' : 'Mensal'} ativado até ${formatDate(result.paidUntil)}`);
+      showToast(
+        plan === 'pro_mensal'
+          ? `✅ Pro ativado até ${formatDate(result.proUntil)}`
+          : `✅ ${plan === 'anual' ? 'Anual' : 'Mensal'} ativado até ${formatDate(result.paidUntil)}`
+      );
       await fetchStudios();
     } catch (err) {
       showToast(`❌ ${err instanceof Error ? err.message : 'Erro ao ativar.'}`);
@@ -352,6 +356,9 @@ export default function AdminCatalogosPage() {
                     </button>
                     <button type="button" disabled={busy} onClick={() => activateCakto(item, 'anual')} className="admin-chip">
                       + 1 ano
+                    </button>
+                    <button type="button" disabled={busy} onClick={() => activateCakto(item, 'pro_mensal')} className="admin-chip">
+                      + 1 mês Pro
                     </button>
                     <button
                       type="button"

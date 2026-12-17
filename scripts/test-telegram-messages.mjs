@@ -8,6 +8,11 @@ import {
   revokedMessage,
   webhookErrorMessage,
   webhookRejectedMessage,
+  proSaleMessage,
+  proCanceledMessage,
+  proRenewalRefusedMessage,
+  proRevokedMessage,
+  basicEventWithProMessage,
 } from '../src/lib/telegram-messages.ts';
 
 let failures = 0;
@@ -40,7 +45,21 @@ check('erro: evento, detalhe cortado em 300, link do admin, sem link de estúdio
 check('erro com estúdio: traz o link', webhookErrorMessage({ event: null, detail: 'falhou', slug: 'ana', at: AT }).includes('https://ana.lashagenda.com'));
 check('segredo errado: aviso com o admin', webhookRejectedMessage(AT).includes('segredo') && webhookRejectedMessage(AT).includes('/admin/cakto'));
 
-const all = [prev, sale, saleNoPrev, canceledMessage({ name: 'A', slug: 'a', paidUntil: null }), renewalRefusedMessage({ name: 'A', slug: 'a', paidUntil: null }), revokedMessage({ kind: 'refund', name: 'A', slug: 'a', at: AT }), err, webhookRejectedMessage(AT)];
+// LashAgenda Pro (parte 2, P3)
+const proFromMensal = proSaleMessage({ priceLabel: 'R$ 39,90', name: 'Ana', slug: 'ana', basicPlan: 'mensal', basicPaidUntil: null, at: AT });
+check('venda Pro: preço, link e lembrete de cancelar o mensal', proFromMensal.includes('Pro') && proFromMensal.includes('R$ 39,90/mês') && proFromMensal.includes('https://ana.lashagenda.com') && proFromMensal.includes('cancele a assinatura básica'), proFromMensal);
+const proFromAnual = proSaleMessage({ priceLabel: 'R$ 39,90', name: 'Ana', slug: 'ana', basicPlan: 'anual', basicPaidUntil: '2027-03-01T12:00:00Z', at: AT });
+check('venda Pro vindo do anual: data do anual, sem "cancele"', proFromAnual.includes('Anual pago até 01/03/2027') && !proFromAnual.includes('cancele'), proFromAnual);
+const proNew = proSaleMessage({ priceLabel: 'R$ 39,90', name: null, slug: 'x', basicPlan: null, basicPaidUntil: null, at: AT });
+check('venda Pro sem básico antes: sem lembrete', !proNew.includes('👉') && !proNew.includes('ℹ️') && proNew.includes('Sem nome'), proNew);
+check('Pro cancelado: data do Pro', proCanceledMessage({ name: 'A', slug: 'a', proUntil: '2026-12-01T02:00:00Z' }).includes('Pro até 30/11/2026'));
+check('Pro recusado: menciona a folga', proRenewalRefusedMessage({ name: 'A', slug: 'a', proUntil: null }).includes('folga'));
+const proRev = proRevokedMessage({ kind: 'chargeback', name: 'A', slug: 'a', paidUntil: '2027-01-10T12:00:00Z', at: AT });
+check('reembolso do Pro: corta só o Pro e mostra até quando vai o básico', proRev.includes('Chargeback do Pro') && proRev.includes('10/01/2027'), proRev);
+const basicWithPro = basicEventWithProMessage({ what: 'canceled', name: 'A', slug: 'a', proUntil: null });
+check('básico cancelado com Pro: avisa que segue no Pro', basicWithPro.includes('cancelado') && basicWithPro.includes('segue no Pro'), basicWithPro);
+
+const all = [proFromMensal, proFromAnual, proNew, proRev, basicWithPro, prev, sale, saleNoPrev, canceledMessage({ name: 'A', slug: 'a', paidUntil: null }), renewalRefusedMessage({ name: 'A', slug: 'a', paidUntil: null }), revokedMessage({ kind: 'refund', name: 'A', slug: 'a', at: AT }), err, webhookRejectedMessage(AT)];
 check('nenhum aviso fala de saúde', all.every((m) => !HEALTH.test(m)));
 check('todos cabem no limite do Telegram (4096)', all.every((m) => m.length < 4096));
 

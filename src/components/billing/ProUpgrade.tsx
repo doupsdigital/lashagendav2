@@ -77,6 +77,7 @@ export const ProUpgrade: React.FC<ProUpgradeProps> = ({ checkoutRef, from }) => 
       <Crown className="w-5 h-5" /> Quero o Pro · R$ {brl(CAKTO_PRO_MENSAL_PRICE)}/mês
     </a>
     <p className="text-sm text-ink-soft text-center">Cancele quando quiser. Tudo do seu plano atual continua igual.</p>
+    <p className="text-sm text-ink-soft text-center">Já paga o Mensal? A gente cancela ele pra você: você não paga os dois.</p>
     {from === 'ficha' && (
       <p className="text-sm text-ink-soft flex items-start gap-2">
         <Lock className="w-4 h-4 shrink-0 mt-0.5" />

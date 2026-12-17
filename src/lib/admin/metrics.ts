@@ -12,6 +12,8 @@ export interface MetricsStudio {
   from_preview: boolean;
   /** Acesso pago em dia (`hasPaidAccess`). */
   paid: boolean;
+  /** Pro PAGO em dia (`pro_until` + folga; o "Pro à mão" não conta). */
+  pro: boolean;
   /** Já pagou e venceu (`isAccessLapsed`). */
   lapsed: boolean;
   /** Prévia ainda dentro das 24h. */
@@ -35,10 +37,12 @@ export interface WindowNumbers {
 export interface AdminMetrics {
   payingMensal: number;
   payingAnual: number;
+  /** Pagantes do Pro (contadas só aqui, não no mensal/anual). */
+  payingPro: number;
   manual: number;
   lapsed: number;
   previewsLive: number;
-  /** Receita mensal estimada: mensal × preço + anual × preço / 12. */
+  /** Receita mensal estimada: mensal × preço + anual × preço / 12 + Pro × preço. */
   mrr: number;
   d7: WindowNumbers;
   d30: WindowNumbers;
@@ -70,11 +74,13 @@ export function computeAdminMetrics(input: {
   nowMs: number;
   mensalPrice: number;
   anualPrice: number;
+  proPrice: number;
 }): AdminMetrics {
   const { studios, events, previewLog, nowMs } = input;
   const paying = studios.filter((s) => s.paid && !s.manual_plan && s.plan_status !== 'preview');
-  const payingMensal = paying.filter((s) => s.cakto_plan !== 'anual').length;
-  const payingAnual = paying.filter((s) => s.cakto_plan === 'anual').length;
+  const payingPro = paying.filter((s) => s.pro).length;
+  const payingMensal = paying.filter((s) => !s.pro && s.cakto_plan !== 'anual').length;
+  const payingAnual = paying.filter((s) => !s.pro && s.cakto_plan === 'anual').length;
 
   const previewTimes = previewLog ?? studios.filter((s) => s.from_preview).map((s) => s.created_at);
   const processed = events.filter((e) => e.result === 'processed');
@@ -110,10 +116,11 @@ export function computeAdminMetrics(input: {
   return {
     payingMensal,
     payingAnual,
+    payingPro,
     manual: studios.filter((s) => s.manual_plan).length,
     lapsed: studios.filter((s) => s.lapsed && !s.manual_plan && s.plan_status !== 'preview').length,
     previewsLive: studios.filter((s) => s.plan_status === 'preview' && s.preview_live).length,
-    mrr: Math.round((payingMensal * input.mensalPrice + (payingAnual * input.anualPrice) / 12) * 100) / 100,
+    mrr: Math.round((payingMensal * input.mensalPrice + (payingAnual * input.anualPrice) / 12 + payingPro * input.proPrice) * 100) / 100,
     d7,
     d30,
     previewsExact: previewLog !== null,

@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ChevronDown, CreditCard, QrCode, AlertTriangle, Crown } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronDown, ChevronRight, CreditCard, QrCode, AlertTriangle, Crown } from 'lucide-react';
 import { CAKTO_CHECKOUT_URLS } from '@/lib/cakto-checkout';
-import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE } from '@/lib/pricing';
+import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, CAKTO_PRO_MENSAL_PRICE } from '@/lib/pricing';
+import { proCheckoutUrl } from './ProUpgrade';
 import { SUPPORT_WHATSAPP } from '@/lib/support';
 import type { PlanStatus } from '@/types/studio';
 
@@ -12,6 +14,11 @@ interface CaktoPlanCardProps {
   status: PlanStatus;
   paidUntil: string | null;
   checkoutRef: string | null;
+  slug: string;
+  /** Pro pago pela Cakto até (parte 2). Já teve Pro = renovar oferece o Pro. */
+  proUntil: string | null;
+  /** Tem o Pro agora (pago ou liberado à mão) — esconde o "Conhecer o Pro". */
+  hasPro: boolean;
 }
 
 /** Mesma folga do servidor (`CAKTO_GRACE_MS`, `src/lib/cakto.ts` — arquivo
@@ -51,16 +58,28 @@ function checkoutUrl(plan: 'mensal' | 'anual', ref: string | null): string {
 /** Card "Meu plano" do Início (assinatura Cakto): plano, situação e "como
  *  cancelar". Renovar/reativar usa o checkout da Cakto com o `sck` do
  *  estúdio — o webhook estende o `paid_until` deste mesmo estúdio. */
-export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paidUntil, checkoutRef }) => {
+export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paidUntil, checkoutRef, slug, proUntil, hasPro }) => {
   const [showCancel, setShowCancel] = useState(false);
   const now = Date.now();
   const paidUntilMs = paidUntil ? new Date(paidUntil).getTime() : 0;
   const lapsed = !paidUntil || paidUntilMs + GRACE_MS < now;
-  const isAnual = plan === 'anual';
+  // Pro pago valendo (com a folga): o card fala do Pro.
+  const proUntilMs = proUntil ? new Date(proUntil).getTime() : 0;
+  const isPro = proUntilMs > 0 && proUntilMs + GRACE_MS >= now;
+  const isAnual = plan === 'anual' && !isPro;
   const untilLabel = paidUntil ? formatDate(paidUntil, true) : '';
 
   const reactivateButtons = (
     <div className="flex flex-col gap-2 mt-4">
+      {proUntil && (
+        <a
+          href={proCheckoutUrl(checkoutRef)}
+          className="h-12 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[15px] font-bold flex items-center justify-center gap-2 transition-colors"
+        >
+          <Crown className="w-4 h-4" />
+          LashAgenda Pro · R$ {brl(CAKTO_PRO_MENSAL_PRICE)}/mês
+        </a>
+      )}
       <a
         href={checkoutUrl('anual', checkoutRef)}
         className="h-12 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[15px] font-bold flex items-center justify-center gap-2 transition-colors"
@@ -135,12 +154,15 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
         </div>
         <div className="min-w-0">
           <p className="font-bold text-[17px] text-ink leading-tight">
-            {isAnual ? 'Plano Anual' : 'Plano Mensal'} <span className="text-emerald-600 text-sm font-bold">· ativo</span>
+            {isPro ? 'LashAgenda Pro' : isAnual ? 'Plano Anual' : 'Plano Mensal'}{' '}
+            <span className="text-emerald-600 text-sm font-bold">· ativo</span>
           </p>
           <p className="text-sm text-ink-soft mt-0.5">
-            {isAnual
-              ? `Pago até ${untilLabel} · Pix, não renova sozinho`
-              : `R$ ${brl(CAKTO_MENSAL_PRICE)}/mês · renova por volta de ${paidUntil ? formatDate(paidUntil, false) : ''}`}
+            {isPro
+              ? `R$ ${brl(CAKTO_PRO_MENSAL_PRICE)}/mês · renova por volta de ${formatDate(proUntil as string, false)}`
+              : isAnual
+                ? `Pago até ${untilLabel} · Pix, não renova sozinho`
+                : `R$ ${brl(CAKTO_MENSAL_PRICE)}/mês · renova por volta de ${paidUntil ? formatDate(paidUntil, false) : ''}`}
           </p>
         </div>
       </div>
@@ -153,6 +175,20 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
           <QrCode className="w-4 h-4" />
           Renovar por mais 1 ano · R$ {brl(CAKTO_ANUAL_PRICE)}
         </a>
+      )}
+
+      {!hasPro && (
+        <Link
+          href={`/app/${slug}/pro`}
+          className="mt-3 flex items-center gap-3 rounded-xl bg-rose-50 border border-rose-100 px-3.5 py-3 transition-transform active:scale-[0.98]"
+        >
+          <Crown className="w-5 h-5 text-rose-600 shrink-0" />
+          <span className="flex-1 min-w-0">
+            <span className="block text-[15px] font-bold text-ink leading-tight">Conheça o LashAgenda Pro</span>
+            <span className="block text-[13px] text-ink-soft mt-0.5">Ficha da cliente, relatórios e mais</span>
+          </span>
+          <ChevronRight className="w-4 h-4 text-rose-400 shrink-0" />
+        </Link>
       )}
 
       {!isAnual && (
@@ -184,7 +220,7 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
                 Abrir portal de assinaturas
               </a>
               <a
-                href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent('Oi! Quero cancelar a assinatura mensal do meu LashAgenda.')}`}
+                href={`https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(isPro ? 'Oi! Quero cancelar a assinatura do meu LashAgenda Pro.' : 'Oi! Quero cancelar a assinatura mensal do meu LashAgenda.')}`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-2 block text-[13px] font-semibold text-rose-600 underline underline-offset-2"

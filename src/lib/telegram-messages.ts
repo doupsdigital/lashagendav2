@@ -59,6 +59,68 @@ export function revokedMessage(input: { kind: 'refund' | 'chargeback'; name: str
   return `⚠️ ${input.kind === 'refund' ? 'Reembolso' : 'Chargeback'} — acesso cortado\n\n${studioLine(input.name, input.slug)}\n🕒 ${brDateTime(input.at)}`;
 }
 
+// ---- LashAgenda Pro (parte 2, P3) ----
+
+/** Venda do Pro. A Cakto não troca de plano sozinha: se ela tinha o básico
+ *  mensal, a assinatura básica continua cobrando até alguém cancelar. */
+export function proSaleMessage(input: {
+  priceLabel: string;
+  name: string | null;
+  slug: string;
+  /** Plano básico que ela tinha antes (`cakto_plan`), se tinha. */
+  basicPlan: 'mensal' | 'anual' | null;
+  basicPaidUntil: string | null;
+  at: Date;
+}): string {
+  const basicNote =
+    input.basicPlan === 'mensal'
+      ? '👉 Ela tinha o Mensal: cancele a assinatura básica dela na Cakto (senão ela paga os dois).'
+      : input.basicPlan === 'anual'
+        ? `ℹ️ Ela tem o Anual pago até ${brDate(input.basicPaidUntil)}. Combinar com ela se quer reembolso proporcional.`
+        : null;
+  return [`👑 Nova assinatura Pro — ${input.priceLabel}/mês`, '', studioLine(input.name, input.slug), `🕒 ${brDateTime(input.at)}`, basicNote]
+    .filter((l) => l !== null)
+    .join('\n');
+}
+
+export function proCanceledMessage(input: { name: string | null; slug: string; proUntil: string | null }): string {
+  return `🔕 Pro cancelado\n\n${studioLine(input.name, input.slug)}\n📅 Pro até ${brDate(input.proUntil)}`;
+}
+
+export function proRenewalRefusedMessage(input: { name: string | null; slug: string; proUntil: string | null }): string {
+  return `⏳ Renovação do Pro recusada\n\n${studioLine(input.name, input.slug)}\n📅 Pro até ${brDate(input.proUntil)} + folga`;
+}
+
+/** Reembolso do Pro corta só o Pro. O acesso básico fica até `paid_until`
+ *  (a compra do Pro tinha estendido ele) — conferir à mão. */
+export function proRevokedMessage(input: {
+  kind: 'refund' | 'chargeback';
+  name: string | null;
+  slug: string;
+  paidUntil: string | null;
+  at: Date;
+}): string {
+  return [
+    `⚠️ ${input.kind === 'refund' ? 'Reembolso' : 'Chargeback'} do Pro — Pro cortado`,
+    '',
+    studioLine(input.name, input.slug),
+    `🕒 ${brDateTime(input.at)}`,
+    `👉 O básico continua até ${brDate(input.paidUntil)}. Se ela não paga mais o básico, ajustar à mão.`,
+  ].join('\n');
+}
+
+/** Evento do plano básico enquanto ela tem o Pro pago: o acesso não muda (o
+ *  Pro inclui o básico) — o aviso é só para conferência. */
+export function basicEventWithProMessage(input: {
+  what: 'canceled' | 'refused' | 'refund' | 'chargeback';
+  name: string | null;
+  slug: string;
+  proUntil: string | null;
+}): string {
+  const label = { canceled: 'cancelado', refused: 'com renovação recusada', refund: 'reembolsado', chargeback: 'com chargeback' }[input.what];
+  return `ℹ️ Plano básico ${label} — ela segue no Pro\n\n${studioLine(input.name, input.slug)}\n📅 Pro até ${brDate(input.proUntil)}`;
+}
+
 /** Erro ao processar um aviso da Cakto: a Cakto não reenvia, então precisa de
  *  olho humano. `detail` vem da mensagem gravada em `cakto_events`. */
 export function webhookErrorMessage(input: { event: string | null; detail: string; slug?: string | null; at: Date }): string {

@@ -93,6 +93,9 @@ export default async function InicioPage({ params }: InicioPageProps) {
         status={order.plan_status}
         paidUntil={order.paid_until}
         checkoutRef={order.cakto_checkout_ref}
+        slug={slug}
+        proUntil={order.pro_until}
+        hasPro={order.has_pro}
       />
     </div>
   ) : null;
