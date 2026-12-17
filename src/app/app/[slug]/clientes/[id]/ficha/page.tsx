@@ -5,7 +5,8 @@ import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { getClientProfile } from '@/lib/clients/client-service';
 import { getClientSheet } from '@/lib/clients/client-sheet-service';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
-import { ClientSheetForm } from '@/components/clients/ClientSheetForm';
+import { ClientSheetForm, ConsentWithdrawOnly } from '@/components/clients/ClientSheetForm';
+import { ProUpgrade } from '@/components/billing/ProUpgrade';
 
 interface FichaPageProps {
   params: Promise<{ slug: string; id: string }>;
@@ -23,6 +24,20 @@ export default async function FichaPage({ params }: FichaPageProps) {
 
   const [client, record] = await Promise.all([getClientProfile(studio.id, id), getClientSheet(studio.id, id)]);
   if (!client || !record) redirect(`/app/${slug}/clientes`);
+
+  // Ficha é do Pro (parte 2). Sem o Pro, nada da ficha vai para a tela — só a
+  // opção de retirar a autorização de saúde já dada (LGPD).
+  if (!studio.has_pro) {
+    return (
+      <>
+        <PageTitleBar title="Clientes" icon={<Users className="w-5 h-5 text-ink-soft" />} slug={slug} />
+        <main className="max-w-md mx-auto px-5 pt-6 pb-6 flex flex-col gap-4">
+          <ProUpgrade checkoutRef={studio.cakto_checkout_ref} from="ficha" />
+          <ConsentWithdrawOnly slug={slug} clientId={client.id} consentAt={record.consent_at} />
+        </main>
+      </>
+    );
+  }
 
   return (
     <>

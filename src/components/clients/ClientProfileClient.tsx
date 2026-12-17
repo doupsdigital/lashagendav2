@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ChevronLeft, Mail, MessageCircle, Pencil, Trash2, Cake, StickyNote, ClipboardPlus, CalendarPlus, ChevronRight, ClipboardList } from 'lucide-react';
+import { ChevronLeft, Mail, MessageCircle, Pencil, Trash2, Cake, StickyNote, ClipboardPlus, CalendarPlus, ChevronRight, ClipboardList, Lock } from 'lucide-react';
 import { formatPhoneBR, normalizeWhatsappBR } from '@/lib/format';
 import {
   birthDateLabel,
@@ -26,7 +26,8 @@ interface ClientProfileClientProps {
   /** Serviços ativos, para registrar atendimento (F7.4). */
   services: ManualBookingService[];
   /** Ficha (F8): resumo da técnica e quantas respostas cada aba tem. */
-  sheet: { summary: string | null; filled: number; healthFilled: number; healthAlerts: number; consent: boolean };
+  /** Resumo da ficha; `null` = sem o Pro (parte 2): card com cadeado. */
+  sheet: { summary: string | null; filled: number; healthFilled: number; healthAlerts: number; consent: boolean } | null;
   /** Resumo do histórico (F7.3), logo abaixo do nome. */
   summary?: React.ReactNode;
   /** Próximos e passados (F7.3), antes do excluir. */
@@ -99,6 +100,21 @@ export const ClientProfileClient: React.FC<ClientProfileClientProps> = ({ slug, 
             </a>
           )}
 
+          {sheet === null ? (
+            <Link
+              href={`/app/${slug}/clientes/${client.id}/ficha`}
+              className="rounded-2xl bg-surface border border-linen px-4 py-3 flex items-center gap-3 active:bg-cream"
+            >
+              <span className="w-10 h-10 rounded-full bg-cream text-ink-soft flex items-center justify-center shrink-0">
+                <Lock className="w-5 h-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-bold text-ink">Ficha da cliente</span>
+                <span className="block text-sm text-ink-soft">Disponível no LashAgenda Pro</span>
+              </span>
+              <span className="shrink-0 px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 text-xs font-bold">Pro</span>
+            </Link>
+          ) : (
           <Link
             href={`/app/${slug}/clientes/${client.id}/ficha`}
             className="ph-no-capture rounded-2xl bg-surface border border-linen px-4 py-3 flex items-center gap-3 active:bg-cream"
@@ -123,6 +139,7 @@ export const ClientProfileClient: React.FC<ClientProfileClientProps> = ({ slug, 
             </span>
             <ChevronRight className="w-5 h-5 text-ink-faint shrink-0" />
           </Link>
+          )}
 
           <div className="rounded-2xl bg-surface border border-linen divide-y divide-linen">
             <InfoRow icon={<MessageCircle className="w-4 h-4" />} label="WhatsApp" value={client.whatsapp ? formatPhoneBR(client.whatsapp) : null} />

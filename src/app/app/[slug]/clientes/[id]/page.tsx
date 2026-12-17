@@ -32,7 +32,8 @@ export default async function ClientePage({ params }: ClientePageProps) {
   const [history, services, sheetRecord] = await Promise.all([
     getClientHistory(studio.id, client.id),
     getManualBookingServices(studio.id),
-    getClientSheet(studio.id, client.id),
+    // Ficha é do Pro (parte 2): sem ele, nem lê.
+    studio.has_pro ? getClientSheet(studio.id, client.id) : Promise.resolve(null),
   ]);
   const technical = sheetRecord?.technical || {};
   const health = sheetRecord?.health || {};
@@ -50,13 +51,13 @@ export default async function ClientePage({ params }: ClientePageProps) {
           appointments={history.length}
           today={today}
           services={services}
-          sheet={{
+          sheet={studio.has_pro ? {
             summary: technicalSummary(technical),
             filled: countTechnicalFilled(technical),
             healthFilled: countHealthFilled(health),
             healthAlerts: countHealthAlerts(health),
             consent: Boolean(sheetRecord?.consent_at),
-          }}
+          } : null}
           summary={<ClientHistorySummaryCard summary={summarizeHistory(history, now)} />}
           history={<ClientHistoryList slug={slug} clientId={client.id} upcoming={upcoming} past={past} nowIso={now.toISOString()} />}
         />

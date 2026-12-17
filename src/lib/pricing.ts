@@ -9,6 +9,8 @@
  *  2026-12-15: mensal de R$ 22,90 para R$ 24,90 (já mudado na Cakto). */
 export const CAKTO_MENSAL_PRICE = 24.9;
 export const CAKTO_ANUAL_PRICE = 197.0;
+/** Plano Pro (parte 2, 2026-12-17): só mensal, assinatura. */
+export const CAKTO_PRO_MENSAL_PRICE = 39.9;
 
 /** "R$ 24,90" / "R$ 197" — para textos (Telegram, e-mail). */
 export function priceLabel(value: number): string {
