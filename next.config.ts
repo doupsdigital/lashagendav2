@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
         headers: [{ key: 'X-Frame-Options', value: 'DENY' }],
       },
       {
-        source: '/(entrar|ativando)',
+        source: '/(entrar|ativando|pro-ativado)',
         headers: [{ key: 'X-Frame-Options', value: 'DENY' }],
       },
       {

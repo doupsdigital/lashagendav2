@@ -6,15 +6,19 @@ import { getStudioForProfessionalApp } from '@/lib/studio-service';
 import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
 import { ProUpgrade } from '@/components/billing/ProUpgrade';
+import { ProActivationWaiter } from '@/components/billing/ProActivationWaiter';
 
 interface ProPageProps {
   params: Promise<{ slug: string }>;
+  /** `?ativado=1`: voltou do checkout do Pro (`/pro-ativado`). */
+  searchParams: Promise<{ ativado?: string }>;
 }
 
 /** Tela do LashAgenda Pro (parte 2, P3): o "Conheça o Pro" do card "Meu
  *  plano" e, depois, o item do menu lateral. Só dentro do app (sem pixel). */
-export default async function ProPage({ params }: ProPageProps) {
+export default async function ProPage({ params, searchParams }: ProPageProps) {
   const { slug } = await params;
+  const { ativado } = await searchParams;
   if (!(await isProfessionalRequestAuthorized(slug))) return null;
   const order = await getStudioForProfessionalApp(slug);
   if (!order) notFound();
@@ -52,6 +56,8 @@ export default async function ProPage({ params }: ProPageProps) {
             </Link>
             <p className="text-sm text-ink-soft">Em breve no Pro: lembrete de manutenção, clientes sumidas, sinal contra falta e cartão fidelidade.</p>
           </section>
+        ) : ativado === '1' ? (
+          <ProActivationWaiter />
         ) : (
           <ProUpgrade checkoutRef={order.cakto_checkout_ref} />
         )}

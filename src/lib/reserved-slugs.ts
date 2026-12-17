@@ -13,6 +13,7 @@ export const RESERVED_SLUGS = [
   'app',
   'entrar',
   'ativando',
+  'pro-ativado',
   'lash',
   'lashc', // landing curta (teste A/B dos anúncios, 2026-12-15)
   'lash-nova', // antiga rota de teste da landing, hoje redireciona para /lash
