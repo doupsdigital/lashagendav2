@@ -4,6 +4,9 @@ import { normalizeWhatsappBR } from '../format';
 import { toNumberOrNull } from '../service-format';
 import { normalizeSlug } from '../studio-service';
 import { clientCancelState, isValidManageToken, type ClientCancelState } from './client-appointment';
+import { hasProAccess } from '../studio-access';
+import { loyaltyActive, loyaltySettingsFromRow, type LoyaltyCard } from '../clients/loyalty';
+import { getLoyaltyCards } from '../clients/loyalty-service';
 
 /** O que o link único da cliente mostra (F5.4). Nunca expõe dados de outras
  *  clientes nem o WhatsApp da própria cliente — só o agendamento do token. */
@@ -23,6 +26,8 @@ export interface ClientAppointmentView {
   cancellationNoticeHours: number;
   /** Sinal contra falta (Pro, parte 2 D); null = este agendamento não pede sinal. */
   deposit: { amount: number; paid: boolean; pixKey: string; deadlineHours: number } | null;
+  /** Cartão fidelidade da cliente (Pro, parte 2 H); null = desligado. */
+  loyalty: (LoyaltyCard & { reward: string }) | null;
   studio: {
     id: string;
     slug: string;
@@ -38,6 +43,7 @@ export interface ClientAppointmentView {
 
 interface Row {
   id: string;
+  client_id: string;
   status: ClientAppointmentView['status'];
   starts_at: string;
   ends_at: string;
@@ -63,13 +69,21 @@ interface Row {
     disabled: boolean;
     deposit_pix_key: string | null;
     deposit_deadline_hours: number | null;
+    manual_pro: boolean | null;
+    pro_until: string | null;
+    loyalty_enabled: boolean | null;
+    loyalty_goal: number | null;
+    loyalty_reward: string | null;
+    loyalty_service_ids: string[] | null;
+    loyalty_started_at: string | null;
   } | null;
 }
 
 const SELECT =
-  'id, status, starts_at, ends_at, total_price, canceled_by, cancel_reason, manage_token, deposit_amount, deposit_paid_at, clients(name), ' +
+  'id, client_id, status, starts_at, ends_at, total_price, canceled_by, cancel_reason, manage_token, deposit_amount, deposit_paid_at, clients(name), ' +
   'appointment_items(title, duration_minutes, price, position), ' +
-  'studios(id, slug, studio_name, owner_name, whatsapp, address, maps_url, theme_variant, post_booking_message, cancellation_notice_hours, disabled, deposit_pix_key, deposit_deadline_hours)';
+  'studios(id, slug, studio_name, owner_name, whatsapp, address, maps_url, theme_variant, post_booking_message, cancellation_notice_hours, disabled, deposit_pix_key, deposit_deadline_hours, ' +
+  'manual_pro, pro_until, loyalty_enabled, loyalty_goal, loyalty_reward, loyalty_service_ids, loyalty_started_at)';
 
 /** Agendamento do link único. `null` se o token não existe, é de outro
  *  estúdio (slug não bate), é um registro de histórico ou o estúdio foi
@@ -90,6 +104,11 @@ export async function getClientAppointment(slug: string, token: string, now: Dat
   if (!row || !studio || studio.disabled || studio.slug !== normalizeSlug(slug)) return null;
 
   const ownerName = studio.owner_name || studio.slug;
+  // Cartão fidelidade (Pro, parte 2 H): a cliente vê o dela.
+  const loyaltySettings = loyaltySettingsFromRow(studio);
+  const loyaltyCard = loyaltyActive(loyaltySettings, hasProAccess({ manual_pro: Boolean(studio.manual_pro), pro_until: studio.pro_until }))
+    ? (await getLoyaltyCards(studio.id, loyaltySettings, [row.client_id]))[row.client_id] || null
+    : null;
   return {
     id: row.id,
     token: row.manage_token,
@@ -114,6 +133,7 @@ export async function getClientAppointment(slug: string, token: string, now: Dat
             deadlineHours: studio.deposit_deadline_hours || 2,
           }
         : null,
+    loyalty: loyaltyCard ? { ...loyaltyCard, reward: loyaltySettings.reward } : null,
     studio: {
       id: studio.id,
       slug: studio.slug,

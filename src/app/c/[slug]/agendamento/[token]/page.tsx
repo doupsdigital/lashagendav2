@@ -6,6 +6,7 @@ import { durationToLabel, formatBRL, PRICE_ON_REQUEST_LABEL } from '@/lib/servic
 import { ClientCancelButton } from '@/components/catalog/ClientCancelButton';
 import { PixKeyCopy } from '@/components/deposit/PixKeyCopy';
 import { deadlineLabel as depositDeadlineLabel, depositLabel, depositProofMessage } from '@/lib/scheduling/deposit';
+import { loyaltyClientText } from '@/lib/clients/loyalty';
 
 interface PageProps {
   params: Promise<{ slug: string; token: string }>;
@@ -41,6 +42,8 @@ const THEMES = {
     danger: 'h-12 w-full rounded-xl bg-[#b4233c] text-white text-[15px] font-bold disabled:opacity-60',
     link: 'text-[#a93259]',
     small: 'h-9 px-3 rounded-lg bg-[#a93259] text-white text-[14px] font-bold shrink-0',
+    stampOn: 'bg-[#a93259] border-[#a93259]',
+    stampOff: 'bg-white border-[#f0d3dc]',
   },
   luxury: {
     page: 'bg-[#0a0807] text-[#f3efe9]',
@@ -54,6 +57,8 @@ const THEMES = {
     danger: 'h-12 w-full rounded-xl bg-[#9b2c3c] text-white text-[15px] font-bold disabled:opacity-60',
     link: 'text-[#c9a389]',
     small: 'h-9 px-3 rounded-lg bg-[#c9a389] text-[#1a120c] text-[14px] font-bold shrink-0',
+    stampOn: 'bg-[#c9a389] border-[#c9a389]',
+    stampOff: 'bg-transparent border-[#4a3a2e]',
   },
 } as const;
 
@@ -192,6 +197,22 @@ export default async function ClientAppointmentPage({ params }: PageProps) {
                 <MessageCircle className="w-5 h-5" /> Enviar comprovante no WhatsApp
               </a>
             )}
+          </section>
+        )}
+
+        {/* Cartão fidelidade (Pro, parte 2 H). */}
+        {view.loyalty && view.status !== 'canceled' && (
+          <section className={`rounded-3xl p-5 ${t.card}`}>
+            <p className={`text-[12px] font-semibold uppercase tracking-[0.15em] mb-2 ${t.label}`}>Seu cartão fidelidade</p>
+            <p className="font-serif text-[20px] leading-snug">
+              {view.loyalty.ready ? '🎁 Cartão completo!' : `${Math.min(view.loyalty.stamps, view.loyalty.goal)} de ${view.loyalty.goal} atendimentos`}
+            </p>
+            <div className="flex flex-wrap gap-1.5 mt-3" aria-hidden="true">
+              {Array.from({ length: view.loyalty.goal }, (_, i) => (
+                <span key={i} className={`w-6 h-6 rounded-full border-2 ${i < view.loyalty!.stamps ? t.stampOn : t.stampOff}`} />
+              ))}
+            </div>
+            <p className={`text-[14px] mt-3 ${t.muted}`}>{loyaltyClientText(view.loyalty, view.loyalty.reward)}</p>
           </section>
         )}
 

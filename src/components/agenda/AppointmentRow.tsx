@@ -9,13 +9,15 @@ interface AppointmentRowProps {
   appointment: AgendaAppointment;
   onApprove: (appointment: AgendaAppointment) => void;
   onReject: (appointment: AgendaAppointment) => void;
+  /** Completou o cartão fidelidade (Pro, parte 2 H). */
+  prize?: boolean;
 }
 
 /** Linha compacta de um agendamento pendente na fila "Aguardando
  *  confirmação" — mesma estrutura exata do LashAgenda: nome + dia/hora à
  *  esquerda, botões Aprovar/Recusar à direita, que abrem os modais de
  *  confirmação (não agem direto). */
-export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onApprove, onReject }) => {
+export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onApprove, onReject, prize = false }) => {
   const dateLabel = new Date(appointment.starts_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', timeZone: 'America/Sao_Paulo' });
   const timeLabel = new Date(appointment.starts_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
   // A lista só abre no navegador (recolhida no HTML do servidor), então dá
@@ -28,7 +30,7 @@ export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onA
     <div className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-amber-50/40 transition-colors">
       {/* Serviço visível também no celular (antes ficava só em telas largas). */}
       <div className="min-w-0">
-        <p className="font-semibold text-base text-ink truncate">{appointment.client_name}</p>
+        <p className="font-semibold text-base text-ink truncate">{appointment.client_name}{prize ? ' 🎁' : ''}</p>
         <p className="text-sm text-ink-soft mt-0.5">
           {dateLabel} às {timeLabel}
           {isPast && <span className="ml-1.5 text-[12px] font-bold text-amber-700">· já passou</span>}

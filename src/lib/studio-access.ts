@@ -24,10 +24,10 @@ export interface StudioAccessFields {
  *  docs/plano/PARTE2_PLANO_PRO.md) a ficha da cliente e os relatórios são do
  *  **Pro**; o resto é do básico. Fonte única: nenhuma tela ou rota decide
  *  isso sozinha. */
-/** `deposit`: sinal contra falta (parte 2 D). */
-export type StudioFeature = 'booking' | 'clients' | 'client_records' | 'reports' | 'deposit' | 'push';
+/** `deposit`: sinal contra falta (parte 2 D). `loyalty`: cartão fidelidade (parte 2 H). */
+export type StudioFeature = 'booking' | 'clients' | 'client_records' | 'reports' | 'deposit' | 'loyalty' | 'push';
 
-const PRO_FEATURES: ReadonlySet<StudioFeature> = new Set<StudioFeature>(['client_records', 'reports', 'deposit']);
+const PRO_FEATURES: ReadonlySet<StudioFeature> = new Set<StudioFeature>(['client_records', 'reports', 'deposit', 'loyalty']);
 
 export function isProFeature(feature: StudioFeature): boolean {
   return PRO_FEATURES.has(feature);

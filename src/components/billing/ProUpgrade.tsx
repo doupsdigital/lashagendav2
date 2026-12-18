@@ -1,5 +1,5 @@
 import React from 'react';
-import { BarChart3, CalendarHeart, ClipboardList, Crown, Lock, Wallet } from 'lucide-react';
+import { BarChart3, ClipboardList, Crown, Gift, Lock, Wallet } from 'lucide-react';
 import { CAKTO_PRO_CHECKOUT_URL } from '@/lib/cakto-checkout';
 import { CAKTO_PRO_MENSAL_PRICE } from '@/lib/pricing';
 import { supportWhatsappUrl } from '@/lib/support';
@@ -67,10 +67,10 @@ export const ProUpgrade: React.FC<ProUpgradeProps> = ({ checkoutRef, from }) => 
         </span>
       </li>
       <li className="flex gap-3">
-        <CalendarHeart className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+        <Gift className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
         <span className="text-[15px] text-ink">
-          <strong>Em breve no Pro</strong>
-          <span className="block text-ink-soft">Cartão fidelidade.</span>
+          <strong>Cartão fidelidade</strong>
+          <span className="block text-ink-soft">A cada tantos atendimentos, a cliente ganha um prêmio que você escolhe. O app conta sozinho.</span>
         </span>
       </li>
     </ul>

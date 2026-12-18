@@ -92,6 +92,7 @@ custo por mensagem). Botão que abre o WhatsApp da cliente com mensagem pronta �
 - No perfil da cliente: cartão de selos (●●●●●●○○○○, "faltam 4").
 - Quando completa: aviso "🎁 Ganhou o prêmio" no agendamento dela na Agenda e botão
   "Prêmio usado", que zera o cartão.
+- **Implementado em 2026-12-18** — decisões e detalhes na seção 13.
 
 ---
 
@@ -244,3 +245,33 @@ Técnico:
 - Regras puras em `src/lib/scheduling/deposit.ts` (testes em `scripts/test-deposit.mjs`); salvar em
   `PUT /api/professional/deposit` (exige Pro); seção "Sinal contra falta" em Configurações
   (`#sinal`, `src/components/config/DepositSection.tsx`); recurso `'deposit'` em `PRO_FEATURES`.
+
+---
+
+## 13. Cartão fidelidade (H) — implementado em 2026-12-18
+
+Decisões da dona:
+- **Só contam os serviços que a profissional marcar** (Configurações → Cartão fidelidade). 1 selo
+  por atendimento **concluído** que tenha algum serviço marcado (dois serviços marcados no mesmo
+  atendimento = 1 selo). Serviço novo não conta sozinho: ela volta e marca.
+- **Conta só a partir do dia em que ligou** (desde a meia-noite de São Paulo daquele dia, para os
+  atendimentos da manhã concluídos depois também contarem). Todas começam do zero. A data
+  (`loyalty_started_at`) é gravada na primeira vez e não muda ao desligar/religar.
+- Meta de 3 a 30 atendimentos (padrão 10) e prêmio em texto livre (até 60 letras).
+- **A cliente vê o cartão** na página do agendamento dela (bolinhas e "faltam N para você ganhar…").
+- Completou: 🎁 ao lado do nome na Agenda, cartão dourado no perfil e no detalhe do agendamento,
+  botão **"Prêmio usado"** (confirmação na própria tela). Usar soma a meta em
+  `clients.loyalty_used`; o que passou da meta continua valendo no cartão novo. A gravação confere
+  o valor antigo (dois toques não trocam duas vezes).
+- Sem o Pro valendo, o cartão some de tudo (os dados ficam guardados).
+
+Técnico:
+- SQL `docs/migrations/20261218_fidelidade.sql`: `studios.loyalty_enabled/loyalty_goal/
+  loyalty_reward/loyalty_service_ids/loyalty_started_at` e `clients.loyalty_used`. **Rodado no dev em
+  2026-12-18; precisa rodar na produção antes do merge** (a página do agendamento da cliente lê as
+  colunas novas).
+- Regras puras em `src/lib/clients/loyalty.ts` (testes em `scripts/test-loyalty.mjs`); contagem e
+  "Prêmio usado" em `src/lib/clients/loyalty-service.ts`; rotas `PUT /api/professional/loyalty` e
+  `POST /api/professional/loyalty/redeem` (exigem Pro); seção `#fidelidade` em Configurações
+  (`src/components/config/LoyaltySection.tsx`); cartão `src/components/clients/LoyaltyStampCard.tsx`;
+  recurso `'loyalty'` em `PRO_FEATURES`.

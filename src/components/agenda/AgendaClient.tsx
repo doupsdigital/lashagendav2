@@ -23,6 +23,8 @@ import { localDateTimeToUTC } from '@/lib/scheduling/availability';
 import { manageAppointmentPath } from '@/lib/scheduling/client-appointment';
 import { publicCatalogUrl } from '@/lib/public-url';
 import { awaitingDeposit, depositLabel } from '@/lib/scheduling/deposit';
+import type { LoyaltyCard } from '@/lib/clients/loyalty';
+import { LoyaltyStampCard } from '@/components/clients/LoyaltyStampCard';
 
 /** Link do WhatsApp para avisar a cliente (F6.3): a confirmação leva o link
  *  único dela (ver/cancelar); a recusa leva o motivo e o catálogo para ela
@@ -110,6 +112,8 @@ interface AgendaClientProps {
   sheetHighlights?: Record<string, SheetHighlight>;
   /** Sem o Pro (parte 2), o detalhe do agendamento não mostra a ficha. */
   hasPro?: boolean;
+  /** Cartão fidelidade (Pro, parte 2 H) das clientes na tela; null = desligado. */
+  loyalty?: { reward: string; cards: Record<string, LoyaltyCard> } | null;
 }
 
 export const AgendaClient: React.FC<AgendaClientProps> = ({
@@ -129,7 +133,9 @@ export const AgendaClient: React.FC<AgendaClientProps> = ({
   openForm,
   sheetHighlights = {},
   hasPro = true,
+  loyalty = null,
 }) => {
+  const prizeClientIds = loyalty ? Object.keys(loyalty.cards).filter((id) => loyalty.cards[id].ready) : [];
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -457,7 +463,7 @@ export const AgendaClient: React.FC<AgendaClientProps> = ({
           <div className="border-t border-[#F3E6CE] divide-y divide-linen bg-surface">
             {pendingAppointments.length > 0 ? (
               pendingAppointments.map((a) => (
-                <AppointmentRow key={a.id} appointment={a} onApprove={setApproveAppointment}
+                <AppointmentRow key={a.id} appointment={a} onApprove={setApproveAppointment} prize={prizeClientIds.includes(a.client_id)}
                   onReject={(appt) => {
                     setRejectMode('reject');
                     setRejectAppointment(appt);
@@ -532,6 +538,7 @@ export const AgendaClient: React.FC<AgendaClientProps> = ({
           onBlockClick={setDetailBlock}
           onAppointmentClick={setDetailAppointment}
           onApprove={setApproveAppointment}
+          prizeClientIds={prizeClientIds}
         />
       )}
 
@@ -567,6 +574,18 @@ export const AgendaClient: React.FC<AgendaClientProps> = ({
           clientHref={`/app/${slug}/clientes/${detailAppointment.client_id}`}
           sheetHref={hasPro ? `/app/${slug}/clientes/${detailAppointment.client_id}/ficha` : null}
           sheet={sheetHighlights[detailAppointment.client_id] || null}
+          loyaltySlot={
+            loyalty?.cards[detailAppointment.client_id] ? (
+              <LoyaltyStampCard
+                key={detailAppointment.client_id}
+                slug={slug}
+                clientId={detailAppointment.client_id}
+                card={loyalty.cards[detailAppointment.client_id]}
+                reward={loyalty.reward}
+                compact
+              />
+            ) : null
+          }
           busy={busy}
           onClose={() => setDetailAppointment(null)}
           onApprove={setApproveAppointment}

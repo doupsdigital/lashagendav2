@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, CalendarX, PauseCircle, UserCircle, Bell, LifeBuoy, Store, SlidersHorizontal, Link2, Wallet } from 'lucide-react';
+import { Clock, CalendarX, PauseCircle, UserCircle, Bell, LifeBuoy, Store, SlidersHorizontal, Link2, Wallet, Gift } from 'lucide-react';
 import type { Step } from 'react-joyride';
 import { SectionCard } from '@/components/app-shell/SectionCard';
 import { ProductTour } from '@/components/tour/ProductTour';
@@ -15,6 +15,8 @@ import { BusinessSection } from './BusinessSection';
 import { BookingRulesSection } from './BookingRulesSection';
 import { DepositSection } from './DepositSection';
 import type { DepositSettings } from '@/lib/scheduling/deposit';
+import type { LoyaltySettings } from '@/lib/clients/loyalty';
+import { LoyaltySection } from './LoyaltySection';
 import { LinkSection } from './LinkSection';
 import type { BookingRules } from '@/lib/studio/booking-rules';
 import type { BusinessProfile } from '@/lib/studio/business-service';
@@ -44,10 +46,13 @@ interface ConfigAccordionProps {
   accountEmail: string | null;
   /** Sinal contra falta (Pro, parte 2 D). */
   deposit: DepositSettings;
+  /** Cartão fidelidade (Pro, parte 2 H) e os serviços que ela pode marcar. */
+  loyalty: LoyaltySettings;
+  loyaltyServices: { id: string; title: string }[];
   hasPro: boolean;
 }
 
-type SectionKey = 'negocio' | 'link' | 'regras' | 'sinal' | 'horarios' | 'bloqueios' | 'pausar' | 'conta' | 'notificacoes' | 'suporte';
+type SectionKey = 'negocio' | 'link' | 'regras' | 'sinal' | 'fidelidade' | 'horarios' | 'bloqueios' | 'pausar' | 'conta' | 'notificacoes' | 'suporte';
 
 /** Acordeão da aba Config — 3 seções que já existiam (`BusinessHoursEditor`,
  *  `ScheduleBlocksManager`, `SubscriptionSection`), agora dentro de
@@ -68,6 +73,8 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
   linkQr,
   accountEmail,
   deposit,
+  loyalty,
+  loyaltyServices,
   hasPro,
 }) => {
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
@@ -75,6 +82,7 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
     link: false,
     regras: false,
     sinal: false,
+    fidelidade: false,
     horarios: false,
     bloqueios: true,
     pausar: false,
@@ -105,6 +113,7 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
       link: 'link',
       regras: 'regras',
       sinal: 'sinal',
+      fidelidade: 'fidelidade',
       conta: 'conta',
       horarios: 'horarios',
       bloqueios: 'bloqueios',
@@ -230,6 +239,20 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
           lockedHint="Disponível quando o agendamento automático (Plano Agenda) estiver ativo."
         >
           <DepositSection slug={slug} initial={deposit} hasPro={hasPro} hasWhatsapp={Boolean(business.whatsapp?.trim())} />
+        </SectionCard>
+      </div>
+
+      {/* Cartão fidelidade (Pro, parte 2 H). Sem o Pro, a seção mostra o convite. */}
+      <div id="fidelidade">
+        <SectionCard
+          icon={Gift}
+          title={hasPro ? 'Cartão fidelidade' : 'Cartão fidelidade · Pro'}
+          isOpen={open.fidelidade}
+          onToggle={() => toggle('fidelidade')}
+          locked={!bookingEnabled}
+          lockedHint="Disponível quando o agendamento automático (Plano Agenda) estiver ativo."
+        >
+          <LoyaltySection slug={slug} initial={loyalty} hasPro={hasPro} services={loyaltyServices} />
         </SectionCard>
       </div>
 
