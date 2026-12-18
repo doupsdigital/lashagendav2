@@ -53,6 +53,12 @@ export interface StudioRow {
   deposit_amount?: number | string | null;
   deposit_pix_key?: string | null;
   deposit_deadline_hours?: number | null;
+  /** Cartão fidelidade (Pro, parte 2 H). Opcionais: antes do SQL não existem. */
+  loyalty_enabled?: boolean | null;
+  loyalty_goal?: number | null;
+  loyalty_reward?: string | null;
+  loyalty_service_ids?: string[] | null;
+  loyalty_started_at?: string | null;
 
   plan_status: PlanStatus;
   cakto_plan: CaktoPlan | null;
@@ -121,6 +127,8 @@ export interface ClientRow {
   birth_date: string | null;
   notes: string | null;
   source: 'booking' | 'manual';
+  /** Cartão fidelidade: selos já trocados por prêmio. */
+  loyalty_used?: number;
 }
 
 export type AppointmentStatus = 'pending' | 'confirmed' | 'canceled' | 'completed' | 'no_show';

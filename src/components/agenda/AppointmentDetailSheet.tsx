@@ -21,6 +21,8 @@ interface AppointmentDetailSheetProps {
   /** `null` = sem o Pro (parte 2): o atalho da ficha não aparece. */
   sheetHref: string | null;
   sheet: SheetHighlight | null;
+  /** Cartão fidelidade da cliente (Pro, parte 2 H), já montado pela Agenda. */
+  loyaltySlot?: React.ReactNode;
   busy: boolean;
   onClose: () => void;
   /** Pendente → abre o modal de aprovar/recusar (não age direto). */
@@ -65,6 +67,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
   clientHref,
   sheetHref,
   sheet,
+  loyaltySlot,
   busy,
   onClose,
   onApprove,
@@ -209,6 +212,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
             <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
           </Link>
           )}
+          {loyaltySlot}
           {/* Sinal contra falta (Pro, parte 2 D). */}
           {typeof appointment.deposit_amount === 'number' && appointment.status !== 'canceled' && (
             <p

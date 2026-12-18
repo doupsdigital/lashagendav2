@@ -15,6 +15,8 @@ import {
 import type { ClientProfile } from '@/lib/clients/client-service';
 import type { ManualBookingService } from '@/lib/scheduling/agenda-service';
 import { RecordVisitSheet } from './RecordVisitSheet';
+import { LoyaltyStampCard } from './LoyaltyStampCard';
+import type { LoyaltyCard } from '@/lib/clients/loyalty';
 
 interface ClientProfileClientProps {
   slug: string;
@@ -28,6 +30,8 @@ interface ClientProfileClientProps {
   /** Ficha (F8): resumo da técnica e quantas respostas cada aba tem. */
   /** Resumo da ficha; `null` = sem o Pro (parte 2): card com cadeado. */
   sheet: { summary: string | null; filled: number; healthFilled: number; healthAlerts: number; consent: boolean } | null;
+  /** Cartão fidelidade (Pro, parte 2 H); null = desligado ou sem o Pro. */
+  loyalty?: { card: LoyaltyCard; reward: string } | null;
   /** Resumo do histórico (F7.3), logo abaixo do nome. */
   summary?: React.ReactNode;
   /** Próximos e passados (F7.3), antes do excluir. */
@@ -37,7 +41,7 @@ interface ClientProfileClientProps {
 const inputClass =
   'h-12 rounded-xl border border-linen bg-cream px-4 text-[16px] text-ink placeholder:text-ink-faint focus:outline-none focus:border-rose-400';
 
-export const ClientProfileClient: React.FC<ClientProfileClientProps> = ({ slug, client, appointments, today, services, sheet, summary, history }) => {
+export const ClientProfileClient: React.FC<ClientProfileClientProps> = ({ slug, client, appointments, today, services, sheet, loyalty = null, summary, history }) => {
   const router = useRouter();
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState<string | null>(null);
@@ -140,6 +144,8 @@ export const ClientProfileClient: React.FC<ClientProfileClientProps> = ({ slug, 
             <ChevronRight className="w-5 h-5 text-ink-faint shrink-0" />
           </Link>
           )}
+
+          {loyalty && <LoyaltyStampCard key={client.id} slug={slug} clientId={client.id} card={loyalty.card} reward={loyalty.reward} />}
 
           <div className="rounded-2xl bg-surface border border-linen divide-y divide-linen">
             <InfoRow icon={<MessageCircle className="w-4 h-4" />} label="WhatsApp" value={client.whatsapp ? formatPhoneBR(client.whatsapp) : null} />

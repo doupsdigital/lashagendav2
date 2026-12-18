@@ -91,6 +91,12 @@ CREATE TABLE public.studios (
     deposit_pix_key            TEXT,
     deposit_deadline_hours     INTEGER NOT NULL DEFAULT 2   -- prazo só informativo para a cliente
                                CHECK (deposit_deadline_hours BETWEEN 1 AND 72),
+    -- Cartão fidelidade (Pro): a cada N atendimentos com os serviços marcados, um prêmio
+    loyalty_enabled            BOOLEAN NOT NULL DEFAULT false,
+    loyalty_goal               INTEGER NOT NULL DEFAULT 10 CHECK (loyalty_goal BETWEEN 3 AND 30),
+    loyalty_reward             TEXT,
+    loyalty_service_ids        UUID[] NOT NULL DEFAULT '{}',
+    loyalty_started_at         TIMESTAMPTZ,   -- só conta atendimentos a partir daqui
 
     -- Cobrança (Cakto)
     plan_status                TEXT NOT NULL DEFAULT 'preview'
@@ -180,7 +186,8 @@ CREATE TABLE public.clients (
     email             TEXT,
     birth_date        DATE,
     notes             TEXT,
-    source            TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('booking', 'manual'))
+    source            TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('booking', 'manual')),
+    loyalty_used      INTEGER NOT NULL DEFAULT 0 CHECK (loyalty_used >= 0) -- selos já trocados por prêmio
 );
 -- Dedupe: uma cliente por WhatsApp em cada estúdio (trava também a corrida de
 -- dois agendamentos simultâneos criando a mesma cliente — o app trata o 23505).

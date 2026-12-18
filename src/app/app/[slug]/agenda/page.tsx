@@ -6,6 +6,8 @@ import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { getAppointmentsForDay, getAppointmentsForRange, getPendingAppointments, getManualBookingServices, getStudioClient } from '@/lib/scheduling/agenda-service';
 import { getBusinessHours, getScheduleBlocks } from '@/lib/scheduling/config-service';
 import { getSheetHighlights } from '@/lib/clients/client-sheet-service';
+import { loyaltyActive } from '@/lib/clients/loyalty';
+import { getLoyaltyCards } from '@/lib/clients/loyalty-service';
 import { getWeekdayForDate } from '@/lib/scheduling/availability';
 import { GradientHeader } from '@/components/app-shell/GradientHeader';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
@@ -140,6 +142,10 @@ export default async function AgendaPage({ params, searchParams }: AgendaPagePro
         [...pendingAppointments, ...dayAppointments, ...monthAppointments].map((a) => a.client_id)
       )
     : {};
+  // Cartão fidelidade (Pro, parte 2 H): só com ele ligado.
+  const loyaltyCards = loyaltyActive(order.loyalty, order.has_pro)
+    ? await getLoyaltyCards(order.id, order.loyalty, [...pendingAppointments, ...dayAppointments, ...monthAppointments].map((a) => a.client_id))
+    : null;
 
   const prevHref =
     view === 'mes'
@@ -224,6 +230,7 @@ export default async function AgendaPage({ params, searchParams }: AgendaPagePro
           openForm={abrir === 'novo' || abrir === 'trancar' ? abrir : undefined}
           sheetHighlights={sheetHighlights}
           hasPro={order.has_pro}
+          loyalty={loyaltyCards ? { reward: order.loyalty.reward, cards: loyaltyCards } : null}
         />
       </div>
       </main>

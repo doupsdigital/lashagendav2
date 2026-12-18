@@ -7,6 +7,7 @@ import { getBookingRules } from '@/lib/studio/booking-rules-service';
 import { linkQrDataUrl } from '@/lib/studio/link-qr';
 import { getLinkedAccountEmail } from '@/lib/studio/account-service';
 import { getBusinessHours, getScheduleBlocks } from '@/lib/scheduling/config-service';
+import { getManualBookingServices } from '@/lib/scheduling/agenda-service';
 import { ConfigAccordion } from '@/components/config/ConfigAccordion';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
 
@@ -24,13 +25,15 @@ export default async function ConfigPage({ params }: ConfigPageProps) {
   // Prévia não tem Config (sem navegação entre abas, ver layout.tsx).
   if (order.plan_status === 'preview') redirect(`/app/${slug}/inicio`);
 
-  const [businessHours, scheduleBlocks, business, bookingRules, linkQr, accountEmail] = await Promise.all([
+  const [businessHours, scheduleBlocks, business, bookingRules, linkQr, accountEmail, services] = await Promise.all([
     getBusinessHours(order.id),
     getScheduleBlocks(order.id),
     getBusinessProfile(order.id),
     getBookingRules(order.id),
     linkQrDataUrl(slug),
     getLinkedAccountEmail(order.auth_user_id),
+    // Cartão fidelidade: ela marca quais serviços contam selo (só com o Pro).
+    order.has_pro ? getManualBookingServices(order.id) : Promise.resolve([]),
   ]);
   if (!business || !bookingRules) notFound();
 
@@ -50,6 +53,8 @@ export default async function ConfigPage({ params }: ConfigPageProps) {
           linkQr={linkQr}
           accountEmail={accountEmail}
           deposit={order.deposit}
+          loyalty={order.loyalty}
+          loyaltyServices={services.map((s) => ({ id: s.id, title: s.title }))}
           hasPro={order.has_pro}
         />
       </main>

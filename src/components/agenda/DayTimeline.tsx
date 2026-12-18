@@ -22,6 +22,8 @@ interface DayTimelineProps {
   onBlockClick: (block: ScheduleBlockConfigRow) => void;
   onAppointmentClick: (appointment: AgendaAppointment) => void;
   onApprove: (appointment: AgendaAppointment) => void;
+  /** Clientes que completaram o cartão fidelidade (Pro, parte 2 H): 🎁 ao lado do nome. */
+  prizeClientIds?: string[];
 }
 
 const MIN_FREE_MINUTES = 30;
@@ -78,7 +80,9 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
   onBlockClick,
   onAppointmentClick,
   onApprove,
+  prizeClientIds = [],
 }) => {
+  const prize = (a: AgendaAppointment) => (prizeClientIds.includes(a.client_id) ? ' 🎁' : '');
   const isToday = dateStr === todayStr;
   const activeAppointments = useMemo(() => appointments.filter((a) => a.status !== 'canceled'), [appointments]);
   const canceledAppointments = useMemo(
@@ -260,7 +264,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                 className="flex-1 min-h-[56px] rounded-[14px] overflow-hidden bg-surface border border-[#F3E6CE] border-l-4 border-l-[#D79A2B] px-3.5 py-2 flex items-center justify-between gap-3 cursor-pointer"
               >
                 <div className="min-w-0">
-                  <p className="text-base font-semibold text-ink truncate">{appt.client_name}</p>
+                  <p className="text-base font-semibold text-ink truncate">{appt.client_name}{prize(appt)}</p>
                   <p className="text-sm text-[#8A6410] truncate">a confirmar · {appt.service_title}</p>
                 </div>
                 <button
@@ -312,7 +316,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                 </div>
               )}
               <div className="relative">
-                <p className="text-[17px] font-semibold text-ink">{appt.client_name}</p>
+                <p className="text-[17px] font-semibold text-ink">{appt.client_name}{prize(appt)}</p>
                 <p className="text-[15px] text-ink-soft mt-0.5">{appt.service_title}</p>
                 <p className="text-sm text-ink-faint mt-2">
                   {meta}
