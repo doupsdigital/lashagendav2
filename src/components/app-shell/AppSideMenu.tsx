@@ -19,6 +19,7 @@ import {
   Menu,
   Pencil,
   Settings,
+  Sparkles,
   UserCircle,
   Users,
   X,
@@ -107,6 +108,11 @@ function buildGroups(info: AppMenuInfo): { title: string; items: Item[] }[] {
           icon: ListChecks,
         },
       ],
+    },
+    {
+      // Vitrine "Para você" (parte 2, seção 6): outros produtos da dona.
+      title: 'Mais para você',
+      items: [{ label: 'Para você', href: `${base}/para-voce`, icon: Sparkles }],
     },
     ...(plan.length ? [{ title: 'Plano', items: plan }] : []),
     {
