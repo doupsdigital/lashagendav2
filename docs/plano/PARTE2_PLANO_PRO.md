@@ -267,9 +267,8 @@ Decisões da dona:
 
 Técnico:
 - SQL `docs/migrations/20261218_fidelidade.sql`: `studios.loyalty_enabled/loyalty_goal/
-  loyalty_reward/loyalty_service_ids/loyalty_started_at` e `clients.loyalty_used`. **Rodado no dev em
-  2026-12-18; precisa rodar na produção antes do merge** (a página do agendamento da cliente lê as
-  colunas novas).
+  loyalty_reward/loyalty_service_ids/loyalty_started_at` e `clients.loyalty_used`. **Rodado no dev e na produção
+  em 2026-12-18; em produção desde 2026-12-18** (PR #24, conferido no `doniteste`).
 - Regras puras em `src/lib/clients/loyalty.ts` (testes em `scripts/test-loyalty.mjs`); contagem e
   "Prêmio usado" em `src/lib/clients/loyalty-service.ts`; rotas `PUT /api/professional/loyalty` e
   `POST /api/professional/loyalty/redeem` (exigem Pro); seção `#fidelidade` em Configurações
