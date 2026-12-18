@@ -26,6 +26,7 @@ check('Pro à mão: tem Pro, mesmo vencido', hasProAccess({ manual_pro: true, pr
 
 check('ficha é do Pro', isProFeature('client_records'), true);
 check('relatórios são do Pro', isProFeature('reports'), true);
+check('sinal contra falta é do Pro', isProFeature('deposit'), true);
 check('agendamento é do básico', isProFeature('booking'), false);
 check('clientes são do básico', isProFeature('clients'), false);
 check('avisos são do básico', isProFeature('push'), false);
@@ -34,6 +35,7 @@ const basico = { pro_until: null, manual_pro: false };
 const pro = { pro_until: iso(NOW + 20 * DAY), manual_pro: false };
 check('básico: sem ficha', studioHasFeature(basico, 'client_records', NOW), false);
 check('básico: sem relatórios', studioHasFeature(basico, 'reports', NOW), false);
+check('básico: sem sinal contra falta', studioHasFeature(basico, 'deposit', NOW), false);
 check('básico: com agendamento', studioHasFeature(basico, 'booking', NOW), true);
 check('básico: com clientes', studioHasFeature(basico, 'clients', NOW), true);
 check('Pro: com ficha', studioHasFeature(pro, 'client_records', NOW), true);

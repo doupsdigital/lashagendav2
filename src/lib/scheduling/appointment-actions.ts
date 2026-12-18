@@ -55,6 +55,8 @@ export interface WhatsappMessageInput {
   /** Link do catálogo, para ela escolher outro horário. */
   catalogUrl?: string;
   reason?: string | null;
+  /** Sinal contra falta (Pro): "R$ 30,00" quando a confirmação é do sinal recebido. */
+  depositReceived?: string;
 }
 
 function firstName(name: string): string {
@@ -68,6 +70,7 @@ export function buildConfirmMessage(input: WhatsappMessageInput): string {
     `📅 ${input.dateLabel} às ${input.time}`,
     `💆 ${input.services}`,
   ];
+  if (input.depositReceived) lines.push(`💰 Sinal de ${input.depositReceived} recebido`);
   if (input.manageUrl) lines.push('', `Para ver ou cancelar: ${input.manageUrl}`);
   lines.push('', 'Te espero! 💗');
   return lines.join('\n');

@@ -39,7 +39,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
     const { data: appointment, error: apptErr } = await supabaseAdmin
       .from('appointments')
-      .select('id, status, total_price, studios(slug)')
+      .select('id, status, total_price, deposit_amount, deposit_paid_at, studios(slug)')
       .eq('id', id)
       .maybeSingle();
 
@@ -62,6 +62,11 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     }
 
     const update: Record<string, unknown> = { status };
+    // Sinal contra falta (Pro, parte 2 D): confirmar um agendamento que
+    // esperava o sinal = ela confirmou que o Pix chegou.
+    if (status === 'confirmed' && appointment.status === 'pending' && appointment.deposit_amount !== null && !appointment.deposit_paid_at) {
+      update.deposit_paid_at = new Date().toISOString();
+    }
     if (status === 'canceled') {
       update.canceled_at = new Date().toISOString();
       update.canceled_by = 'professional';

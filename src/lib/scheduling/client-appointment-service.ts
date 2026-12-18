@@ -21,6 +21,8 @@ export interface ClientAppointmentView {
   cancelReason: string;
   cancel: ClientCancelState;
   cancellationNoticeHours: number;
+  /** Sinal contra falta (Pro, parte 2 D); null = este agendamento não pede sinal. */
+  deposit: { amount: number; paid: boolean; pixKey: string; deadlineHours: number } | null;
   studio: {
     id: string;
     slug: string;
@@ -43,6 +45,8 @@ interface Row {
   canceled_by: 'client' | 'professional' | null;
   cancel_reason: string | null;
   manage_token: string;
+  deposit_amount: number | string | null;
+  deposit_paid_at: string | null;
   clients: { name: string } | null;
   appointment_items: { title: string; duration_minutes: number; price: number | string | null; position: number }[] | null;
   studios: {
@@ -57,13 +61,15 @@ interface Row {
     post_booking_message: string | null;
     cancellation_notice_hours: number;
     disabled: boolean;
+    deposit_pix_key: string | null;
+    deposit_deadline_hours: number | null;
   } | null;
 }
 
 const SELECT =
-  'id, status, starts_at, ends_at, total_price, canceled_by, cancel_reason, manage_token, clients(name), ' +
+  'id, status, starts_at, ends_at, total_price, canceled_by, cancel_reason, manage_token, deposit_amount, deposit_paid_at, clients(name), ' +
   'appointment_items(title, duration_minutes, price, position), ' +
-  'studios(id, slug, studio_name, owner_name, whatsapp, address, maps_url, theme_variant, post_booking_message, cancellation_notice_hours, disabled)';
+  'studios(id, slug, studio_name, owner_name, whatsapp, address, maps_url, theme_variant, post_booking_message, cancellation_notice_hours, disabled, deposit_pix_key, deposit_deadline_hours)';
 
 /** Agendamento do link único. `null` se o token não existe, é de outro
  *  estúdio (slug não bate), é um registro de histórico ou o estúdio foi
@@ -99,6 +105,15 @@ export async function getClientAppointment(slug: string, token: string, now: Dat
     cancelReason: row.canceled_by === 'professional' ? (row.cancel_reason || '').trim() : '',
     cancel: clientCancelState(row.status, new Date(row.starts_at), studio.cancellation_notice_hours, now),
     cancellationNoticeHours: studio.cancellation_notice_hours,
+    deposit:
+      toNumberOrNull(row.deposit_amount) !== null
+        ? {
+            amount: toNumberOrNull(row.deposit_amount) as number,
+            paid: Boolean(row.deposit_paid_at),
+            pixKey: (studio.deposit_pix_key || '').trim(),
+            deadlineHours: studio.deposit_deadline_hours || 2,
+          }
+        : null,
     studio: {
       id: studio.id,
       slug: studio.slug,

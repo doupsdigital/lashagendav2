@@ -51,6 +51,9 @@ export interface AgendaAppointment {
   cancel_reason: string | null;
   /** Código do link único da cliente (vai na mensagem de confirmação, F6.3). */
   manage_token: string;
+  /** Sinal contra falta (Pro, parte 2 D): valor pedido (null = sem sinal) e quando ela confirmou. */
+  deposit_amount?: number | null;
+  deposit_paid_at?: string | null;
 }
 
 export interface ManualBookingService {
@@ -74,7 +77,7 @@ export interface StudioClientOption {
 }
 
 const AGENDA_SELECT =
-  'id, client_id, starts_at, ends_at, status, origin, total_price, amount_received, client_notes, notes, canceled_by, canceled_at, cancel_reason, manage_token, ' +
+  'id, client_id, starts_at, ends_at, status, origin, total_price, amount_received, client_notes, notes, canceled_by, canceled_at, cancel_reason, manage_token, deposit_amount, deposit_paid_at, ' +
   'clients(name, whatsapp), appointment_items(title, duration_minutes, price, position)';
 
 interface AgendaRow {
@@ -92,6 +95,8 @@ interface AgendaRow {
   canceled_at: string | null;
   cancel_reason: string | null;
   manage_token: string;
+  deposit_amount: number | string | null;
+  deposit_paid_at: string | null;
   clients: { name: string; whatsapp: string | null } | null;
   appointment_items: { title: string; duration_minutes: number; price: number | string | null; position: number }[] | null;
 }
@@ -127,6 +132,8 @@ function toAgendaAppointment(row: AgendaRow): AgendaAppointment {
     canceled_at: row.canceled_at,
     cancel_reason: row.cancel_reason,
     manage_token: row.manage_token,
+    deposit_amount: toNumberOrNull(row.deposit_amount),
+    deposit_paid_at: row.deposit_paid_at ?? null,
   };
 }
 

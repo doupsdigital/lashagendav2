@@ -4,6 +4,8 @@ import { CalendarPlus, MapPin, MessageCircle } from 'lucide-react';
 import { getClientAppointment } from '@/lib/scheduling/client-appointment-service';
 import { durationToLabel, formatBRL, PRICE_ON_REQUEST_LABEL } from '@/lib/service-format';
 import { ClientCancelButton } from '@/components/catalog/ClientCancelButton';
+import { PixKeyCopy } from '@/components/deposit/PixKeyCopy';
+import { deadlineLabel as depositDeadlineLabel, depositLabel, depositProofMessage } from '@/lib/scheduling/deposit';
 
 interface PageProps {
   params: Promise<{ slug: string; token: string }>;
@@ -38,6 +40,7 @@ const THEMES = {
       'h-12 w-full rounded-xl border border-[#e7b9c7] bg-white text-[#a93259] text-[15px] font-bold inline-flex items-center justify-center gap-2',
     danger: 'h-12 w-full rounded-xl bg-[#b4233c] text-white text-[15px] font-bold disabled:opacity-60',
     link: 'text-[#a93259]',
+    small: 'h-9 px-3 rounded-lg bg-[#a93259] text-white text-[14px] font-bold shrink-0',
   },
   luxury: {
     page: 'bg-[#0a0807] text-[#f3efe9]',
@@ -50,6 +53,7 @@ const THEMES = {
       'h-12 w-full rounded-xl border border-[#4a3a2e] bg-transparent text-[#e3c9b4] text-[15px] font-bold inline-flex items-center justify-center gap-2',
     danger: 'h-12 w-full rounded-xl bg-[#9b2c3c] text-white text-[15px] font-bold disabled:opacity-60',
     link: 'text-[#c9a389]',
+    small: 'h-9 px-3 rounded-lg bg-[#c9a389] text-[#1a120c] text-[14px] font-bold shrink-0',
   },
 } as const;
 
@@ -93,6 +97,20 @@ export default async function ClientAppointmentPage({ params }: PageProps) {
     `Olá, ${ownerFirst}! Sobre meu agendamento de ${dateLabel.toLowerCase()} às ${time(startsAt)} (${services}): `
   );
   const whatsappUrl = view.studio.whatsapp ? `https://wa.me/${view.studio.whatsapp}?text=${whatsappText}` : '';
+  // Sinal contra falta (Pro, parte 2 D): aguardando o Pix da cliente.
+  const awaitingDeposit = view.status === 'pending' && view.deposit !== null && !view.deposit.paid && view.deposit.pixKey !== '';
+  const proofUrl =
+    awaitingDeposit && view.deposit && view.studio.whatsapp
+      ? `https://wa.me/${view.studio.whatsapp}?text=${encodeURIComponent(
+          depositProofMessage({
+            ownerName: view.studio.ownerName,
+            services,
+            dateLabel: dateLabel.toLowerCase(),
+            time: time(startsAt),
+            amount: view.deposit.amount,
+          })
+        )}`
+      : '';
   const deadlineLabel = view.cancel.deadline
     ? `${view.cancel.deadline.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: TZ })} às ${time(view.cancel.deadline)}`
     : '';
@@ -114,7 +132,7 @@ export default async function ClientAppointmentPage({ params }: PageProps) {
 
         <section className={`rounded-3xl p-5 ${t.card}`}>
           <span className={`inline-block rounded-full px-3 py-1 text-[13px] font-bold ${STATUS_BADGE[view.status]}`}>
-            {STATUS_LABEL[view.status]}
+            {awaitingDeposit ? 'Aguardando sinal' : STATUS_LABEL[view.status]}
             {view.status === 'canceled' && view.canceledBy === 'professional' ? ' pela profissional' : ''}
           </span>
 
@@ -147,10 +165,35 @@ export default async function ClientAppointmentPage({ params }: PageProps) {
             </p>
           )}
 
-          {view.status === 'pending' && (
+          {view.status === 'pending' && !awaitingDeposit && (
             <p className={`mt-4 text-[14px] ${t.muted}`}>A profissional vai confirmar seu horário. Você pode voltar neste link para ver a confirmação.</p>
           )}
+          {view.deposit?.paid && view.status !== 'canceled' && (
+            <p className={`mt-4 text-[14px] ${t.muted}`}>Sinal de {depositLabel(view.deposit.amount)} recebido ✓</p>
+          )}
         </section>
+
+        {awaitingDeposit && view.deposit && (
+          <section className={`rounded-3xl p-5 ${t.card}`}>
+            <p className={`text-[12px] font-semibold uppercase tracking-[0.15em] mb-2 ${t.label}`}>Sinal para garantir o horário</p>
+            <p className="font-serif text-[20px] leading-snug">
+              Envie {depositLabel(view.deposit.amount)} por Pix {depositDeadlineLabel(view.deposit.deadlineHours)}
+            </p>
+            <p className={`text-[14px] mt-1.5 mb-3 ${t.muted}`}>
+              Seu horário fica reservado. Assim que {ownerFirst} receber o sinal, ela confirma o agendamento e esta página mostra “Confirmado”.
+            </p>
+            <PixKeyCopy
+              pixKey={view.deposit.pixKey}
+              className={`flex items-center gap-2 rounded-xl border ${t.divider} pl-3 pr-1.5 py-1.5 [&_code]:flex-1 [&_code]:min-w-0 [&_code]:break-all [&_code]:text-[15px]`}
+              buttonClassName={t.small}
+            />
+            {proofUrl && (
+              <a href={proofUrl} target="_blank" rel="noopener noreferrer" className={`${t.secondary} mt-3`}>
+                <MessageCircle className="w-5 h-5" /> Enviar comprovante no WhatsApp
+              </a>
+            )}
+          </section>
+        )}
 
         {active && view.studio.postBookingMessage && (
           <section className={`rounded-3xl p-5 ${t.card}`}>

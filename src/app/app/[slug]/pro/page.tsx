@@ -1,7 +1,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BarChart3, ChevronRight, Crown, Users } from 'lucide-react';
+import { BarChart3, ChevronRight, Crown, Users, Wallet } from 'lucide-react';
 import { getStudioForProfessionalApp } from '@/lib/studio-service';
 import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
@@ -54,7 +54,15 @@ export default async function ProPage({ params, searchParams }: ProPageProps) {
               </span>
               <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
             </Link>
-            <p className="text-sm text-ink-soft">Em breve no Pro: lembrete de manutenção, clientes sumidas, sinal contra falta e cartão fidelidade.</p>
+            <Link href={`/app/${slug}/config#sinal`} className="flex items-center gap-3 rounded-xl border border-linen px-3.5 py-3">
+              <Wallet className="w-5 h-5 text-rose-600 shrink-0" />
+              <span className="flex-1 text-[15px] text-ink">
+                <strong>Sinal contra falta</strong>
+                <span className="block text-[13px] text-ink-soft">Ligue em Configurações → Sinal contra falta.</span>
+              </span>
+              <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
+            </Link>
+            <p className="text-sm text-ink-soft">Em breve no Pro: cartão fidelidade.</p>
           </section>
         ) : ativado === '1' ? (
           <ProActivationWaiter />

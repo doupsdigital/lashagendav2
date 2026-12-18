@@ -180,6 +180,8 @@ export interface CreateAppointmentInput {
   clientNotes?: string | null;
   /** Anotação da profissional (agendamento manual, F6.4). */
   notes?: string | null;
+  /** Sinal contra falta (Pro): valor pedido à cliente; null/ausente = sem sinal. */
+  depositAmount?: number | null;
 }
 
 export type CreateAppointmentResult =
@@ -204,6 +206,8 @@ export async function createAppointment(input: CreateAppointmentInput): Promise<
       total_price: totalPrice(input.items),
       client_notes: input.clientNotes?.trim().slice(0, MAX_CLIENT_NOTES) || null,
       notes: input.notes?.trim().slice(0, MAX_CLIENT_NOTES) || null,
+      // Só grava a coluna quando há sinal: sem o SQL do sinal, nada muda.
+      ...(input.depositAmount ? { deposit_amount: input.depositAmount } : {}),
     })
     .select('id, starts_at, ends_at, status, manage_token')
     .single();

@@ -8,6 +8,7 @@ import type { AgendaAppointment } from '@/lib/scheduling/agenda-service';
 import { durationToLabel, formatBRL, PRICE_ON_REQUEST_LABEL } from '@/lib/service-format';
 import { formatPhoneBR } from '@/lib/format';
 import { amountToInput } from '@/lib/scheduling/appointment-actions';
+import { awaitingDeposit, depositLabel } from '@/lib/scheduling/deposit';
 
 /** Resultado de remarcar, devolvido por quem chama (AgendaClient faz o pedido). */
 export type RescheduleResult = { ok: true } | { ok: false; needsConfirm?: string; message?: string };
@@ -208,6 +209,17 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
             <ChevronRight className="w-4 h-4 text-ink-faint shrink-0" />
           </Link>
           )}
+          {/* Sinal contra falta (Pro, parte 2 D). */}
+          {typeof appointment.deposit_amount === 'number' && appointment.status !== 'canceled' && (
+            <p
+              className={`text-sm rounded-xl px-3.5 py-2.5 ${
+                awaitingDeposit(appointment) ? 'bg-amber-50 border border-amber-200 text-amber-900' : 'border border-linen text-ink-soft'
+              }`}
+            >
+              <span className="font-semibold">💰 Sinal de {depositLabel(appointment.deposit_amount)}:</span>{' '}
+              {appointment.deposit_paid_at ? 'recebido ✓' : awaitingDeposit(appointment) ? 'aguardando o Pix da cliente.' : 'não confirmado.'}
+            </p>
+          )}
           {appointment.client_notes && (
             <p className="text-sm text-ink-soft rounded-xl border border-linen px-3.5 py-2.5">
               <span className="font-semibold text-ink">Recado da cliente:</span> {appointment.client_notes}
@@ -252,7 +264,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
                 onClick={() => onApprove(appointment)}
                 className="flex-1 h-11 rounded-xl bg-emerald-600 text-white text-[15px] font-bold disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
-                <Check className="w-4 h-4" /> Aprovar
+                <Check className="w-4 h-4" /> {awaitingDeposit(appointment) ? 'Sinal recebido' : 'Aprovar'}
               </button>
               <button
                 type="button"

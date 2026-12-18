@@ -49,6 +49,8 @@ export default async function ConfigPage({ params }: ConfigPageProps) {
           bookingRules={bookingRules}
           linkQr={linkQr}
           accountEmail={accountEmail}
+          deposit={order.deposit}
+          hasPro={order.has_pro}
         />
       </main>
     </>

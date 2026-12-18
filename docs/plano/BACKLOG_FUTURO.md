@@ -73,7 +73,8 @@ Fases 2 e 3.
 ## 6. Plano superior (Pro)
 
 > **2026-12-17: detalhado em `PARTE2_PLANO_PRO.md`** (ficha e relatórios saem do básico; Pro com
-> lembrete de manutenção, clientes sumidas, sinal opcional e cartão fidelidade; vitrine de produtos).
+> sinal opcional e cartão fidelidade; vitrine de produtos). Lembrete de manutenção e clientes sumidas
+> saíram do Pro em 2026-12-18 e ficaram como "talvez no futuro" (seção 7 de lá).
 
 **O quê:** dividir em Básico e Pro, se os dados de uso mostrarem que faz sentido. Candidatos a
 Pro: ficha da cliente, relatórios e os lembretes deste backlog.

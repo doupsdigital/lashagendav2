@@ -85,6 +85,12 @@ CREATE TABLE public.studios (
     booking_window_days        INTEGER NOT NULL DEFAULT 60
                                CHECK (booking_window_days BETWEEN 1 AND 365),
     post_booking_message       TEXT,
+    -- Sinal contra falta (Pro, docs/migrations/20261218_sinal.sql): desligado por padrão
+    deposit_enabled            BOOLEAN NOT NULL DEFAULT false,
+    deposit_amount             NUMERIC(10,2) CHECK (deposit_amount IS NULL OR deposit_amount > 0),
+    deposit_pix_key            TEXT,
+    deposit_deadline_hours     INTEGER NOT NULL DEFAULT 2   -- prazo só informativo para a cliente
+                               CHECK (deposit_deadline_hours BETWEEN 1 AND 72),
 
     -- Cobrança (Cakto)
     plan_status                TEXT NOT NULL DEFAULT 'preview'
@@ -228,6 +234,9 @@ CREATE TABLE public.appointments (
     canceled_at       TIMESTAMPTZ,
     canceled_by       TEXT CHECK (canceled_by IS NULL OR canceled_by IN ('client', 'professional')),
     cancel_reason     TEXT,
+    -- Sinal contra falta (Pro): valor pedido (NULL = sem sinal) e quando ela confirmou
+    deposit_amount    NUMERIC(10,2) CHECK (deposit_amount IS NULL OR deposit_amount > 0),
+    deposit_paid_at   TIMESTAMPTZ,
     CHECK (ends_at > starts_at),
     -- Trava de banco contra choque de horário: dois agendamentos ativos do
     -- mesmo estúdio não podem se sobrepor. Cancelados liberam o horário;

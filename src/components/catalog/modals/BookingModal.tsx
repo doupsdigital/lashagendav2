@@ -7,6 +7,8 @@ import type { AvailabilitySlot } from '@/lib/scheduling/availability';
 import { formatPhoneBR } from '@/lib/format';
 import { ProcedureImage } from '../ProcedureImage';
 import { bookingTotalLabel, durationToLabel, procedurePriceLabel, procedureWithVariation } from '@/lib/service-format';
+import { deadlineLabel, depositLabel } from '@/lib/scheduling/deposit';
+import { PixKeyCopy } from '@/components/deposit/PixKeyCopy';
 import '@/styles/scheduling-wizard.css';
 
 interface BookingModalProps {
@@ -39,6 +41,8 @@ interface BookedAppointment {
   icsUrl: string | null;
   /** Prévia (F11.1): demonstração, nada foi gravado. */
   demo: boolean;
+  /** Sinal contra falta (Pro, parte 2 D); null = sem sinal. */
+  deposit: { amount: number; pixKey: string; deadlineHours: number; proofUrl: string | null } | null;
 }
 
 /** Igual ao limite do servidor (`MAX_BOOKING_ITEMS`). */
@@ -212,6 +216,15 @@ export const BookingModal: React.FC<BookingModalProps> = ({
         manageUrl: typeof json.manageUrl === 'string' ? json.manageUrl : null,
         icsUrl: typeof json.icsUrl === 'string' ? json.icsUrl : null,
         demo: json.demo === true,
+        deposit:
+          json.deposit && typeof json.deposit.amount === 'number' && typeof json.deposit.pixKey === 'string'
+            ? {
+                amount: json.deposit.amount,
+                pixKey: json.deposit.pixKey,
+                deadlineHours: Number(json.deposit.deadlineHours) || 2,
+                proofUrl: typeof json.deposit.proofUrl === 'string' ? json.deposit.proofUrl : null,
+              }
+            : null,
       });
       setStep('confirm');
     } catch {
@@ -242,7 +255,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
           </div>
           <p className="wizard-success__titulo">Agendamento reservado!</p>
           <p className="wizard-success__subtitulo">
-            {booked.confirmed ? 'Seu horário está confirmado.' : 'A profissional vai confirmar seu horário em breve.'}
+            {booked.deposit
+              ? 'Falta só o sinal para garantir seu horário.'
+              : booked.confirmed
+                ? 'Seu horário está confirmado.'
+                : 'A profissional vai confirmar seu horário em breve.'}
           </p>
 
           <div className="wizard__resumo">
@@ -261,6 +278,22 @@ export const BookingModal: React.FC<BookingModalProps> = ({
               <span className="wizard__resumo-v">{bookingTotalLabel(selected)}</span>
             </div>
           </div>
+
+          {booked.deposit && (
+            <div className="wizard-success__sinal">
+              <span className="wizard__resumo-k">Sinal para garantir o horário</span>
+              <p className="wizard-success__sinal-titulo">Envie {depositLabel(booked.deposit.amount)} por Pix {deadlineLabel(booked.deposit.deadlineHours)}</p>
+              <p className="wizard-success__sinal-texto">
+                Seu horário fica reservado. Assim que a profissional receber o sinal, ela confirma o agendamento.
+              </p>
+              <PixKeyCopy pixKey={booked.deposit.pixKey} className="wizard-success__pix" />
+              {booked.deposit.proofUrl && (
+                <a href={booked.deposit.proofUrl} target="_blank" rel="noopener noreferrer" className="wizard-success__acao" style={{ width: '100%' }}>
+                  <MessageCircle className="w-4 h-4" /> Enviar comprovante no WhatsApp
+                </a>
+              )}
+            </div>
+          )}
 
           {postBookingMessage?.trim() && (
             <div className="wizard-success__recado">

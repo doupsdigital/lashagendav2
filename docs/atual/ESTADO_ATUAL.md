@@ -342,15 +342,17 @@ Web Push.
 
 ## 7. Pendências conhecidas
 
-- [ ] **Parte 2: plano Pro (R$ 39,90/mês)** — decisões em `docs/plano/PARTE2_PLANO_PRO.md`.
-      **Na `desenv` desde 2026-12-17** (seção 11 de lá): ficha e relatórios no Pro, compra do Pro
-      pela Cakto (`pro_mensal`), tela `/app/<slug>/pro`, menu lateral ☰, slide de faturamento da
-      landing trocado pelo Início. **Falta:** P4 (criar o produto Pro na Cakto e as variáveis
-      `NEXT_PUBLIC_CAKTO_CHECKOUT_PRO_MENSAL` e `…:pro_mensal` no `CAKTO_PRODUCT_MAP` na Vercel,
-      compra-teste com reembolso) e produção. ⚠️ **Antes do merge na `main`: rodar
-      `docs/migrations/20261217_plano_pro.sql` no Supabase de produção** (a lista do admin já lê as
-      colunas novas). Depois: recursos A/B/D/H e a vitrine "Para você". **Ainda não há assinante
-      paga**; quando a primeira entrar, a dona avisa e a seção 10 de lá é atualizada.
+- [x] **Parte 2: plano Pro (R$ 39,90/mês)** — **em produção desde 2026-12-17 (PR #22)**. Decisões e
+      etapas em `docs/plano/PARTE2_PLANO_PRO.md` (seção 11): ficha e relatórios no Pro, compra do Pro
+      pela Cakto (`pro_mensal`, obrigado em `/pro-ativado`), tela `/app/<slug>/pro`, menu lateral ☰,
+      slide de faturamento da landing trocado pelo Início. Compra-teste real com reembolso feita no
+      `doniteste`. Vendido **só dentro do app**.
+- [ ] **Parte 2, próximos:** D (sinal contra falta) **feito em 2026-12-18 na `desenv`** (seção 12 de
+      `PARTE2_PLANO_PRO.md`; SQL `20261218_sinal.sql` rodado no dev, **falta rodar na produção antes do
+      merge**). Depois H (cartão fidelidade) e a vitrine "Para você". A+B (lembrete de manutenção e clientes sumidas) foram para "Talvez no
+      futuro" em 2026-12-18 — uma etapa por vez, quando a dona pedir. **Ainda não há
+      assinante paga**; quando a primeira entrar, a dona avisa e a seção 10 de `PARTE2_PLANO_PRO.md` é
+      atualizada.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.

@@ -22,6 +22,7 @@ import { buildConfirmMessage, buildRejectMessage, buildRescheduleMessage, cleanC
 import { localDateTimeToUTC } from '@/lib/scheduling/availability';
 import { manageAppointmentPath } from '@/lib/scheduling/client-appointment';
 import { publicCatalogUrl } from '@/lib/public-url';
+import { awaitingDeposit, depositLabel } from '@/lib/scheduling/deposit';
 
 /** Link do WhatsApp para avisar a cliente (F6.3): a confirmação leva o link
  *  único dela (ver/cancelar); a recusa leva o motivo e o catálogo para ela
@@ -41,7 +42,11 @@ function buildWhatsappLink(
   const manageUrl = `${window.location.origin}${manageAppointmentPath(slug, appointment.manage_token)}`;
   const msg =
     tipo === 'aprovado'
-      ? buildConfirmMessage({ ...input, manageUrl })
+      ? buildConfirmMessage({
+          ...input,
+          manageUrl,
+          depositReceived: awaitingDeposit(appointment) ? depositLabel(appointment.deposit_amount as number) : undefined,
+        })
       : tipo === 'remarcado'
         ? buildRescheduleMessage({ ...input, manageUrl })
         : buildRejectMessage({ ...input, reason: cleanCancelReason(motivo), catalogUrl: publicCatalogUrl(slug, window.location) });

@@ -3,6 +3,7 @@
 import React from 'react';
 import { X, CheckCircle } from 'lucide-react';
 import type { AgendaAppointment } from '@/lib/scheduling/agenda-service';
+import { awaitingDeposit, depositLabel } from '@/lib/scheduling/deposit';
 
 interface ApproveModalProps {
   appointment: AgendaAppointment;
@@ -20,13 +21,16 @@ export const ApproveModal: React.FC<ApproveModalProps> = ({ appointment, busy, o
   const hasWhatsapp = Boolean(appointment.client_whatsapp);
   // Calculado ao abrir o modal (evento do usuário), nunca no HTML do servidor.
   const [isPast] = React.useState(() => new Date(appointment.starts_at).getTime() < Date.now());
+  // Sinal contra falta (Pro, parte 2 D): confirmar = "sinal recebido".
+  const deposit = awaitingDeposit(appointment) ? (appointment.deposit_amount as number) : null;
+  const confirmWord = deposit !== null ? 'Sinal recebido' : 'Confirmar';
 
   return (
     <div className="fixed inset-0 z-[250] flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" role="dialog" aria-modal="true">
       <div className="bg-surface rounded-2xl shadow-2xl w-full max-w-md overflow-hidden max-h-[90vh] flex flex-col">
         <div className="bg-gradient-to-br from-rose-600 to-rose-500 px-6 pt-3.5 pb-3.5 shrink-0">
           <div className="flex items-start justify-between">
-            <h3 className="font-serif-pro font-bold text-lg text-white">Confirmar agendamento</h3>
+            <h3 className="font-serif-pro font-bold text-lg text-white">{deposit !== null ? 'Sinal recebido?' : 'Confirmar agendamento'}</h3>
             <button type="button" onClick={onClose} className="text-rose-200 hover:text-white mt-0.5" aria-label="Fechar">
               <X className="w-5 h-5" />
             </button>
@@ -48,6 +52,12 @@ export const ApproveModal: React.FC<ApproveModalProps> = ({ appointment, busy, o
             </div>
           </div>
 
+          {deposit !== null && (
+            <p className="text-[14px] text-amber-900 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
+              Confira se o Pix de <strong>{depositLabel(deposit)}</strong> caiu na sua conta. Ao confirmar, o horário fica garantido para a cliente.
+            </p>
+          )}
+
           {isPast && (
             <p className="text-[13px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5">
               Esse horário já passou. Confirme só se o atendimento aconteceu ou foi combinado com a cliente.
@@ -63,7 +73,7 @@ export const ApproveModal: React.FC<ApproveModalProps> = ({ appointment, busy, o
                 className="flex items-center justify-center gap-2 w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl text-[15px] font-semibold transition-colors"
               >
                 <CheckCircle className="w-4 h-4" />
-                {busy ? 'Confirmando...' : 'Confirmar e avisar no WhatsApp'}
+                {busy ? 'Confirmando...' : `${confirmWord} e avisar no WhatsApp`}
               </button>
             )}
             <button
@@ -73,7 +83,7 @@ export const ApproveModal: React.FC<ApproveModalProps> = ({ appointment, busy, o
               className="flex items-center justify-center gap-2 w-full py-3 bg-rose-600 hover:bg-rose-800 disabled:opacity-60 text-white rounded-xl text-[15px] font-semibold transition-colors"
             >
               <CheckCircle className="w-4 h-4" />
-              {busy ? 'Confirmando...' : hasWhatsapp ? 'Confirmar sem avisar' : 'Confirmar'}
+              {busy ? 'Confirmando...' : hasWhatsapp ? `${confirmWord} sem avisar` : confirmWord}
             </button>
             <button
               type="button"
