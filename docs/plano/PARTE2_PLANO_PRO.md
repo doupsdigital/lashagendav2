@@ -130,7 +130,7 @@ O resto de Clientes (cadastro, busca, perfil, histórico, faltas, botão de What
   outros projetos — bem mais trabalho).
 - Só leva para fora do app: **nenhum pixel entra no LashAgenda** (regra de saúde respeitada).
 - Complexidade **baixa** (tela com cards e links, sem banco novo). Vale para os dois planos.
-- **Implementado em 2026-12-18.** Decisões da dona: só **Manual da Lash** (R$ 27,
+- **Implementado e em produção desde 2026-12-18** (conferido no `doniteste`). Decisões da dona: só **Manual da Lash** (R$ 27,
   `manualdalash.com.br/lp`), **Agenda Lotada** (R$ 37, `agendalotada.com`) e **LashBox**
   (R$ 19,90/mês, `lashbox.app/lp`) — o Pro **não** entra; **só no menu lateral** (grupo "Mais para
   você" → "Para você", tela `/app/<slug>/para-voce`); botão **"Conhecer"** leva à página de vendas
@@ -222,10 +222,10 @@ Code, Primeiros passos), **Plano** (Meu plano — só assinatura Cakto) e **Ajud
 conta e sair — abrem a Config na seção). É onde entram depois a vitrine "Para você", "Para chamar"
 (A/B) e a fidelidade (H).
 
-**Ajuste pendente (pequeno), do Pro:** um `subscription_canceled` do Pro que chega **depois** do reembolso
-marca `plan_status = canceled`. Numa assinante que ainda pague o básico, o card "Meu plano" diria
-"cancelada" até a próxima renovação do básico (o acesso não muda). Ajuste possível: ignorar o
-cancelamento do Pro quando o Pro já foi cortado. Fazer só se a dona pedir.
+**Ajuste feito (2026-12-18):** um `subscription_canceled` do Pro que chega **depois** do reembolso
+(ou com o Pro já vencido) agora é **ignorado** pelo webhook — antes marcava `plan_status = canceled` e
+o card "Meu plano" de quem ainda paga o básico diria "cancelada" sem motivo. Cancelamento com o Pro
+pago valendo continua igual (usa até `pro_until`).
 
 ---
 

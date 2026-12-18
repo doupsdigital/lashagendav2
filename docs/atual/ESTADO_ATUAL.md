@@ -347,10 +347,10 @@ Web Push.
       pela Cakto (`pro_mensal`, obrigado em `/pro-ativado`), tela `/app/<slug>/pro`, menu lateral ☰,
       slide de faturamento da landing trocado pelo Início. Compra-teste real com reembolso feita no
       `doniteste`. Vendido **só dentro do app**.
-- [ ] **Parte 2, próximos:** D (sinal contra falta) **em produção desde 2026-12-18** (seção 12 de
+- [x] **Parte 2, recursos do Pro e vitrine (concluído em 2026-12-18):** D (sinal contra falta) **em produção desde 2026-12-18** (seção 12 de
       `PARTE2_PLANO_PRO.md`; SQL `20261218_sinal.sql` rodado no dev e na produção). H (cartão fidelidade) **em produção desde 2026-12-18** (PR #24; seção 13; SQL
-      `20261218_fidelidade.sql` rodado no dev e na produção). Vitrine "Para você" **feita em 2026-12-18 na `desenv`** (seção 6;
-      sem SQL). Com ela, os recursos planejados da parte 2 estão todos feitos. A+B (lembrete de manutenção e clientes sumidas) foram para "Talvez no
+      `20261218_fidelidade.sql` rodado no dev e na produção). Vitrine "Para você" **em produção desde 2026-12-18** (seção 6; sem
+      SQL). **Com ela, os recursos planejados da parte 2 estão todos em produção.** A+B (lembrete de manutenção e clientes sumidas) foram para "Talvez no
       futuro" em 2026-12-18 — uma etapa por vez, quando a dona pedir. **Ainda não há
       assinante paga**; quando a primeira entrar, a dona avisa e a seção 10 de `PARTE2_PLANO_PRO.md` é
       atualizada.
