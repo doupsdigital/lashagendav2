@@ -151,6 +151,11 @@ async function handlePro(input: {
   }
 
   if (isCanceled) {
+    // Pro já cortado (reembolso/chargeback) ou vencido: a Cakto manda o
+    // cancelamento da assinatura junto (visto na compra-teste de 2026-12-17).
+    // Ignora, senão o card "Meu plano" de quem ainda paga o básico diria
+    // "cancelada" sem motivo. O aviso do corte já foi para o Telegram.
+    if (!hasPaidPro(order)) return done('ignored', 'Pro: cancelamento com o Pro já cortado ou vencido', order.slug);
     // Para de renovar; ela usa o Pro até `pro_until`.
     await supabaseAdmin.from('studios').update({ plan_status: 'canceled' }).eq('id', order.id);
     await sendTelegramMessage(proCanceledMessage({ name: order.owner_name, slug: order.slug, proUntil: order.pro_until }));

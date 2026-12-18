@@ -222,10 +222,10 @@ Code, Primeiros passos), **Plano** (Meu plano — só assinatura Cakto) e **Ajud
 conta e sair — abrem a Config na seção). É onde entram depois a vitrine "Para você", "Para chamar"
 (A/B) e a fidelidade (H).
 
-**Ajuste pendente (pequeno), do Pro:** um `subscription_canceled` do Pro que chega **depois** do reembolso
-marca `plan_status = canceled`. Numa assinante que ainda pague o básico, o card "Meu plano" diria
-"cancelada" até a próxima renovação do básico (o acesso não muda). Ajuste possível: ignorar o
-cancelamento do Pro quando o Pro já foi cortado. Fazer só se a dona pedir.
+**Ajuste feito (2026-12-18):** um `subscription_canceled` do Pro que chega **depois** do reembolso
+(ou com o Pro já vencido) agora é **ignorado** pelo webhook — antes marcava `plan_status = canceled` e
+o card "Meu plano" de quem ainda paga o básico diria "cancelada" sem motivo. Cancelamento com o Pro
+pago valendo continua igual (usa até `pro_until`).
 
 ---
 

@@ -50,6 +50,7 @@ check('Pro pago: passou da folga = não', hasPaidPro({ pro_until: iso(NOW - 4 * 
 
 // Reembolsos
 check('corte na hora: já antes da folga', Date.parse(revokedUntil(NOW)) + CAKTO_GRACE_MS < NOW, true);
+check('cancelamento depois do reembolso: Pro cortado não conta como pago (webhook ignora)', hasPaidPro({ pro_until: revokedUntil(NOW) }, NOW + 60_000), false);
 check('reembolso do básico sem Pro: corta', Date.parse(basicRevokePaidUntil({ pro_until: null }, NOW)) + CAKTO_GRACE_MS < NOW, true);
 check('reembolso do básico com Pro pago: acesso fica até o fim do Pro', basicRevokePaidUntil({ pro_until: '2027-01-17T15:00:00.000Z' }, NOW), '2027-01-17T15:00:00.000Z');
 
