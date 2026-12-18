@@ -130,7 +130,7 @@ O resto de Clientes (cadastro, busca, perfil, histórico, faltas, botão de What
   outros projetos — bem mais trabalho).
 - Só leva para fora do app: **nenhum pixel entra no LashAgenda** (regra de saúde respeitada).
 - Complexidade **baixa** (tela com cards e links, sem banco novo). Vale para os dois planos.
-- **Implementado em 2026-12-18.** Decisões da dona: só **Manual da Lash** (R$ 27,
+- **Implementado e em produção desde 2026-12-18** (conferido no `doniteste`). Decisões da dona: só **Manual da Lash** (R$ 27,
   `manualdalash.com.br/lp`), **Agenda Lotada** (R$ 37, `agendalotada.com`) e **LashBox**
   (R$ 19,90/mês, `lashbox.app/lp`) — o Pro **não** entra; **só no menu lateral** (grupo "Mais para
   você" → "Para você", tela `/app/<slug>/para-voce`); botão **"Conhecer"** leva à página de vendas
