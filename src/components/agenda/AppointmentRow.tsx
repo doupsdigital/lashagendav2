@@ -3,6 +3,7 @@
 import React from 'react';
 import { CheckCircle, XCircle } from 'lucide-react';
 import type { AgendaAppointment } from '@/lib/scheduling/agenda-service';
+import { awaitingDeposit, depositLabel } from '@/lib/scheduling/deposit';
 
 interface AppointmentRowProps {
   appointment: AgendaAppointment;
@@ -20,6 +21,8 @@ export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onA
   // A lista só abre no navegador (recolhida no HTML do servidor), então dá
   // para olhar o relógio aqui sem divergir na hidratação.
   const [isPast] = React.useState(() => new Date(appointment.starts_at).getTime() < Date.now());
+  // Sinal contra falta (Pro): aprovar = "Sinal recebido".
+  const deposit = awaitingDeposit(appointment) ? (appointment.deposit_amount as number) : null;
 
   return (
     <div className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-amber-50/40 transition-colors">
@@ -31,6 +34,11 @@ export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onA
           {isPast && <span className="ml-1.5 text-[12px] font-bold text-amber-700">· já passou</span>}
         </p>
         <p className="text-[13px] text-ink-faint truncate">{appointment.service_title}</p>
+        {deposit !== null && (
+          <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[12px] font-bold text-amber-800">
+            💰 Aguardando sinal · {depositLabel(deposit)}
+          </p>
+        )}
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <button
@@ -39,7 +47,7 @@ export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onA
           className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold rounded-lg transition-colors"
         >
           <CheckCircle className="w-3.5 h-3.5" />
-          Aprovar
+          {deposit !== null ? 'Sinal recebido' : 'Aprovar'}
         </button>
         <button
           type="button"

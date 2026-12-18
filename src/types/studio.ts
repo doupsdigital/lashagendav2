@@ -48,6 +48,11 @@ export interface StudioRow {
   min_notice_minutes: number;
   booking_window_days: number;
   post_booking_message: string | null;
+  /** Sinal contra falta (Pro, parte 2 D). Opcionais: antes do SQL não existem. */
+  deposit_enabled?: boolean | null;
+  deposit_amount?: number | string | null;
+  deposit_pix_key?: string | null;
+  deposit_deadline_hours?: number | null;
 
   plan_status: PlanStatus;
   cakto_plan: CaktoPlan | null;
@@ -139,6 +144,9 @@ export interface AppointmentRow {
   canceled_at: string | null;
   canceled_by: 'client' | 'professional' | null;
   cancel_reason: string | null;
+  /** Sinal contra falta (Pro): valor pedido (null = sem sinal) e quando ela confirmou. */
+  deposit_amount?: number | string | null;
+  deposit_paid_at?: string | null;
 }
 
 export interface AppointmentItemRow {

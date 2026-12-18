@@ -41,14 +41,15 @@ mais caro.
 | Catálogo, agendamento, agenda, clientes (cadastro, histórico, faltas), avisos no celular | ✅ | ✅ |
 | **Ficha da cliente** (ficha técnica + saúde e cuidados) | 🔒 | ✅ |
 | **Relatórios** | 🔒 | ✅ — "poucas vão usar; o plano de entrada fica mais limpo" |
-| **A. Lembrete de manutenção** | 🔒 | ✅ |
-| **B. Clientes sumidas** | 🔒 | ✅ |
+| A. Lembrete de manutenção | — | ⏸ talvez no futuro (seção 7) |
+| B. Clientes sumidas | — | ⏸ talvez no futuro (seção 7) |
 | **D. Sinal contra falta** (opcional, ela liga se quiser) | 🔒 | ✅ |
 | **H. Cartão fidelidade** | 🔒 | ✅ |
 | Vitrine "Para você" (seção 6) | ✅ | ✅ |
 
-**Primeiro Pro (ordem sugerida de implementação):** ficha + relatórios (só bloquear o que já
-existe) → A + B (feitos juntos) → D → H.
+**Ordem de implementação (revista em 2026-12-18):** ficha + relatórios (feito) → **D** → **H** →
+vitrine "Para você" (seção 6). A e B saíram do Pro: a dona achou que seriam pouco necessários e
+foram para "Talvez no futuro" (seção 7).
 
 **Preço do Pro (decidido em 2026-12-17):** **R$ 39,90/mês**, só mensal (assinatura na Cakto,
 cartão ou Pix). Sem anual por enquanto. Vendido **só dentro do app** nesta etapa: a ficha não pode
@@ -62,7 +63,7 @@ entrarem os recursos que podem ser anunciados (A, B, D, H).
 **"Sem WhatsApp"** nesta conversa significa **sem integração/API de WhatsApp** (mensagem automática,
 custo por mensagem). Botão que abre o WhatsApp da cliente com mensagem pronta é **bem-vindo**.
 
-### A. Lembrete de manutenção — complexidade baixa a média
+### A. Lembrete de manutenção — ⏸ movido para "Talvez no futuro" (2026-12-18)
 - No Início, a lista **"Para chamar hoje"**: "Maria · 18 dias desde a última manutenção".
 - Botão que abre o **WhatsApp da cliente com a mensagem pronta** (ex.: "Oi, Maria! Já faz 18 dias
   da sua manutenção, vamos marcar?" + link do catálogo). Facilitar ao máximo.
@@ -70,7 +71,7 @@ custo por mensagem). Botão que abre o WhatsApp da cliente com mensagem pronta �
 - Calculado a partir do último atendimento concluído da cliente (o histórico já existe).
 - Marcar "já chamei" para sair da lista.
 
-### B. Clientes sumidas — complexidade baixa (feita junto com a A)
+### B. Clientes sumidas — ⏸ movido para "Talvez no futuro" (2026-12-18)
 - Lista de quem não volta há mais de X dias (X configurável, ex.: 45).
 - Mesmo botão de **WhatsApp com mensagem pronta** para reconquistar.
 
@@ -83,8 +84,7 @@ custo por mensagem). Botão que abre o WhatsApp da cliente com mensagem pronta �
 - **Sem cobrança automática** (o app não confere o Pix; ela confirma). Cobrança Pix integrada
   seria complexidade alta e fica fora.
 - Origem: uma lead pediu isso numa venda do StudioMenu. A dona não é fã — por isso é opcional.
-- A decidir na implementação: prazo para o sinal e o que acontece se não chegar (liberar o horário
-  sozinho ou só avisar a profissional).
+- **Decidido na implementação (2026-12-18)** — ver seção 12.
 
 ### H. Cartão fidelidade — complexidade média — precisa ser MUITO fácil
 - Uma configuração só: "A cada **[10]** atendimentos, a cliente ganha **[texto livre]**".
@@ -134,6 +134,11 @@ O resto de Clientes (cadastro, busca, perfil, histórico, faltas, botão de What
 
 ## 7. Talvez no futuro
 
+- **A. Lembrete de manutenção e B. Clientes sumidas** (descritos na seção 4): tirados do Pro em
+  2026-12-18 — a dona achou que seriam pouco necessários. Chegaram a ser programados e foram
+  revertidos antes de qualquer commit (desenho pronto: prazo de retorno em cada serviço, "já chamei",
+  prazo de sumida no estúdio; listas no Início e numa tela "Para chamar", botão de WhatsApp com
+  mensagem pronta).
 - **I. Lista de espera:** a cliente entra na fila de um dia cheio; se vagar, a profissional é
   avisada. Só se não deixar o app pesado demais.
 - **G. Fotos de cada atendimento** no histórico da cliente (e no catálogo como portfólio): só
@@ -210,7 +215,32 @@ Code, Primeiros passos), **Plano** (Meu plano — só assinatura Cakto) e **Ajud
 conta e sair — abrem a Config na seção). É onde entram depois a vitrine "Para você", "Para chamar"
 (A/B) e a fidelidade (H).
 
-**Ajuste pendente (pequeno):** um `subscription_canceled` do Pro que chega **depois** do reembolso
+**Ajuste pendente (pequeno), do Pro:** um `subscription_canceled` do Pro que chega **depois** do reembolso
 marca `plan_status = canceled`. Numa assinante que ainda pague o básico, o card "Meu plano" diria
 "cancelada" até a próxima renovação do básico (o acesso não muda). Ajuste possível: ignorar o
 cancelamento do Pro quando o Pro já foi cortado. Fazer só se a dona pedir.
+
+---
+
+## 12. Sinal contra falta (D) — implementado em 2026-12-18
+
+Decisões da dona:
+- **Só valor fixo em R$** (sem %). Até R$ 5.000. Chave Pix obrigatória ao ligar.
+- **Vale nos dois modos** (automático e com aprovação): todo agendamento feito **pela cliente no
+  catálogo** entra como `pending` "aguardando sinal". Os que a profissional marca na Agenda **não**
+  pedem sinal. Sem Pro valendo, o app para de pedir sozinho.
+- **Sem cancelamento automático:** o horário fica esperando até ela tocar em **"Sinal recebido"**
+  (vira confirmado e grava `deposit_paid_at`) ou **"Recusar"** (libera o horário). O prazo (1h, 2h,
+  6h ou 1 dia) é **só um aviso** para a cliente.
+- Tela final do agendamento e página do agendamento da cliente: valor, chave Pix com **Copiar
+  chave** e botão **"Enviar comprovante no WhatsApp"** (mensagem pronta para o WhatsApp do estúdio).
+- Ao confirmar avisando pelo WhatsApp, a mensagem ganha "💰 Sinal de R$ X recebido".
+
+Técnico:
+- SQL `docs/migrations/20261218_sinal.sql`: `studios.deposit_enabled/deposit_amount/deposit_pix_key/
+  deposit_deadline_hours` e `appointments.deposit_amount/deposit_paid_at` (o valor fica gravado no
+  agendamento, então mudar a configuração não altera os antigos). **Rodado no dev em 2026-12-18;
+  precisa rodar na produção antes do merge** (a Agenda e a página da cliente leem as colunas novas).
+- Regras puras em `src/lib/scheduling/deposit.ts` (testes em `scripts/test-deposit.mjs`); salvar em
+  `PUT /api/professional/deposit` (exige Pro); seção "Sinal contra falta" em Configurações
+  (`#sinal`, `src/components/config/DepositSection.tsx`); recurso `'deposit'` em `PRO_FEATURES`.

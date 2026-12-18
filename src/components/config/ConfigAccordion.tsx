@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, CalendarX, PauseCircle, UserCircle, Bell, LifeBuoy, Store, SlidersHorizontal, Link2 } from 'lucide-react';
+import { Clock, CalendarX, PauseCircle, UserCircle, Bell, LifeBuoy, Store, SlidersHorizontal, Link2, Wallet } from 'lucide-react';
 import type { Step } from 'react-joyride';
 import { SectionCard } from '@/components/app-shell/SectionCard';
 import { ProductTour } from '@/components/tour/ProductTour';
@@ -13,6 +13,8 @@ import { NotificationsSection } from './NotificationsSection';
 import { SupportSection } from './SupportSection';
 import { BusinessSection } from './BusinessSection';
 import { BookingRulesSection } from './BookingRulesSection';
+import { DepositSection } from './DepositSection';
+import type { DepositSettings } from '@/lib/scheduling/deposit';
 import { LinkSection } from './LinkSection';
 import type { BookingRules } from '@/lib/studio/booking-rules';
 import type { BusinessProfile } from '@/lib/studio/business-service';
@@ -40,9 +42,12 @@ interface ConfigAccordionProps {
   linkQr: string;
   /** E-mail do login vinculado (F10.4). */
   accountEmail: string | null;
+  /** Sinal contra falta (Pro, parte 2 D). */
+  deposit: DepositSettings;
+  hasPro: boolean;
 }
 
-type SectionKey = 'negocio' | 'link' | 'regras' | 'horarios' | 'bloqueios' | 'pausar' | 'conta' | 'notificacoes' | 'suporte';
+type SectionKey = 'negocio' | 'link' | 'regras' | 'sinal' | 'horarios' | 'bloqueios' | 'pausar' | 'conta' | 'notificacoes' | 'suporte';
 
 /** Acordeão da aba Config — 3 seções que já existiam (`BusinessHoursEditor`,
  *  `ScheduleBlocksManager`, `SubscriptionSection`), agora dentro de
@@ -62,11 +67,14 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
   bookingRules,
   linkQr,
   accountEmail,
+  deposit,
+  hasPro,
 }) => {
   const [open, setOpen] = useState<Record<SectionKey, boolean>>({
     negocio: false,
     link: false,
     regras: false,
+    sinal: false,
     horarios: false,
     bloqueios: true,
     pausar: false,
@@ -96,6 +104,7 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
       negocio: 'negocio',
       link: 'link',
       regras: 'regras',
+      sinal: 'sinal',
       conta: 'conta',
       horarios: 'horarios',
       bloqueios: 'bloqueios',
@@ -207,6 +216,20 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
           lockedHint="Disponível quando o agendamento automático (Plano Agenda) estiver ativo."
         >
           <BookingRulesSection slug={slug} initial={bookingRules} />
+        </SectionCard>
+      </div>
+
+      {/* Sinal contra falta (Pro, parte 2 D). Sem o Pro, a seção mostra o convite. */}
+      <div id="sinal">
+        <SectionCard
+          icon={Wallet}
+          title={hasPro ? 'Sinal contra falta' : 'Sinal contra falta · Pro'}
+          isOpen={open.sinal}
+          onToggle={() => toggle('sinal')}
+          locked={!bookingEnabled}
+          lockedHint="Disponível quando o agendamento automático (Plano Agenda) estiver ativo."
+        >
+          <DepositSection slug={slug} initial={deposit} hasPro={hasPro} hasWhatsapp={Boolean(business.whatsapp?.trim())} />
         </SectionCard>
       </div>
 

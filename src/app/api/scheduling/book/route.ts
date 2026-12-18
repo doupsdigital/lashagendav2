@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { getStudioBySlug } from '@/lib/studio-service';
-import { isBookingLive, isPreviewExpired, isPreviewStudio } from '@/lib/studio-access';
+import { isBookingLive, isPreviewExpired, isPreviewStudio, studioHasFeature } from '@/lib/studio-access';
+import { depositProofMessage, depositSettingsFromRow, depositToRequest } from '@/lib/scheduling/deposit';
+import { normalizeWhatsappBR } from '@/lib/format';
 import { computeAvailableSlots } from '@/lib/scheduling/availability';
 import { DEMO_RULES, demoDayContext } from '@/lib/scheduling/demo-booking';
 import { getAvailableSlotsForDate } from '@/lib/scheduling/slot-lookup';
@@ -118,13 +120,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, message: 'Erro ao confirmar o agendamento.' }, { status: 500 });
     }
 
-    // Modo automático confirma na hora; com aprovação fica aguardando ela.
+    // Sinal contra falta (Pro, parte 2 D): ligado, o agendamento espera o
+    // sinal nos dois modos. Sem sinal: automático confirma na hora; com
+    // aprovação fica aguardando ela.
+    const depositSettings = depositSettingsFromRow(studio);
+    const depositAmount = depositToRequest(depositSettings, studioHasFeature(studio, 'deposit'));
     const result = await createAppointment({
       studioId: studio.id,
       clientId,
       startsAt: startsAtDate,
       items,
-      status: studio.booking_mode === 'auto' ? 'confirmed' : 'pending',
+      status: depositAmount || studio.booking_mode !== 'auto' ? 'pending' : 'confirmed',
+      depositAmount,
       origin: 'catalog',
       clientNotes: client_notes,
     });
@@ -149,7 +156,7 @@ export async function POST(request: Request) {
     // o aviso leva direto para a lista de "aguardando".
     const confirmed = result.appointment.status === 'confirmed';
     await sendPushToStudio(studio.id, {
-      title: confirmed ? '📅 Novo agendamento confirmado' : '⏳ Novo agendamento para confirmar',
+      title: confirmed ? '📅 Novo agendamento confirmado' : depositAmount ? '💰 Novo agendamento aguardando sinal' : '⏳ Novo agendamento para confirmar',
       body: `${client_name.trim()} · ${items.map((i) => i.title).join(' + ')} · ${weekday}, ${dayMonth} às ${time}`,
       url: confirmed ? `/app/${studio.slug}/agenda` : `/app/${studio.slug}/agenda#pendentes`,
     });
@@ -157,9 +164,30 @@ export async function POST(request: Request) {
     // O link único vai só para quem acabou de agendar (F5.4): é por ele que a
     // cliente vê, adiciona à agenda e cancela.
     const { manage_token: manageToken, ...appointment } = result.appointment;
+    // Sinal: chave Pix e o WhatsApp dela com a mensagem do comprovante pronta.
+    const studioWhatsapp = normalizeWhatsappBR(studio.whatsapp);
+    const deposit = depositAmount
+      ? {
+          amount: depositAmount,
+          pixKey: depositSettings.pixKey,
+          deadlineHours: depositSettings.deadlineHours,
+          proofUrl: studioWhatsapp
+            ? `https://wa.me/${studioWhatsapp}?text=${encodeURIComponent(
+                depositProofMessage({
+                  ownerName: studio.owner_name || '',
+                  services: items.map((i) => i.title).join(' + '),
+                  dateLabel: `${startsAtDate.toLocaleDateString('pt-BR', { weekday: 'long', timeZone: 'America/Sao_Paulo' })}, ${dayMonth}`,
+                  time,
+                  amount: depositAmount,
+                })
+              )}`
+            : null,
+        }
+      : null;
     return NextResponse.json({
       success: true,
       appointment,
+      deposit,
       manageUrl: manageAppointmentPath(studio.slug, manageToken),
       icsUrl: `/api/scheduling/appointment/${manageToken}/ics?slug=${studio.slug}`,
       service: { title: items.map((i) => i.title).join(' + '), price: priceToLabel(totalPrice(items)) },

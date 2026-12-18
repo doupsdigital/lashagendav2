@@ -49,6 +49,8 @@ check('confirmação com o primeiro nome', confirm.startsWith('Olá, Joana!'), t
 check('confirmação com data, hora e serviços', confirm.includes('26 de novembro às 14:00') && confirm.includes('Volume Russo + Remoção'), true);
 check('confirmação com o link da cliente', confirm.includes('Para ver ou cancelar: https://x/c/teste/agendamento/abc'), true);
 check('confirmação sem link não fala de link', buildConfirmMessage(base).includes('Para ver'), false);
+check('confirmação do sinal cita o valor recebido', buildConfirmMessage({ ...base, depositReceived: 'R$ 30,00' }).includes('💰 Sinal de R$ 30,00 recebido'), true);
+check('confirmação sem sinal não fala de sinal', buildConfirmMessage(base).includes('Sinal'), false);
 
 const reject = buildRejectMessage({ ...base, reason: 'Vou estar em curso nesse dia.', catalogUrl: 'https://teste.lashagenda.com' });
 check('recusa com o motivo', reject.includes('Vou estar em curso nesse dia.'), true);

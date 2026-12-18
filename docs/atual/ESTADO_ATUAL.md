@@ -347,8 +347,10 @@ Web Push.
       pela Cakto (`pro_mensal`, obrigado em `/pro-ativado`), tela `/app/<slug>/pro`, menu lateral ☰,
       slide de faturamento da landing trocado pelo Início. Compra-teste real com reembolso feita no
       `doniteste`. Vendido **só dentro do app**.
-- [ ] **Parte 2, próximos:** recursos do Pro A+B (lembrete de manutenção e clientes sumidas), D (sinal),
-      H (fidelidade) e a vitrine "Para você" — uma etapa por vez, quando a dona pedir. **Ainda não há
+- [ ] **Parte 2, próximos:** D (sinal contra falta) **feito em 2026-12-18 na `desenv`** (seção 12 de
+      `PARTE2_PLANO_PRO.md`; SQL `20261218_sinal.sql` rodado no dev, **falta rodar na produção antes do
+      merge**). Depois H (cartão fidelidade) e a vitrine "Para você". A+B (lembrete de manutenção e clientes sumidas) foram para "Talvez no
+      futuro" em 2026-12-18 — uma etapa por vez, quando a dona pedir. **Ainda não há
       assinante paga**; quando a primeira entrar, a dona avisa e a seção 10 de `PARTE2_PLANO_PRO.md` é
       atualizada.
 

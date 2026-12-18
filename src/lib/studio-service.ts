@@ -6,6 +6,7 @@ import { parseOnboardingSteps, type OnboardingSteps } from './self-serve-onboard
 import { hasPaidAccess, hasProAccess, isAccessLapsed, isBookingLive } from './studio-access';
 import { randomUUID } from 'node:crypto';
 import { resolveDurationMinutes, toNumberOrNull } from './service-format';
+import { depositSettingsFromRow, type DepositSettings } from './scheduling/deposit';
 import { nichePresetsMap } from '@/data/niche-presets';
 import type { CatalogOrderData, ProcedureItem, ProcedureVariation } from '@/types/catalog';
 import type { BookingMode, CaktoPlan, PlanStatus, ServiceRow, ServiceVariationRow, StudioRow } from '@/types/studio';
@@ -384,6 +385,8 @@ export interface ProfessionalStudio {
   /** Plano Pro (parte 2): ficha da cliente e relatórios. */
   has_pro: boolean;
   pro_until: string | null;
+  /** Sinal contra falta (Pro, parte 2 D). */
+  deposit: DepositSettings;
   manual_pro: boolean;
   auth_user_id: string | null;
   billing_email?: string;
@@ -411,6 +414,7 @@ export function studioToProfessional(studio: StudioRow): ProfessionalStudio {
     manual_plan: studio.manual_plan,
     has_pro: hasProAccess(studio),
     pro_until: studio.pro_until ?? null,
+    deposit: depositSettingsFromRow(studio),
     manual_pro: Boolean(studio.manual_pro),
     auth_user_id: studio.auth_user_id,
     billing_email: studio.billing_email || undefined,
