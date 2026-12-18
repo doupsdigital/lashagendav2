@@ -239,8 +239,8 @@ Decisões da dona:
 Técnico:
 - SQL `docs/migrations/20261218_sinal.sql`: `studios.deposit_enabled/deposit_amount/deposit_pix_key/
   deposit_deadline_hours` e `appointments.deposit_amount/deposit_paid_at` (o valor fica gravado no
-  agendamento, então mudar a configuração não altera os antigos). **Rodado no dev em 2026-12-18;
-  precisa rodar na produção antes do merge** (a Agenda e a página da cliente leem as colunas novas).
+  agendamento, então mudar a configuração não altera os antigos). **Rodado no dev e na produção em
+  2026-12-18; em produção desde 2026-12-18** (merge `desenv`→`main`, conferido no `doniteste`).
 - Regras puras em `src/lib/scheduling/deposit.ts` (testes em `scripts/test-deposit.mjs`); salvar em
   `PUT /api/professional/deposit` (exige Pro); seção "Sinal contra falta" em Configurações
   (`#sinal`, `src/components/config/DepositSection.tsx`); recurso `'deposit'` em `PRO_FEATURES`.
