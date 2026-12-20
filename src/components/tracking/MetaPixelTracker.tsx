@@ -12,6 +12,10 @@ import Script from 'next/script';
  *  layout raiz, no app da profissional nem no catálogo `/c/` — o pixel do v1
  *  foi restringido pela Meta por ver termos de saúde.
  *
+ *  `autoConfig` desligado (2026-12-20): sem isso a Meta lia o texto dos botões
+ *  sozinha e criava um "Subscribe" a cada clique em "ATIVAR MENSAL". Só saem
+ *  os eventos que o código manda.
+ *
  *  O número vem de `NEXT_PUBLIC_META_PIXEL_ID` (Vercel). Sem ele, ou com algo
  *  que não seja só dígitos, nada é carregado. */
 const PIXEL_ID = (process.env.NEXT_PUBLIC_META_PIXEL_ID ?? '').trim();
@@ -29,6 +33,7 @@ n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.p
 n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;
 s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script',
 'https://connect.facebook.net/en_US/fbevents.js');
+fbq('set','autoConfig',false,'${PIXEL_ID}');
 fbq('init','${PIXEL_ID}');
 fbq('track','PageView');`,
         }}
