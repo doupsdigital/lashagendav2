@@ -4,7 +4,8 @@ import { supportWhatsappUrl } from '@/lib/support';
 
 /** Política de privacidade (F14). Exigida pelo Google para publicar o login
  *  com Google; o endereço `www.lashagenda.com/privacidade` está no Branding
- *  do Google Cloud. Página pública e sem pixel. Regra de saúde
+ *  do Google Cloud. Página pública e sem pixel (a seção 5 e a 6 avisam do
+ *  pixel da Meta nas páginas de venda — F15.2, 2026-12-20). Regra de saúde
  *  (DECISOES_DE_PRODUTO, seção 5): a ficha é citada só como "fichas de
  *  atendimento" e "informações sensíveis", sem os termos proibidos. */
 export const metadata: Metadata = {
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Como o LashAgenda cuida dos dados das profissionais e das clientes delas.',
 };
 
-const UPDATED_AT = '3 de dezembro de 2026';
+const UPDATED_AT = '20 de dezembro de 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -115,6 +116,11 @@ export default function PrivacidadePage() {
             <li>Google: login com Google, quando a profissional escolhe essa opção.</li>
             <li>Serviços de notificação do celular e do navegador (Google, Apple e outros): avisos no celular.</li>
             <li>Ferramentas de medição de uso, quando ativas, para entender como o site é usado e melhorá-lo.</li>
+            <li>
+              Meta (Facebook e Instagram): pixel de anúncios, só nas páginas de venda do LashAgenda e no
+              pagamento pela Cakto, para medir os anúncios (visitas, prévias geradas, cliques para ativar e
+              compras).
+            </li>
           </ul>
           <p>
             O app da profissional, o catálogo e a página de agendamento não têm pixel de anúncio. Também
@@ -126,6 +132,11 @@ export default function PrivacidadePage() {
           <p>
             Usamos cookies e o armazenamento do navegador para manter o login, lembrar preferências (como as
             dicas do app já vistas) e fazer o app instalado funcionar. Sem eles, não dá para entrar no app.
+          </p>
+          <p>
+            Nas páginas de venda, o pixel da Meta também usa cookies para medir os anúncios. Dá para limitar
+            isso nas preferências de anúncios da sua conta da Meta ou bloqueando cookies de terceiros no
+            navegador.
           </p>
         </Section>
 
