@@ -62,6 +62,7 @@ export const RESERVED_SLUGS = [
   'media',
   // Pagamento
   'cakto',
+  'pixels', // pixels.lashagenda.com → Cakto (domínio do pixel nos checkouts, F15.2)
   'checkout',
   'pagamento',
   'pay',
