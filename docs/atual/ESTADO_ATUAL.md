@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-15 — F15.1 concluída: landing nova no ar em `/` e `/lash` (longa) e `/lashc` (curta, teste A/B).**
+> Última atualização: **2026-12-20 — F15.2 concluída: pixel novo da Meta no ar nas páginas de venda e nos dois checkouts da Cakto (navegador + servidor).**
 
 ---
 
@@ -12,7 +12,7 @@
 | | |
 |---|---|
 | **Fase atual** | **F15 — Página de venda + marketing** (desde 2026-12-10). **F15.1 (landing) concluída em 2026-12-15** — PR #18 na `main`. F14 encerrada. **Preço do Mensal: R$ 24,90 desde 2026-12-15** (PR #20; checkouts da Cakto conferidos) (era R$ 22,90; Anual R$ 197). Na mesma data, a landing passou a mostrar o **Mensal primeiro e o Anual abaixo**. Melhorias de UI U1–U7 em produção (PRs #14–#17; registro em `docs/atual/MELHORIAS-UI.md`). |
-| **Próxima etapa** | **F15.2 — rastreamento.** Já pronto: PostHog com o funil e a versão da página (`variant`), os eventos Lead/AddToCart no código e, desde 2026-12-17, o **código do pixel** (`src/components/tracking/MetaPixelTracker.tsx`, montado só em `LashLandingEntry`: `/`, `/lash`, `/lashc`; nunca no app nem no catálogo `/c/`). Ele só carrega quando a variável **`NEXT_PUBLIC_META_PIXEL_ID`** existe na Vercel (Production) — sem ela, nada muda. Falta (em casa): criar o pixel novo, pôr o número na Vercel e fazer um redeploy, pôr o mesmo pixel nos dois produtos da Cakto (InitiateCheckout/Purchase), conferir os eventos no Gerenciador de Eventos e se as UTMs chegam até a compra. Depois a **F15.3** (criativos e campanha, um conjunto para `/lash` e outro para `/lashc`; **textos dos anúncios prontos em `docs/marketing/TEXTOS_ANUNCIOS_F15_3.md`**, para os 4 vídeos de `Downloads/lashagenda-videos/out/`). **Meta (pixel novo, campanhas, anúncios — F15.2/F15.3) só na estação de casa**: na do trabalho ela não tem acesso; o código do pixel pode ser preparado aqui. **F15.4 decidida (2026-12-10):** o StudioMenu não vira porta de entrada por enquanto; o LashAgenda é anunciado sozinho. Produção: `doniteste` é o estúdio de teste permanente (Liberado à mão). |
+| **Próxima etapa** | **F15.3 — criativos e campanha** (só na estação de casa), seguindo as instruções específicas que a dona vai passar. Um conjunto para `/lash` e outro para `/lashc`; **textos dos anúncios em `docs/marketing/TEXTOS_ANUNCIOS_F15_3.md`**, para os 4 vídeos de `Downloads/lashagenda-videos/out/`. Campanha criada **pausada**; não gastar sem confirmação; não anunciar o Pro nem a ficha. **F15.2 concluída em 2026-12-20** (PRs #28, #29, #30): pixel **LashAgenda Site** (`1712220250455076`) em `NEXT_PUBLIC_META_PIXEL_ID` (Vercel, Production), só em `/`, `/lash`, `/lashc` (conferido: fora de `/privacidade`, `/c/`, catálogo, `/entrar`, `/app`). `autoConfig` desligado no código e na Meta (ela lia os botões e criava "Subscribe"). Eventos conferidos no Gerenciador: PageView, Lead, AddToCart e, da Cakto, InitiateCheckout; UTMs chegam ao link do checkout. Cakto: mesmo pixel no **Mensal** e no **Anual** (não no Pro), domínio `pixels.lashagenda.com` (CNAME → `pixels.cakto.com.br` na Vercel; `pixels` reservado como slug), tipo **API** com token verificado (navegador + servidor), Pix e boleto contam **quando pagos**. **Purchase** ainda não visto: conferir na primeira venda dos anúncios. Pixel antigo restrito `lash` (`1042165951490026`) não recebe nada do LashAgenda (só agendalotada, studiomenu e um checkout Kiwify). Privacidade avisa do pixel (PR #28). **F15.4 decidida (2026-12-10):** o StudioMenu não vira porta de entrada por enquanto; o LashAgenda é anunciado sozinho. Produção: `doniteste` é o estúdio de teste permanente (Liberado à mão). |
 | **Fases concluídas** | F0, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F11, F12 (F12: teste da usuária — instalar no celular, push de agendamento, +1 mês pelo admin — fica para os testes do fim; F11: teste do marco M3 pela usuária ainda a fazer — Vercel, Cakto de teste e Resend já configurados; F10: teste do marco M2 pela usuária ainda a fazer — "dia de trabalho" simulado; F9: teste da usuária da F9 ainda a fazer; F8: teste da usuária da F8 ainda a fazer; F7: teste da usuária da F7 ainda a fazer; F6: teste do marco M1 pela usuária ainda a fazer; F2: teste superficial da usuária ok em 2026-11-24; teste a fundo fica para a fase de testes) |
 | **Bloqueios** | Nenhum |
 
@@ -264,8 +264,8 @@
   `transform`/`opacity`, pausam fora da tela, respeitam "reduzir movimento" e funcionam sem JS.
   Foto dos cílios em loop: `public/landing/cilios-faixa.webp` (`LashPhoto`). O simulador calcula
   os dias só no navegador (a página é gerada no build). A página anterior (2026-11-17) fica
-  guardada, sem uso, em `src/components/self-serve/` + `data/landing-niche-content.tsx`. Sem
-  pixel da Meta ainda (F15.2). `lashc` e `lash-nova` reservados como slug; `/lashc` no
+  guardada, sem uso, em `src/components/self-serve/` + `data/landing-niche-content.tsx`. Pixel da
+  Meta desde 2026-12-20 (F15.2, `MetaPixelTracker` em `LashLandingEntry`). `lashc` e `lash-nova` reservados como slug; `/lashc` no
   subdomínio de catálogo vai para o `www`.
 - Segurança (F13, código): revisadas as 45 rotas (sessão/admin/segredo/rate limit), nenhum
   segredo no navegador, RLS conferido no banco dev com a chave pública (13 tabelas, storage e
