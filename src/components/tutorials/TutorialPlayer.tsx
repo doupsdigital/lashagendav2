@@ -10,6 +10,7 @@ import { AddServiceScene } from './scenes/AddServiceScene';
 import { BusinessHoursScene } from './scenes/BusinessHoursScene';
 import { ScheduleBlocksScene } from './scenes/ScheduleBlocksScene';
 import { ApproveBookingScene } from './scenes/ApproveBookingScene';
+import { ShareLinkScene } from './scenes/ShareLinkScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -34,6 +35,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   horarios: BusinessHoursScene,
   bloqueios: ScheduleBlocksScene,
   aprovar: ApproveBookingScene,
+  'divulgar-link': ShareLinkScene,
 };
 
 const DESIGN_W = 390;

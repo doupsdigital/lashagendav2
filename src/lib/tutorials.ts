@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -19,6 +19,9 @@ export interface Tutorial {
   /** Botão "Fazer agora": leva para a tela da funcionalidade. */
   doLabel: string;
   doHref: (slug: string) => string;
+  /** Recurso do Pro: fica na tela "Recursos Pro" (`/tutoriais/pro`), não na
+   *  lista principal (2026-12-21, pedido da dona: mais limpo e com contexto). */
+  pro?: boolean;
 }
 
 export const TUTORIALS: Tutorial[] = [
@@ -66,6 +69,15 @@ export const TUTORIALS: Tutorial[] = [
     steps: 4,
     doLabel: 'Ver meus pedidos',
     doHref: (slug) => `/app/${slug}/agenda#pendentes`,
+  },
+  {
+    key: 'divulgar-link',
+    title: 'Divulgar o seu link',
+    description: 'Copiar o link pelo Início ou pela Config, mandar no WhatsApp e usar o QR code no estúdio.',
+    seconds: 27,
+    steps: 4,
+    doLabel: 'Ver meu link',
+    doHref: (slug) => `/app/${slug}/config#link`,
   },
 ];
 

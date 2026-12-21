@@ -32,6 +32,8 @@ function migrateLocalKeys(oldSlug: string, newSlug: string) {
   }
 }
 
+const btn = 'flex-1 h-12 rounded-xl text-[15px] font-bold flex items-center justify-center gap-2';
+
 /** Meu link (F10.3): o endereço do catálogo, copiar/compartilhar, QR code e
  *  a troca do endereço (com confirmação — o link antigo para de funcionar). */
 export const LinkSection: React.FC<LinkSectionProps> = ({ slug, qrDataUrl }) => {
@@ -97,39 +99,18 @@ export const LinkSection: React.FC<LinkSectionProps> = ({ slug, qrDataUrl }) => 
     }
   };
 
-  const btn = 'flex-1 h-12 rounded-xl text-[15px] font-bold flex items-center justify-center gap-2';
-
   return (
     <div className="flex flex-col gap-4">
-      <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3">
-        <p className="text-[13px] font-bold uppercase tracking-wider text-rose-800/70">Seu link</p>
-        <p className="font-bold text-[17px] text-rose-800 break-all">{display}</p>
-      </div>
-
-      <div className="flex gap-2">
-        <button type="button" onClick={copy} className={`${btn} bg-rose-600 text-white`}>
-          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Copiado!' : 'Copiar'}
-        </button>
-        {canShare && (
-          <button type="button" onClick={share} className={`${btn} bg-surface border border-rose-300 text-rose-700`}>
-            <Share2 className="w-4 h-4" /> Compartilhar
-          </button>
-        )}
-      </div>
-
-      <div className="flex flex-col items-center gap-3 rounded-xl border border-linen bg-surface p-4">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={qrDataUrl} alt={`QR code do link ${display}`} className="w-44 h-44" />
-        <p className="text-[14px] text-ink-soft text-center">A cliente aponta a câmera do celular e abre seu catálogo.</p>
-        <div className="flex gap-2 w-full">
-          <a href={qrDataUrl} download={`qr-${slug}.png`} className={`${btn} bg-surface border border-rose-300 text-rose-700`}>
-            <Download className="w-4 h-4" /> Baixar
-          </a>
-          <Link href={`/app/${slug}/config/qr`} className={`${btn} bg-surface border border-rose-300 text-rose-700`}>
-            <Printer className="w-4 h-4" /> Imprimir
-          </Link>
-        </div>
-      </div>
+      <LinkShareView
+        display={display}
+        qrDataUrl={qrDataUrl}
+        downloadName={`qr-${slug}.png`}
+        printHref={`/app/${slug}/config/qr`}
+        copied={copied}
+        canShare={canShare}
+        onCopy={copy}
+        onShare={share}
+      />
 
       {!changing ? (
         <button type="button" onClick={() => setChanging(true)} className="self-start text-[15px] font-bold text-rose-600">
@@ -204,3 +185,53 @@ export const LinkSection: React.FC<LinkSectionProps> = ({ slug, qrDataUrl }) => 
     </div>
   );
 };
+
+interface LinkShareViewProps {
+  /** Endereço como aparece ("studio.lashagenda.com"). */
+  display: string;
+  qrDataUrl: string;
+  downloadName: string;
+  printHref: string;
+  copied: boolean;
+  canShare: boolean;
+  onCopy: () => void;
+  onShare: () => void;
+}
+
+/** O link, Copiar/Compartilhar e o QR code (2026-12-21): sem estado; o
+ *  `LinkSection` controla, e o tutorial "Divulgar o link" usa a mesma tela. */
+export function LinkShareView({ display, qrDataUrl, downloadName, printHref, copied, canShare, onCopy, onShare }: LinkShareViewProps) {
+  return (
+    <>
+      <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3">
+        <p className="text-[13px] font-bold uppercase tracking-wider text-rose-800/70">Seu link</p>
+        <p className="font-bold text-[17px] text-rose-800 break-all">{display}</p>
+      </div>
+
+      <div className="flex gap-2">
+        <button type="button" data-action="copy-link" onClick={onCopy} className={`${btn} bg-rose-600 text-white`}>
+          {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />} {copied ? 'Copiado!' : 'Copiar'}
+        </button>
+        {canShare && (
+          <button type="button" data-action="share-link" onClick={onShare} className={`${btn} bg-surface border border-rose-300 text-rose-700`}>
+            <Share2 className="w-4 h-4" /> Compartilhar
+          </button>
+        )}
+      </div>
+
+      <div className="flex flex-col items-center gap-3 rounded-xl border border-linen bg-surface p-4">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={qrDataUrl} alt={`QR code do link ${display}`} className="w-44 h-44" />
+        <p className="text-[14px] text-ink-soft text-center">A cliente aponta a câmera do celular e abre seu catálogo.</p>
+        <div className="flex gap-2 w-full">
+          <a href={qrDataUrl} download={downloadName} data-action="qr-download" className={`${btn} bg-surface border border-rose-300 text-rose-700`}>
+            <Download className="w-4 h-4" /> Baixar
+          </a>
+          <Link href={printHref} data-action="qr-print" className={`${btn} bg-surface border border-rose-300 text-rose-700`}>
+            <Printer className="w-4 h-4" /> Imprimir
+          </Link>
+        </div>
+      </div>
+    </>
+  );
+}
