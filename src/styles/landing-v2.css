@@ -397,14 +397,12 @@
   z-index: 2;
 }
 
-/* 9. Cenas de uma dobra inteira (2026-12-15), `ConversationScene.tsx`:
-   "E chega de combinar horário no WhatsApp" (`data-part="chat"`) e, depois
-   da galeria, "A cliente agenda pelo seu link" (`data-part="answer"`).
-   Adaptadas de `.la-scene`/`.la-wall`/
-   `.la-chat`/`.la-answer` da versão experimental, com as cores e a fonte da
+/* 9. Cena de uma dobra inteira (2026-12-15), `ConversationScene.tsx`:
+   "E chega de combinar horário no WhatsApp" (`data-part="chat"`). A cena
+   "A cliente agenda pelo seu link" (mural) saiu em 2026-12-21.
+   Adaptada de `.la-scene`/`.la-chat` da versão experimental, com as cores e a fonte da
    landing (fundo = `--lp-text`, balão da profissional = `--lp-accent`).
-   Sem o modo animado, é uma dobra parada: mural reduzido ao fundo, conversa
-   e resposta empilhadas, tudo visível. */
+   Sem o modo animado, é uma dobra parada com a conversa toda visível. */
 .lpv2 .lpv2-scene {
   position: relative;
   background: var(--lp-text);
@@ -425,32 +423,6 @@
   gap: 4rem;
   min-height: 100svh;
   padding: 6rem 1.25rem;
-}
-
-.lpv2 .lpv2-wall {
-  position: absolute;
-  left: calc(-100% - 1rem);
-  top: calc(-100% - 1rem);
-  width: calc(300% + 2rem);
-  height: calc(300% + 2rem);
-  display: grid;
-  grid-template: repeat(3, 1fr) / repeat(3, 1fr);
-  gap: 1rem;
-  transform: scale(0.5);
-}
-
-.lpv2 .lpv2-wall > div {
-  position: relative;
-  overflow: hidden;
-  border-radius: 2.5rem;
-}
-
-.lpv2 .lpv2-wall img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 .lpv2 .lpv2-scene-photo {
@@ -520,40 +492,10 @@
   color: #ffffff;
 }
 
-.lpv2 .lpv2-answer {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-}
-
-.lpv2 .lpv2-answer h2 {
-  max-width: 12ch;
-  font-size: clamp(2.6rem, 6.4vw, 5rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  color: #ffffff;
-}
-
-.lpv2 .lpv2-answer h2 span {
-  display: inline-block;
-  white-space: pre;
-}
-
-.lpv2 .lpv2-answer p {
-  margin: 1.5rem 0 0;
-  max-width: 32ch;
-  font-size: 1.15rem;
-  font-weight: 500;
-  line-height: 1.5;
-  color: rgba(255, 255, 255, 0.88);
-}
 
 
-/* Modo animado: cada seção vira uma pista de rolagem (3,6 telas a da
-   conversa e 4 a da resposta; batem com `CHAT_SCREENS`/`ANSWER_SCREENS`) e a cena fica presa no topo. A margem
+/* Modo animado: a seção vira uma pista de rolagem (3,6 telas; bate com
+   `CHAT_SCREENS`) e a cena fica presa no topo. A margem
    negativa faz a próxima seção subir por cima da última tela. */
 /* A raiz `.lp-lashmenu` usa `overflow-x: hidden`, o que a transforma num
    contêiner de rolagem e impede o `sticky` de prender na tela. `clip` corta
@@ -575,10 +517,6 @@
     height: 360svh;
   }
 
-  .lpv2 .lpv2-scene[data-part='answer'] {
-    height: 400svh;
-  }
-
   .lpv2 .lpv2-scene-pin {
     position: sticky;
     top: 0;
@@ -590,29 +528,12 @@
     padding-block: 0;
   }
 
-  .lpv2 .lpv2-wall {
-    transform: none;
-    visibility: hidden;
-  }
-
-  .lpv2 .lpv2-wall img {
-    transform: scale(1.25);
-  }
-
   .lpv2 .lpv2-chat {
     position: absolute;
     max-width: calc(100% - 2.5rem);
   }
 
   .lpv2 .lpv2-chat p {
-    opacity: 0;
-  }
-
-  .lpv2 .lpv2-answer {
-    visibility: hidden;
-  }
-
-  .lpv2 .lpv2-answer [data-fade] {
     opacity: 0;
   }
 
