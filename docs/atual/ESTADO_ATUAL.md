@@ -354,6 +354,13 @@ Web Push.
       futuro" em 2026-12-18 — uma etapa por vez, quando a dona pedir. **Ainda não há
       assinante paga**; quando a primeira entrar, a dona avisa e a seção 10 de `PARTE2_PLANO_PRO.md` é
       atualizada.
+- [x] **Bateria completa de testes end-to-end (2026-12-18)**, antes da primeira campanha: 500 casos
+      sem navegador (compra, login, configuração, agendamento, agenda, clientes, Pro, segurança,
+      vencido, rotinas, páginas, concorrência e volume), em `desenv`. **498 ok**; 2 achados baixos e 7
+      observações, só registrados (código não mexido). Relatório:
+      `docs/testes/RELATORIO_TESTES_E2E_2026-12-18.md`. Scripts em `scripts/e2e/` (`npm run test:e2e`;
+      ver `scripts/e2e/README.md`). No banco de dev ficou o "Studio Cheio (teste)" (`/c/e2ejabfbj`)
+      para olhar. Sugestão: corrigir A1 e A2 (pequenos) numa próxima rodada.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
