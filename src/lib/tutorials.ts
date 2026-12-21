@@ -126,6 +126,17 @@ export const TUTORIALS: Tutorial[] = [
   },
 ];
 
+/** Grupos da lista principal (2026-12-21, pedido da dona: eram cartões
+ *  demais). Por momento de uso; "Comece por aqui" primeiro. Tutorial básico
+ *  que não estiver em nenhum grupo cai em "Mais tutoriais" no fim — nunca
+ *  some da lista. */
+export const TUTORIAL_SECTIONS: { title: string; keys: TutorialKey[] }[] = [
+  { title: 'Comece por aqui', keys: ['instalar-avisos', 'divulgar-link'] },
+  { title: 'Seu catálogo', keys: ['editar-servico', 'adicionar-servico'] },
+  { title: 'Agenda do dia a dia', keys: ['aprovar', 'agendar-cliente', 'concluir-falta', 'remarcar-cancelar'] },
+  { title: 'Organizar sua agenda', keys: ['horarios', 'bloqueios', 'regras'] },
+];
+
 export function findTutorial(key: string | null | undefined): Tutorial | undefined {
   return TUTORIALS.find((t) => t.key === key);
 }
