@@ -12,8 +12,9 @@ import { StatusBar } from './AppTour';
  *    editor (modo edição) → toque em "Editar" no Volume Brasileiro → sobe a
  *    janela de edição → o nome vira "Brasileiro Premium" → o preço vai de
  *    150 para 170 → a foto é trocada → "Salvar Alterações" → o cartão muda
- *    → toque em "SALVAR" → "Catálogo salvo!" → o catálogo como a cliente vê,
- *    com o cartão novo em destaque.
+ *    e aparece "✅ Procedimento salvo!" (no editor real esse botão já salva;
+ *    o toque extra em "SALVAR" saiu em 2026-12-21) → o catálogo como a
+ *    cliente vê, com o cartão novo em destaque.
  *
  *  As telas são uma cópia visual do editor (`ProcedureGrid` no modo edição,
  *  `ProcedureModal`, `VisualEditorBottomBar`) e do mosaico do catálogo,
@@ -192,11 +193,10 @@ function EditScene() {
         <span className="lpv2-ed-round">👁️</span>
         <span className="lpv2-ed-save">
           💾 SALVAR
-          <span className="lpv2-ed-tap lpv2-ed-tap--6" />
         </span>
       </div>
 
-      <div className="lpv2-ed-toast">✓ Catálogo salvo!</div>
+      <div className="lpv2-ed-toast">✅ Procedimento salvo!</div>
 
       <div className="lpv2-ed-dim" />
       <div className="lpv2-ed-sheet">

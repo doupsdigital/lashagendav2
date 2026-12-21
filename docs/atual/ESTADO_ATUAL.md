@@ -370,6 +370,10 @@ Web Push.
       → `checkout_click` (7 dias, por `variant`). Venda concluída se confere na Cakto/Admin.
 - [x] `/ativando` passou a ligar o PostHog (2026-12-21, `ActivationScreen.tsx`, sem `reset()`): os
       eventos `activation_success`/`activation_slow`/`activation_no_session` agora chegam.
+- [ ] **Tutoriais animados no app** (decidido em 2026-12-21): seção com animações curtas de cada
+      funcionalidade (no lugar dos vídeos planejados no v1), no menu lateral e talvez no Início,
+      feitas antes das melhorias de UI/UX do app. Regra: mudança de UI/UX numa tela inclui
+      conferir/ajustar os tutoriais daquela tela (`PLAYBOOK_IA.md`, seção 4).
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.

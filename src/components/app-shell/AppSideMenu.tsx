@@ -23,6 +23,7 @@ import {
   UserCircle,
   Users,
   X,
+  PlayCircle,
 } from 'lucide-react';
 
 /** Menu lateral do app (parte 2 — "menu sanduíche", como no LashAgenda v1).
@@ -118,6 +119,8 @@ function buildGroups(info: AppMenuInfo): { title: string; items: Item[] }[] {
     {
       title: 'Ajuda',
       items: [
+        // Tutoriais animados (2026-12-21).
+        { label: 'Tutoriais', href: `${base}/tutoriais`, icon: PlayCircle },
         {
           label: 'Suporte e dúvidas',
           href: `${base}/config#suporte`,
