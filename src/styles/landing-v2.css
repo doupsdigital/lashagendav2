@@ -1069,10 +1069,15 @@
   animation: lpv2-lock-ring 8s linear both;
 }
 
-/* Fora da tela, a cena espera junto com a barra da aba. */
+/* Fora da tela, a cena espera junto com a barra da aba. `!important`
+   porque as regras de cada cena usam o atalho `animation` (que volta o
+   play-state para `running`) com seletores mais fortes que este: sem ele,
+   a cena da Agenda (a primeira, ligada desde que as telas carregam, bem
+   antes de a seção aparecer) rodava sozinha e já tinha acabado quando a
+   pessoa chegava (bug visto pela dona em 2026-12-21). */
 .lpv2 .lpv2-screens[data-paused] *,
 .lpv2 .lpv2-screens[data-paused] *::after {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 
 @keyframes lpv2-lock-press1 {
