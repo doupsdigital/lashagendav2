@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-20 — F15.3 iniciada: primeira campanha no ar (agendada para 21/12 às 05:00); F15.2 concluída; operação conferida de ponta a ponta.**
+> Última atualização: **2026-12-21 — tutoriais animados do app todos prontos (11 básicos + 3 do Pro); garantia de 30 dias e preço visível na página de venda depois do dia 1 da campanha.** (Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
 
 ---
 
@@ -318,7 +318,8 @@
 
 LashAgenda v2: catálogo digital (experiência do StudioMenu) + agendamento automático ou com
 aprovação + agenda + clientes + ficha técnica, só para lash designers autônomas. Plano único,
-**R$ 24,90/mês ou R$ 197/ano**, vendido pela Cakto sem X1 (prévia pelo nome de 24h). Domínio
+**R$ 24,90/mês ou R$ 197/ano**, vendido pela Cakto sem X1 (prévia pelo nome de 24h), com
+**garantia de 30 dias** anunciada na página de venda desde 2026-12-21. Domínio
 `lashagenda.com`, link da profissional `<slug>.lashagenda.com`.
 
 ## 4. Stack (alvo)
@@ -370,10 +371,37 @@ Web Push.
       → `checkout_click` (7 dias, por `variant`). Venda concluída se confere na Cakto/Admin.
 - [x] `/ativando` passou a ligar o PostHog (2026-12-21, `ActivationScreen.tsx`, sem `reset()`): os
       eventos `activation_success`/`activation_slow`/`activation_no_session` agora chegam.
-- [ ] **Tutoriais animados no app** (decidido em 2026-12-21): seção com animações curtas de cada
-      funcionalidade (no lugar dos vídeos planejados no v1), no menu lateral e talvez no Início,
-      feitas antes das melhorias de UI/UX do app. Regra: mudança de UI/UX numa tela inclui
-      conferir/ajustar os tutoriais daquela tela (`PLAYBOOK_IA.md`, seção 4).
+- [x] **Tutoriais animados no app — todos prontos e em produção (2026-12-21)**, um PR por tutorial.
+      Animações montadas com os componentes **reais** do app (`src/components/tutorials/`), no lugar
+      dos vídeos planejados no v1. Tela **Tutoriais** (menu lateral ☰; `/app/<slug>/tutoriais`),
+      agrupada por momento de uso (`TUTORIAL_SECTIONS` em `src/lib/tutorials.ts`):
+      - **Comece por aqui:** Instalar o app e ligar os avisos · Divulgar o seu link.
+      - **Seu catálogo:** Editar um serviço · Adicionar um serviço.
+      - **Agenda do dia a dia:** Aprovar um agendamento · Agendar uma cliente · Concluir
+        atendimento ou marcar falta · Remarcar ou cancelar.
+      - **Organizar sua agenda:** Horários de atendimento · Bloquear um horário ou folga · Regras
+        de agendamento.
+      - **Recursos Pro** (cartão no fim → `/app/<slug>/tutoriais/pro`, `pro: true` no registro):
+        Ficha da cliente · Cartão fidelidade · Sinal contra falta.
+
+      Como funciona:
+      - Cada tutorial é uma cena em `src/components/tutorials/scenes/`, registrada em
+        `lib/tutorials.ts` (título, segundos, etapas, botão "Fazer agora") e no `SCENES` do
+        `TutorialPlayer`.
+      - Padrão aprovado pela dona: ritmo lento (`PACE = 1.4`), legenda numerada que pulsa ao
+        mudar, pontinhos de progresso, ✓ no fim e contorno dourado (`tut-glow`) no resultado.
+      - As telas do app usadas nos tutoriais foram separadas em "view" sem estado (ex.:
+        `ManualBookingView`, `AppointmentDetailView`, `RejectModalView`, `BookingRulesForm`,
+        `ClientSheetLayout`/`SheetTabView`, `LoyaltyForm`, `DepositForm`), sem mudar o
+        comportamento. Os botões ganharam `data-action`/`data-field`, que o roteiro usa.
+      - **Regra:** mudança de UI/UX numa tela inclui conferir o tutorial dela
+        (`PLAYBOOK_IA.md`, seção 4). Seletor que some avisa no console (`[tutorial] ...`).
+        Tutorial novo só com funcionalidade nova; se for básico, colocar num grupo de
+        `TUTORIAL_SECTIONS` (senão cai em "Mais tutoriais").
+- [x] **Garantia de 30 dias na página de venda (2026-12-21, decisão da dona, por conta dela)**,
+      junto com o preço dito antes da prévia ("a partir de R$ 24,90/mês"), depois do dia 1 da
+      campanha. Análise e o que conferir em `docs/marketing/ANALISE_CAMPANHA_2026-12-21.md`.
+      **Conferir na Cakto** se a garantia dos produtos Mensal e Anual está em 30 dias.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
