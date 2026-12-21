@@ -31,6 +31,9 @@ const COUNT = TABS.length;
 const DESIGN_W = 390;
 const DESIGN_H = 844;
 const BEZEL = 6;
+/** Quanto do aparelho precisa estar na tela para a cena rodar. O CSS já
+ *  dimensiona o aparelho para caber inteiro na altura da tela. */
+const SEEN_RATIO = 0.85;
 
 export function AppTour() {
   const rootRef = useRef<HTMLElement>(null);
@@ -44,22 +47,25 @@ export function AppTour() {
   const [scale, setScale] = useState(0.7);
 
   // Começa a trocar na primeira vez que aparece (se ela não pediu menos movimento).
-  // Conta o APARELHO (metade dele na tela), não a seção: com a seção, a cena
-  // da Agenda (10 s) rodava enquanto só o título e as abas apareciam, e
-  // acabava antes de o celular entrar na tela (bug de 2026-12-15).
+  // Conta o APARELHO, não a seção: com a seção, a cena da Agenda (10 s)
+  // rodava enquanto só o título e as abas apareciam, e acabava antes de o
+  // celular entrar na tela (bug de 2026-12-15). Com metade do aparelho a
+  // cena ainda começava enquanto ela olhava o simulador logo acima; desde
+  // 2026-12-21 (pedido da dona) só roda com o aparelho quase todo na tela
+  // (85%), e pausa de novo se ele sair desse ponto.
   useEffect(() => {
     const el = phoneRef.current;
     if (!el) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        const seen = entry.intersectionRatio >= 0.5;
+        const seen = entry.isIntersecting && entry.intersectionRatio >= SEEN_RATIO;
         setVisible(seen);
         if (seen && !decided.current) {
           decided.current = true;
           setPlaying(window.matchMedia('(prefers-reduced-motion: no-preference)').matches);
         }
       },
-      { threshold: [0, 0.5] }
+      { threshold: [0, 0.25, 0.5, 0.75, SEEN_RATIO, 1] }
     );
     observer.observe(el);
     return () => observer.disconnect();

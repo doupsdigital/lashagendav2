@@ -8,7 +8,7 @@ import type { LandingNicheContent } from './landing-content';
 import '@/styles/landing-v2.css';
 import { PreviewGenerator } from './PreviewGenerator';
 import { HeroFlipCard } from './HeroFlipCard';
-import { AnswerScene, ChatScene } from './ConversationScene';
+import { ChatScene } from './ConversationScene';
 import { AppTour } from './AppTour';
 import { Techniques } from './Techniques';
 import { BookingDemo } from './BookingDemo';
@@ -298,9 +298,8 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         {/* Conversa do WhatsApp: cena de uma dobra inteira (2026-12-15). */}
         <ChatScene />
 
-        {/* "A cliente agenda pelo seu link": mural, uma dobra inteira, sem
-            botão — a história segue no simulador (2026-12-15). */}
-        <AnswerScene />
+        {/* "A cliente agenda pelo seu link" (mural animado) saiu em
+            2026-12-21, a pedido da dona: da conversa vai direto ao simulador. */}
 
         {/* Simulador de agendamento, sem "confirmar sozinho" (2026-12-15). */}
         <BookingDemo />
