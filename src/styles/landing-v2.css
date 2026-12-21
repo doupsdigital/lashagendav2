@@ -2245,7 +2245,10 @@
   flex-direction: column;
   height: max(100vh, 40rem);
   height: max(100svh, 40rem);
-  padding-block: 2rem 5.5rem;
+  /* Embaixo, só um respiro: o botão fixo some nesta dobra (2026-12-21), então
+     não precisa mais reservar a altura dele — o espaço vai para a legenda, sem
+     encolher o celular. */
+  padding-block: 2rem 1.25rem;
   background: var(--lp-accent-light);
 }
 
@@ -2285,7 +2288,7 @@
 }
 
 .lpv2 .lpv2-tour-frame.lpv2-edit-frame {
-  width: min(23.5rem, 88vw, calc((100svh - 21rem) * 402 / 856));
+  width: min(23.5rem, 88vw, calc((100svh - 18rem) * 402 / 856));
 }
 
 @supports (container-type: size) {
@@ -3022,7 +3025,7 @@
   display: flex;
   justify-content: center;
   gap: 6px;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .lpv2 .lpv2-edcap-dot {
@@ -3035,7 +3038,7 @@
 
 .lpv2 .lpv2-edcap-box {
   position: relative;
-  height: 3.1rem;
+  height: 2.9rem;
   border: 2px solid rgba(192, 75, 107, 0.18);
   border-radius: 16px;
   background: #fff;
