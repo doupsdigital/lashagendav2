@@ -548,6 +548,12 @@
 }
 }
 
+/* Logo depois da cena da conversa (bloco 9), o App sobe por cima dela com
+   os cantos de cima arredondados (2026-12-21; antes era o simulador). */
+.lpv2 .lpv2-scene + .lpv2-tour {
+  border-radius: 2.5rem 2.5rem 0 0;
+}
+
 /* 10. "App só seu" com abas e telas reais (2026-12-15) — `AppTour.tsx` +
    `AppScreens.tsx`, adaptado de `.la-tour`/`.la-tabs`/`.la-screens`.
    Uma dobra inteira (2026-12-15): a seção tem a altura da tela; título,
@@ -1487,7 +1493,7 @@
   height: max(100svh, 38rem);
   padding-block: 3rem 6.5rem;
   overflow: hidden;
-  /* Rosa escuro (o degradê do simulador e do gerador): separa do hero,
+  /* Rosa escuro (o degradê do gerador): separa do hero,
      claro, logo acima, e da cena escura da conversa, logo abaixo. */
   background: linear-gradient(160deg, var(--lp-accent) 0%, var(--lp-accent-dark) 100%);
   color: #ffffff;
@@ -1653,8 +1659,36 @@
   cursor: pointer;
 }
 
-.lpv2 .lpv2-track button[aria-pressed='true'] {
-  cursor: default;
+/* Botão "Agendar" no cartão aberto (2026-12-21): só o desenho; o toque é
+   o botão invisível que cobre o cartão. Pulsa de leve para mostrar que dá
+   para tocar. */
+.lpv2 .lpv2-track-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 0.9rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 999px;
+  background: #ffffff;
+  color: var(--lp-accent-dark);
+  font-size: 1rem;
+  font-weight: 800;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25);
+}
+
+.lpv2 .lpv2-track-cta::after {
+  content: '→';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lpv2 .lpv2-track article[data-on] .lpv2-track-cta {
+    animation: lpv2-cta-pulse 2.4s ease-in-out 1s infinite;
+  }
+}
+
+@keyframes lpv2-cta-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
 }
 
 .lpv2 .lpv2-track button:focus-visible {
@@ -1739,345 +1773,9 @@
   }
 }
 
-/* 12. Simulador de agendamento (2026-12-15) — `BookingDemo.tsx`, adaptado
-   de `.la-booking`/`.la-points`/`.la-demo` da versão experimental, com as
-   cores da landing (selecionado = `--lp-accent`, não o vinho). Sem a chave
-   "confirmar sozinho"; a confirmação é um modal no centro (`<dialog>`), no
-   molde do "Agendamento reservado!" do catálogo. Fundo rosa escuro (o
-   mesmo degradê do cartão do gerador), para o cartão branco do teste
-   "flutuar"; cantos de cima arredondados: sobe por cima da cena escura
-   anterior (bloco 9). */
-.lpv2 .lpv2-booking {
-  background: linear-gradient(160deg, var(--lp-accent) 0%, var(--lp-accent-dark) 100%);
-  border-radius: 2.5rem 2.5rem 0 0;
-  color: #ffffff;
-}
-
-/* Cabeçalho no padrão das dobras vizinhas (técnicas, App): título grande
-   com as palavras subindo (`RevealTitle`), destaque dourado, uma linha de
-   subtítulo em rosa claro — e logo abaixo o simulador, o protagonista. */
-.lpv2 .lpv2-booking-head {
-  text-align: center;
-}
-
-.lpv2 .lpv2-booking .lpv2-booking-title {
-  margin-bottom: 0;
-  font-size: clamp(2rem, 7.6vw, 3.2rem);
-  font-weight: 900;
-  line-height: 1.08;
-  letter-spacing: -0.035em;
-  color: #ffffff;
-}
-
-.lpv2 .lpv2-booking .lpv2-rhl {
-  color: #ffe3a3;
-}
-
-.lpv2 .lpv2-booking-head p {
-  margin-top: 0.75rem;
-  font-size: 1.05rem;
-  font-weight: 500;
-  color: #ffd9e4;
-}
-
-.lpv2 .lpv2-booking-grid {
-  display: grid;
-  gap: 1.75rem;
-  padding-block: clamp(2.5rem, 8vw, 7rem) clamp(3rem, 8vw, 7rem);
-  align-items: center;
-}
-
-/* O "link do agendamento" na confirmação. */
-.lpv2 .lpv2-booked-link {
-  display: flex;
-  gap: 0.6rem;
-  align-items: flex-start;
-  margin: 0 0 1.1rem;
-  padding: 0.8rem 0.9rem;
-  border-radius: 0.9rem;
-  background: var(--lp-accent-light);
-  font-size: 0.92rem;
-  font-weight: 500;
-  line-height: 1.4;
-  text-align: left;
-  color: var(--lp-text);
-}
-
-.lpv2 .lpv2-booked-link svg {
-  flex: none;
-  width: 1.15rem;
-  height: 1.15rem;
-  margin-top: 0.1rem;
-  color: var(--lp-accent);
-}
-
-.lpv2 .lpv2-demo {
-  display: grid;
-  gap: 1.3rem;
-  width: 100%;
-  max-width: 29rem;
-  margin-inline: auto;
-  padding: clamp(1.25rem, 4vw, 2.25rem);
-  border-radius: 2rem;
-  background: #ffffff;
-  color: var(--lp-text);
-  box-shadow: 0 34px 80px rgba(60, 10, 30, 0.4);
-}
-
-
-.lpv2 .lpv2-demo fieldset {
-  display: grid;
-  gap: 0.5rem;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.lpv2 .lpv2-demo legend {
-  margin-bottom: 0.5rem;
-  padding: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--lp-muted);
-}
-
-.lpv2 .lpv2-demo label {
-  position: relative;
-}
-
-.lpv2 .lpv2-demo label input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.lpv2 .lpv2-demo label > span {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 3rem;
-  border-radius: 1rem;
-  box-shadow: inset 0 0 0 1px var(--lp-border);
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--lp-text);
-  transition: background-color 0.2s, color 0.2s, transform 0.2s;
-}
-
-.lpv2 .lpv2-demo label:hover > span {
-  background: var(--lp-accent-light);
-}
-
-.lpv2 .lpv2-demo input:checked + span {
-  background: var(--lp-accent);
-  color: #ffffff;
-  box-shadow: none;
-}
-
-.lpv2 .lpv2-demo input:active + span {
-  transform: scale(0.96);
-}
-
-.lpv2 .lpv2-demo input:focus-visible + span {
-  outline: 2px solid var(--lp-accent);
-  outline-offset: 2px;
-}
-
-.lpv2 .lpv2-demo input:disabled {
-  cursor: not-allowed;
-}
-
-.lpv2 .lpv2-demo input:disabled + span {
-  background: none;
-  box-shadow: none;
-  color: #8f7f8c;
-  text-decoration: line-through;
-}
-
-.lpv2 .lpv2-demo .lpv2-demo-service > span {
-  justify-content: space-between;
-  padding-inline: 1.1rem;
-}
-
-.lpv2 .lpv2-demo b {
-  font-weight: 800;
-}
-
-.lpv2 .lpv2-demo-days {
-  grid-template-columns: repeat(4, 1fr);
-}
-
-.lpv2 .lpv2-demo-days span {
-  flex-direction: column;
-  padding-block: 0.5rem;
-  line-height: 1.25;
-  font-size: 0.95rem;
-  text-transform: capitalize;
-}
-
-.lpv2 .lpv2-demo-days b {
-  font-size: 1.2rem;
-}
-
-.lpv2 .lpv2-demo-times {
-  grid-template-columns: repeat(3, 1fr);
-}
-
-.lpv2 .lpv2-demo .lpv2-demo-days legend,
-.lpv2 .lpv2-demo .lpv2-demo-times legend {
-  grid-column: 1 / -1;
-}
-
-.lpv2 .lpv2-demo-cta {
-  width: 100%;
-  justify-content: center;
-}
-
-.lpv2 .lpv2-demo-cta:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-/* O modal de confirmação (no molde de `.wizard-success`). */
-.lpv2 .lpv2-booked {
-  width: min(100% - 2.5rem, 380px);
-  max-width: none;
-  max-height: none;
-  margin: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  overflow: visible;
-}
-
-.lpv2 .lpv2-booked::backdrop {
-  background: rgba(26, 18, 32, 0.6);
-}
-
-.lpv2 .lpv2-booked-card {
-  padding: 34px 24px 24px;
-  border-radius: 22px;
-  background: #ffffff;
-  box-shadow: 0 30px 80px rgba(26, 18, 32, 0.35);
-  text-align: center;
-  color: var(--lp-text);
-}
-
-.lpv2 .lpv2-booked-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  height: 60px;
-  margin: 0 auto 16px;
-  border-radius: 50%;
-  background: rgba(31, 138, 85, 0.12);
-  color: #1f8a55;
-}
-
-.lpv2 .lpv2-booked-icon svg {
-  width: 32px;
-  height: 32px;
-}
-
-.lpv2 .lpv2-booked-title {
-  margin: 0 0 8px;
-  font-size: 1.6rem;
-  font-weight: 800;
-  line-height: 1.15;
-}
-
-.lpv2 .lpv2-booked-sub {
-  margin: 0 0 22px;
-  font-size: 1rem;
-  font-weight: 500;
-  line-height: 1.5;
-  color: var(--lp-muted);
-}
-
-.lpv2 .lpv2-booked-summary {
-  margin: 0 0 22px;
-}
-
-.lpv2 .lpv2-booked-summary > div {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 11px 0;
-  border-top: 1px solid var(--lp-border);
-}
-
-.lpv2 .lpv2-booked-summary dt {
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--lp-muted);
-}
-
-.lpv2 .lpv2-booked-summary dd {
-  margin: 0;
-  font-weight: 700;
-  text-align: right;
-}
-
-.lpv2 .lpv2-booked-ok {
-  width: 100%;
-  justify-content: center;
-}
-
-/* Entrada: o fundo escurece, o cartão sobe com um pequeno salto e o ✓
-   "estoura" logo depois. */
-@media (prefers-reduced-motion: no-preference) {
-  .lpv2 .lpv2-booked[open]::backdrop {
-    animation: lpv2-fade 0.3s ease both;
-  }
-
-  .lpv2 .lpv2-booked[open] .lpv2-booked-card {
-    animation: lpv2-booked-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  }
-
-  .lpv2 .lpv2-booked[open] .lpv2-booked-icon {
-    animation: lpv2-booked-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.25s both;
-  }
-
-  .lpv2 .lpv2-booked[open] .lpv2-booked-summary > div {
-    animation: lpv2-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
-  }
-
-  .lpv2 .lpv2-booked[open] .lpv2-booked-summary > div:nth-child(1) { animation-delay: 0.3s; }
-  .lpv2 .lpv2-booked[open] .lpv2-booked-summary > div:nth-child(2) { animation-delay: 0.38s; }
-  .lpv2 .lpv2-booked[open] .lpv2-booked-summary > div:nth-child(3) { animation-delay: 0.46s; }
-}
-
-@keyframes lpv2-fade {
-  from { opacity: 0; }
-}
-
-@keyframes lpv2-booked-in {
-  from { opacity: 0; transform: translateY(24px) scale(0.92); }
-}
-
-@keyframes lpv2-booked-pop {
-  from { transform: scale(0); }
-}
-
-@media (min-width: 900px) {
-  .lpv2 .lpv2-booking-grid {
-    grid-template-columns: 1.1fr 1fr;
-    gap: 5rem;
-  }
-
-  .lpv2 .lpv2-booking-head {
-    text-align: left;
-  }
-}
+/* 12. (Simulador "Agora é a sua vez" — removido da página em 2026-12-21; o
+   teste como cliente agora é o carrossel do bloco 11, que abre o
+   agendamento do catálogo.) */
 
 /* 13. (Olho que abre no fechamento — removido da página, 2026-12-15.) */
 

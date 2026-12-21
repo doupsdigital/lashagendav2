@@ -1,7 +1,10 @@
 'use client';
 
-import React, { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { RevealTitle } from './RevealTitle';
+import { TechniqueBooking } from './TechniqueBooking';
+import { trackFunnel } from './funnel';
+import type { ProcedureItem } from '@/types/catalog';
 
 /** "Cada técnica com foto, preço e duração" (2026-12-15, só em `/lash-nova`)
  *  — adaptado de `Techniques.tsx` + `useExpandableGallery.ts` da versão
@@ -12,7 +15,12 @@ import { RevealTitle } from './RevealTitle';
  *  seguinte sozinho a cada 3,5 s; a barrinha no pé do cartão aberto é o
  *  relógio (o `animationend` dela passa para o próximo), como nas abas do
  *  app. Pausa fora da tela. Tocar num vizinho (ou deslizar o dedo, ou as
- *  setas do teclado) abre ele, e a contagem recomeça dali.
+ *  setas do teclado) abre ele e para a troca automática.
+ *
+ *  Desde 2026-12-21 (pedido da dona) a seção é o "teste como cliente": o
+ *  cartão aberto tem um botão "Agendar" e tocar nele abre o agendamento do
+ *  catálogo de verdade (`TechniqueBooking` → `FakeBookingModal`), só de
+ *  exemplo. Substituiu a seção "Agora é a sua vez" (`BookingDemo`).
  *
  *  Como anda sem GSAP: todo cartão tem a largura do aberto; o que muda é
  *  só `transform` (posição) e `clip-path` (quanto aparece, cortado no
@@ -24,16 +32,29 @@ import { RevealTitle } from './RevealTitle';
  *  troca sem transição. */
 
 const SERVICES = [
-  { name: 'Clássico Fio a Fio', photo: 'classico-fio-a-fio', price: 120, time: '1h30', body: 'Um fio para cada cílio natural. Efeito de rímel, leve e discreto.' },
-  { name: 'Volume Brasileiro', photo: 'volume-brasileiro', price: 150, time: '1h30', body: 'Fios em Y que preenchem as falhas com leveza.' },
-  { name: 'Volume Russo', photo: 'volume-russo', price: 190, time: '2h', body: 'Fans montados à mão, de 3 a 6 fios. Denso, macio e sofisticado.' },
-  { name: 'Volume Egípcio', photo: 'volume-egipcio', price: 180, time: '1h30', body: 'Fios em W para um olhar marcante, do canto ao centro.' },
-  { name: 'Volume Híbrido', photo: 'volume-hibrido', price: 160, time: '1h30', body: 'Fio a fio com volume, no mesmo olhar.' },
-  { name: 'Mega Volume', photo: 'mega-volume', price: 220, time: '2h30', body: 'O máximo de densidade, com fios ultrafinos.' },
-  { name: 'Lash Lifting', photo: 'lash-lifting', price: 120, time: '1h', body: 'Curvatura nos próprios cílios, sem extensão.' },
-  { name: 'Design com Henna', photo: 'sobrancelha-henna', price: 60, time: '40min', body: 'Sobrancelha desenhada e preenchida no mesmo horário.' },
+  { name: 'Clássico Fio a Fio', photo: 'classico-fio-a-fio', price: 120, time: '1h30', minutes: 90, body: 'Um fio para cada cílio natural. Efeito de rímel, leve e discreto.' },
+  { name: 'Volume Brasileiro', photo: 'volume-brasileiro', price: 150, time: '1h30', minutes: 90, body: 'Fios em Y que preenchem as falhas com leveza.' },
+  { name: 'Volume Russo', photo: 'volume-russo', price: 190, time: '2h', minutes: 120, body: 'Fans montados à mão, de 3 a 6 fios. Denso, macio e sofisticado.' },
+  { name: 'Volume Egípcio', photo: 'volume-egipcio', price: 180, time: '1h30', minutes: 90, body: 'Fios em W para um olhar marcante, do canto ao centro.' },
+  { name: 'Volume Híbrido', photo: 'volume-hibrido', price: 160, time: '1h30', minutes: 90, body: 'Fio a fio com volume, no mesmo olhar.' },
+  { name: 'Mega Volume', photo: 'mega-volume', price: 220, time: '2h30', minutes: 150, body: 'O máximo de densidade, com fios ultrafinos.' },
+  { name: 'Lash Lifting', photo: 'lash-lifting', price: 120, time: '1h', minutes: 60, body: 'Curvatura nos próprios cílios, sem extensão.' },
+  { name: 'Design com Henna', photo: 'sobrancelha-henna', price: 60, time: '40min', minutes: 40, body: 'Sobrancelha desenhada e preenchida no mesmo horário.' },
 ];
 const COUNT = SERVICES.length;
+
+/** A técnica no formato do catálogo, para o agendamento de exemplo. */
+function toProcedure(i: number): ProcedureItem {
+  const s = SERVICES[i];
+  return {
+    id: `demo-${s.photo}`,
+    title: s.name,
+    description: s.body,
+    price: s.price,
+    duration_minutes: s.minutes,
+    image_url: `/landing/mural/${s.photo}.webp`,
+  };
+}
 const START = 2;
 
 // Quantos cartões de cada lado do aberto, e a largura do aberto (da referência).
@@ -63,6 +84,7 @@ export function Techniques() {
   const swipe = useRef<{ x: number; y: number } | null>(null);
   const [auto, setAuto] = useState(false);
   const [visible, setVisible] = useState(false);
+  const [booking, setBooking] = useState<number | null>(null);
 
   // Troca sozinha só se ela não pediu menos movimento; pausa fora da tela.
   useEffect(() => {
@@ -103,12 +125,25 @@ export function Techniques() {
     setActive(next);
   };
 
+  /** Escolha dela (toque, deslize, teclado): para a troca automática. */
+  const choose = (index: number) => {
+    setAuto(false);
+    select(index);
+  };
+
+  const openBooking = (index: number) => {
+    setAuto(false);
+    setBooking(index);
+    trackFunnel('demo_booking_open', { service: SERVICES[index].name });
+  };
+  const closeBooking = useCallback(() => setBooking(null), []);
+
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
     if (!step) return;
     event.preventDefault();
     const next = wrap(active + step);
-    select(next);
+    choose(next);
     trackRef.current?.querySelectorAll('button')[next]?.focus({ preventScroll: true });
   };
 
@@ -121,7 +156,7 @@ export function Techniques() {
     swipe.current = null;
     if (!start) return;
     const dx = e.clientX - start.x;
-    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - start.y)) select(active + (dx < 0 ? 1 : -1));
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(e.clientY - start.y)) choose(active + (dx < 0 ? 1 : -1));
   };
 
   /** Posição e recorte de um cartão. Todo cartão tem a largura do aberto;
@@ -150,9 +185,9 @@ export function Techniques() {
         <div className="lpv2-tech-head">
           <RevealTitle
             className="lpv2-tech-title"
-            parts={[{ text: 'Cada técnica com', br: true }, { text: 'foto, preço e duração.', hl: 'color' }]}
+            parts={[{ text: 'Veja o que a sua', br: true }, { text: 'cliente vê.', hl: 'color' }]}
           />
-          <p>Nada de tabela solta na conversa. A melhor experiência para suas clientes.</p>
+          <p>Toque em uma técnica e agende como se fosse ela.</p>
         </div>
         <div
           ref={trackRef}
@@ -181,6 +216,9 @@ export function Techniques() {
                     R$ {service.price}
                     <span>{service.time}</span>
                   </p>
+                  <span className="lpv2-track-cta" aria-hidden="true">
+                    Agendar
+                  </span>
                 </div>
                 {/* A barrinha é também o relógio: o que parece parado está parado. */}
                 {on && auto && geo && (
@@ -192,12 +230,13 @@ export function Techniques() {
                     />
                   </span>
                 )}
+                {/* No aberto, o toque abre o agendamento; nos vizinhos, traz para o centro. */}
                 <button
                   type="button"
-                  aria-label={service.name}
-                  aria-pressed={on}
+                  aria-label={on ? `Agendar ${service.name}` : service.name}
+                  aria-haspopup={on ? 'dialog' : undefined}
                   tabIndex={on ? 0 : -1}
-                  onClick={() => select(i)}
+                  onClick={() => (on ? openBooking(i) : choose(i))}
                 />
               </article>
             );
@@ -205,6 +244,7 @@ export function Techniques() {
         </div>
         <p role="status" className="sr-only">{`${SERVICES[active].name}, ${active + 1} de ${COUNT}`}</p>
       </div>
+      {booking !== null && <TechniqueBooking service={toProcedure(booking)} onClose={closeBooking} />}
     </section>
   );
 }
