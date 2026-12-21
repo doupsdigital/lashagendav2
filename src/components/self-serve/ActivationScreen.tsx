@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ConfettiBurst } from '@/components/app-shell/ConfettiBurst';
 import { clearPreview, firstName, trackFunnel } from './funnel';
 import { SUPPORT_WHATSAPP } from '@/lib/support';
+import { initPostHog } from '@/lib/analytics';
 
 type Phase = 'checking' | 'active' | 'slow' | 'no_session';
 
@@ -65,6 +66,23 @@ export const ActivationScreen: React.FC = () => {
       return;
     }
     timerRef.current = setTimeout(poll, POLL_INTERVAL_MS);
+  }, []);
+
+  // Liga o PostHog nesta tela (2026-12-21): sem isso os eventos activation_*
+  // eram descartados. Sem reset(): mantém a mesma pessoa que veio da página
+  // de vendas, para o funil continuar até a ativação. Roda antes do poll().
+  useEffect(() => {
+    initPostHog({
+      api_host: process.env.NEXT_PUBLIC_POSTHOG_HOST || 'https://us.i.posthog.com',
+      person_profiles: 'always',
+      autocapture: true,
+      capture_pageview: true,
+      capture_pageleave: true,
+      session_recording: {
+        maskAllInputs: false,
+        maskInputOptions: { password: true, email: true },
+      },
+    });
   }, []);
 
   useEffect(() => {

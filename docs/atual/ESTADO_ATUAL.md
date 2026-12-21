@@ -105,7 +105,8 @@
   `client_records.technical` via `lib/clients/client-sheet-service.ts` (confere a cliente no
   estúdio; upsert só da coluna `technical`, não toca `health`). PUT `/api/professional/clients/[id]/ficha`.
   Ficha e resumo com `ph-no-capture` (fora das gravações/cliques do PostHog). O resto do app
-  ainda é gravado pelo PostHog (nomes/telefones de clientes) — decisão pendente da usuária.
+  continua gravado pelo PostHog — decisão da usuária em 2026-12-21 (gravar o app também; a
+  ficha segue fora).
 - Saúde e cuidados (F8.2): segunda aba da mesma página (aba é só estado, nunca vai para a URL).
   14 perguntas/chaves do v1 em `lib/clients/client-health.ts` (puro: `cleanHealth`, `readHealth`,
   `countHealthAlerts`; "reação alérgica" só com "já fez extensão" = Sim). Grava em
@@ -361,6 +362,14 @@ Web Push.
       `docs/testes/RELATORIO_TESTES_E2E_2026-12-18.md`. Scripts em `scripts/e2e/` (`npm run test:e2e`;
       ver `scripts/e2e/README.md`). No banco de dev ficou o "Studio Cheio (teste)" (`/c/e2ejabfbj`)
       para olhar. Sugestão: corrigir A1 e A2 (pequenos) numa próxima rodada.
+- [x] **PostHog configurado (2026-12-21)**: projeto antigo "LashBox" renomeado para **LashAgenda**
+      (nuvem US); `NEXT_PUBLIC_POSTHOG_KEY` na Vercel (Production); gravação de sessões ligada (site
+      e app; ficha fora); `lashagenda.com` e `www.lashagenda.com` em Web analytics domains e Heatmap
+      capture URLs; painel **"LashAgenda — Vendas"** com "Visitas por versão da página"
+      (`landing_variant_view` por `variant`) e o funil visita → `preview_submit` → `preview_created`
+      → `checkout_click` (7 dias, por `variant`). Venda concluída se confere na Cakto/Admin.
+- [x] `/ativando` passou a ligar o PostHog (2026-12-21, `ActivationScreen.tsx`, sem `reset()`): os
+      eventos `activation_success`/`activation_slow`/`activation_no_session` agora chegam.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
