@@ -183,7 +183,7 @@ export function AppTour() {
 
 /** Barra de status do iPhone: hora à esquerda, ilha no centro, sinal e
  *  bateria à direita. Fica por cima das telas, em pixels de design. */
-function StatusBar() {
+export function StatusBar() {
   return (
     <div className="lpv2-statusbar">
       <span className="lpv2-sb-time">9:41</span>

@@ -14,6 +14,7 @@ import { Techniques } from './Techniques';
 import { GeneratorStage } from './GeneratorStage';
 import { CreatingOverlay } from './CreatingOverlay';
 import { PreviewRevealModal } from './PreviewRevealModal';
+import { EditTour } from './EditTour';
 import { SelfServeOffer } from './SelfServeOffer';
 import { SelfServeFaq } from './SelfServeFaq';
 import {
@@ -333,6 +334,11 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
           </div>
         </section>
 
+
+        {/* Edição de um serviço em animação (2026-12-21, pedido da dona): a
+            dúvida "dá para mudar depois?" respondida antes dos planos. Nas
+            duas versões. */}
+        <EditTour />
 
         {/* 4. OFERTA */}
         <SelfServeOffer preview={preview} onCheckout={handleCheckout} />
