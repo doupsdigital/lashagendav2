@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente' | 'concluir-falta' | 'remarcar-cancelar' | 'regras' | 'ficha' | 'fidelidade';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente' | 'concluir-falta' | 'remarcar-cancelar' | 'regras' | 'ficha' | 'fidelidade' | 'sinal';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -142,6 +142,16 @@ export const TUTORIALS: Tutorial[] = [
     steps: 7,
     doLabel: 'Ligar meu cartão fidelidade',
     doHref: (slug) => `/app/${slug}/config#fidelidade`,
+    pro: true,
+  },
+  {
+    key: 'sinal',
+    title: 'Sinal contra falta',
+    description: 'Pedir um sinal por Pix para garantir o horário e marcar "Sinal recebido" na Agenda.',
+    seconds: 47,
+    steps: 7,
+    doLabel: 'Ligar o sinal',
+    doHref: (slug) => `/app/${slug}/config#sinal`,
     pro: true,
   },
 ];
