@@ -68,6 +68,7 @@ export const ApproveModal: React.FC<ApproveModalProps> = ({ appointment, busy, o
             {hasWhatsapp && (
               <button
                 type="button"
+                data-action="approve-whatsapp"
                 onClick={() => onConfirm(true)}
                 disabled={busy}
                 className="flex items-center justify-center gap-2 w-full py-3 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-60 text-white rounded-xl text-[15px] font-semibold transition-colors"

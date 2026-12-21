@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CalendarPlus, Lock, ChevronDown } from 'lucide-react';
 import type { Step } from 'react-joyride';
 import { ProductTour } from '@/components/tour/ProductTour';
-import { AppointmentRow } from './AppointmentRow';
+import { PendingPanel } from './PendingPanel';
 import { ManualBookingForm } from './ManualBookingForm';
 import { BlockSlotForm } from './BlockSlotForm';
 import { BlockDetailSheet, SlotChoiceSheet } from './SlotSheets';
@@ -15,7 +15,7 @@ import { AppointmentDetailSheet, type RescheduleResult } from './AppointmentDeta
 import type { SheetHighlight } from '@/lib/clients/client-sheet-service';
 import { ApproveModal } from './ApproveModal';
 import { RejectModal } from './RejectModal';
-import { SuccessModal, type SuccessModalRow } from './SuccessModal';
+import { SuccessModal, buildSuccessSummary, type SuccessModalRow } from './SuccessModal';
 import type { AgendaAppointment, ManualBookingService, StudioClientOption } from '@/lib/scheduling/agenda-service';
 import type { BusinessHoursConfigRow, ScheduleBlockConfigRow } from '@/lib/scheduling/config-service';
 import { buildConfirmMessage, buildRejectMessage, buildRescheduleMessage, cleanCancelReason } from '@/lib/scheduling/appointment-actions';
@@ -70,20 +70,6 @@ const AGENDA_TOUR_STEPS: Step[] = [
 interface SuccessInfo {
   title: string;
   rows: SuccessModalRow[];
-}
-
-function buildSuccessSummary(appointment: AgendaAppointment, title: string): SuccessInfo {
-  const dateStr = new Date(appointment.starts_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
-  const timeStr = new Date(appointment.starts_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-  return {
-    title,
-    rows: [
-      { label: 'Cliente', value: appointment.client_name },
-      { label: 'Procedimento(s)', value: appointment.service_title },
-      { label: 'Data', value: dateStr },
-      { label: 'Horário', value: timeStr },
-    ],
-  };
 }
 
 interface AgendaClientProps {
@@ -446,36 +432,17 @@ export const AgendaClient: React.FC<AgendaClientProps> = ({
       {/* Diferente do LashAgenda (que esconde o painel inteiro quando zera),
        *  aqui ele fica sempre visível com o contador em 0 — decisão do
        *  usuário, pra não sumir da tela sem explicação (Fase 9). */}
-      <div id="pendentes" className="bg-[#FFF8EC] border border-[#F3E6CE] rounded-[14px] overflow-hidden">
-        <button
-          type="button"
-          onClick={() => setPendingOpen((v) => !v)}
-          className="w-full flex items-center gap-2.5 px-3.5 py-3 text-left"
-        >
-          <span className="w-2 h-2 rounded-full bg-[#D79A2B] shrink-0" />
-          <span className="flex-1 text-sm text-[#6B5528]">
-            {pendingAppointments.length === 0 ? 'Nenhum aguardando confirmação' : `${pendingAppointments.length} aguardando confirmação`}
-          </span>
-          <span className="text-sm font-semibold text-[#8A6410]">{pendingOpen ? 'Ocultar' : 'Ver'}</span>
-        </button>
-
-        {pendingOpen && (
-          <div className="border-t border-[#F3E6CE] divide-y divide-linen bg-surface">
-            {pendingAppointments.length > 0 ? (
-              pendingAppointments.map((a) => (
-                <AppointmentRow key={a.id} appointment={a} onApprove={setApproveAppointment} prize={prizeClientIds.includes(a.client_id)}
-                  onReject={(appt) => {
-                    setRejectMode('reject');
-                    setRejectAppointment(appt);
-                  }}
-                />
-              ))
-            ) : (
-              <p className="px-5 py-4 text-sm text-ink-faint">Nenhum agendamento aguardando confirmação no momento.</p>
-            )}
-          </div>
-        )}
-      </div>
+      <PendingPanel
+        appointments={pendingAppointments}
+        open={pendingOpen}
+        onToggle={() => setPendingOpen((v) => !v)}
+        onApprove={setApproveAppointment}
+        onReject={(appt) => {
+          setRejectMode('reject');
+          setRejectAppointment(appt);
+        }}
+        prizeClientIds={prizeClientIds}
+      />
 
       {actionError && <p className="text-sm text-rose-600">{actionError}</p>}
 

@@ -45,6 +45,7 @@ export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onA
       <div className="flex items-center gap-2 shrink-0">
         <button
           type="button"
+          data-action="approve"
           onClick={() => onApprove(appointment)}
           className="flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-[13px] font-semibold rounded-lg transition-colors"
         >

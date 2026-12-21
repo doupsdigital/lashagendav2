@@ -2,10 +2,27 @@
 
 import React from 'react';
 import { CheckCircle } from 'lucide-react';
+import type { AgendaAppointment } from '@/lib/scheduling/agenda-service';
 
 export interface SuccessModalRow {
   label: string;
   value: string;
+}
+
+/** Resumo de um agendamento para o modal (Cliente/Procedimento/Data/Horário).
+ *  Veio do `AgendaClient` (2026-12-21) para o tutorial usar também. */
+export function buildSuccessSummary(appointment: AgendaAppointment, title: string): { title: string; rows: SuccessModalRow[] } {
+  const dateStr = new Date(appointment.starts_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
+  const timeStr = new Date(appointment.starts_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  return {
+    title,
+    rows: [
+      { label: 'Cliente', value: appointment.client_name },
+      { label: 'Procedimento(s)', value: appointment.service_title },
+      { label: 'Data', value: dateStr },
+      { label: 'Horário', value: timeStr },
+    ],
+  };
 }
 
 interface SuccessModalProps {
@@ -49,6 +66,7 @@ export const SuccessModal: React.FC<SuccessModalProps> = ({ title, rows, onClose
 
           <button
             type="button"
+            data-action="success-close"
             onClick={onClose}
             className="w-full py-3 rounded-lg text-[15px] font-semibold bg-rose-600 hover:bg-rose-800 text-white transition-colors"
           >

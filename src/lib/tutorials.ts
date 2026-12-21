@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -57,6 +57,15 @@ export const TUTORIALS: Tutorial[] = [
     steps: 7,
     doLabel: 'Criar um bloqueio',
     doHref: (slug) => `/app/${slug}/config#bloqueios`,
+  },
+  {
+    key: 'aprovar',
+    title: 'Aprovar um agendamento',
+    description: 'Confirmar um pedido de horário e avisar a cliente no WhatsApp.',
+    seconds: 23,
+    steps: 4,
+    doLabel: 'Ver meus pedidos',
+    doHref: (slug) => `/app/${slug}/agenda#pendentes`,
   },
 ];
 
