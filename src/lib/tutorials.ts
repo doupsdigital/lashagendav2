@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -48,6 +48,15 @@ export const TUTORIALS: Tutorial[] = [
     steps: 5,
     doLabel: 'Ajustar meus horários',
     doHref: (slug) => `/app/${slug}/config#horarios`,
+  },
+  {
+    key: 'bloqueios',
+    title: 'Bloquear um horário ou folga',
+    description: 'Trancar um dia de folga, férias ou só algumas horas, para ninguém agendar.',
+    seconds: 36,
+    steps: 7,
+    doLabel: 'Criar um bloqueio',
+    doHref: (slug) => `/app/${slug}/config#bloqueios`,
   },
 ];
 
