@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente' | 'concluir-falta' | 'remarcar-cancelar' | 'regras';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente' | 'concluir-falta' | 'remarcar-cancelar' | 'regras' | 'ficha';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -123,6 +123,16 @@ export const TUTORIALS: Tutorial[] = [
     steps: 7,
     doLabel: 'Ajustar minhas regras',
     doHref: (slug) => `/app/${slug}/config#regras`,
+  },
+  {
+    key: 'ficha',
+    title: 'Ficha da cliente',
+    description: 'Guardar a técnica que você usa em cada cliente e, com a autorização dela, os cuidados de saúde.',
+    seconds: 49,
+    steps: 6,
+    doLabel: 'Abrir minhas clientes',
+    doHref: (slug) => `/app/${slug}/clientes`,
+    pro: true,
   },
 ];
 

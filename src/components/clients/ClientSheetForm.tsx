@@ -34,15 +34,16 @@ interface SheetSection {
 
 /** Valor no formulário: escolha, dias e textos como string, sim/não como
  *  boolean. Vazio = `undefined`. */
-type FormValue = string | boolean | undefined;
-type FormState = Record<string, FormValue>;
+export type FormValue = string | boolean | undefined;
+export type FormState = Record<string, FormValue>;
 
-type Tab = 'technical' | 'health';
+export type SheetTabKey = 'technical' | 'health';
+type Tab = SheetTabKey;
 
-const TECH_ICONS = [Eye, Sparkles, Clock];
-const HEALTH_ICONS = [Moon, HeartPulse, ShieldAlert];
+export const TECH_ICONS = [Eye, Sparkles, Clock];
+export const HEALTH_ICONS = [Moon, HeartPulse, ShieldAlert];
 
-function toForm(sheet: Record<string, string | number | boolean>): FormState {
+export function toForm(sheet: Record<string, string | number | boolean>): FormState {
   const state: FormState = {};
   for (const [k, v] of Object.entries(sheet)) state[k] = typeof v === 'number' ? String(v) : v;
   return state;
@@ -75,6 +76,56 @@ export function ClientSheetForm({ slug, clientId, clientName, technical, health,
   const [healthInitial, setHealthInitial] = useState<HealthSheet>(health);
 
   return (
+    <ClientSheetLayout
+      slug={slug}
+      clientId={clientId}
+      clientName={clientName}
+      updatedAt={updatedAt}
+      tab={tab}
+      onTabChange={setTab}
+      technical={<SheetTab slug={slug} clientId={clientId} tab="technical" sections={TECH_SECTIONS} icons={TECH_ICONS} initial={technical} />}
+      health={
+        <>
+          <ConsentBlock
+            slug={slug}
+            clientId={clientId}
+            consentAt={consent}
+            onChange={(next) => {
+              setConsent(next);
+              if (!next) setHealthInitial({});
+            }}
+          />
+          {consent && (
+            <SheetTab key={consent} slug={slug} clientId={clientId} tab="health" sections={HEALTH_SECTIONS} icons={HEALTH_ICONS} initial={healthInitial} />
+          )}
+        </>
+      }
+    />
+  );
+}
+
+/** Cabeçalho e abas da ficha, sem estado (2026-12-21): o `ClientSheetForm`
+ *  controla; o tutorial "Ficha da cliente" usa esta mesma tela. */
+export function ClientSheetLayout({
+  slug,
+  clientId,
+  clientName,
+  updatedAt,
+  tab,
+  onTabChange,
+  technical,
+  health,
+}: {
+  slug: string;
+  clientId: string;
+  clientName: string;
+  updatedAt: string | null;
+  tab: SheetTabKey;
+  onTabChange: (tab: SheetTabKey) => void;
+  technical: React.ReactNode;
+  health: React.ReactNode;
+}) {
+  return (
     <>
       <Link href={`/app/${slug}/clientes/${clientId}`} className="self-start flex items-center gap-1 text-[15px] font-semibold text-ink-soft -ml-1">
         <ChevronLeft className="w-4 h-4" /> {clientName}
@@ -104,7 +155,8 @@ export function ClientSheetForm({ slug, clientId, clientName, technical, health,
               type="button"
               role="tab"
               aria-selected={tab === t.id}
-              onClick={() => setTab(t.id)}
+              data-tab={t.id}
+              onClick={() => onTabChange(t.id)}
               className={`h-10 rounded-lg text-[15px] font-bold transition ${tab === t.id ? 'bg-surface text-ink shadow-sm' : 'text-ink-soft'}`}
             >
               {t.label}
@@ -113,23 +165,8 @@ export function ClientSheetForm({ slug, clientId, clientName, technical, health,
         </div>
 
         {/* As duas ficam montadas (só uma visível) para não perder o que não foi salvo. */}
-        <div className={tab === 'technical' ? 'flex flex-col gap-4' : 'hidden'}>
-          <SheetTab slug={slug} clientId={clientId} tab="technical" sections={TECH_SECTIONS} icons={TECH_ICONS} initial={technical} />
-        </div>
-        <div className={tab === 'health' ? 'flex flex-col gap-4' : 'hidden'}>
-          <ConsentBlock
-            slug={slug}
-            clientId={clientId}
-            consentAt={consent}
-            onChange={(next) => {
-              setConsent(next);
-              if (!next) setHealthInitial({});
-            }}
-          />
-          {consent && (
-            <SheetTab key={consent} slug={slug} clientId={clientId} tab="health" sections={HEALTH_SECTIONS} icons={HEALTH_ICONS} initial={healthInitial} />
-          )}
-        </div>
+        <div className={tab === 'technical' ? 'flex flex-col gap-4' : 'hidden'}>{technical}</div>
+        <div className={tab === 'health' ? 'flex flex-col gap-4' : 'hidden'}>{health}</div>
       </div>
     </>
   );
@@ -170,6 +207,41 @@ function ConsentBlock({ slug, clientId, consentAt, onChange }: { slug: string; c
     }
   };
 
+  return (
+    <ConsentBlockView
+      consentAt={consentAt}
+      busy={busy}
+      confirming={confirming}
+      error={error}
+      onGive={() => send(true)}
+      onAskWithdraw={() => setConfirming(true)}
+      onCancelWithdraw={() => setConfirming(false)}
+      onWithdraw={() => send(false)}
+    />
+  );
+}
+
+/** A tela da autorização, sem estado (2026-12-21): usada pelo
+ *  `ConsentBlock` e pelo tutorial "Ficha da cliente". */
+export function ConsentBlockView({
+  consentAt,
+  busy,
+  confirming,
+  error,
+  onGive,
+  onAskWithdraw,
+  onCancelWithdraw,
+  onWithdraw,
+}: {
+  consentAt: string | null;
+  busy: boolean;
+  confirming: boolean;
+  error: string | null;
+  onGive: () => void;
+  onAskWithdraw: () => void;
+  onCancelWithdraw: () => void;
+  onWithdraw: () => void;
+}) {
   if (!consentAt) {
     return (
       <section className="rounded-2xl bg-surface border border-linen p-4 flex flex-col gap-3">
@@ -184,7 +256,8 @@ function ConsentBlock({ slug, clientId, consentAt, onChange }: { slug: string; c
         {error && <p className="text-sm text-rose-600">{error}</p>}
         <button
           type="button"
-          onClick={() => send(true)}
+          data-action="consent-give"
+          onClick={onGive}
           disabled={busy}
           className="h-12 rounded-xl bg-rose-600 text-white text-[15px] font-bold flex items-center justify-center gap-2 disabled:opacity-60 active:scale-95 transition"
         >
@@ -203,16 +276,16 @@ function ConsentBlock({ slug, clientId, consentAt, onChange }: { slug: string; c
         <>
           <p className="text-[15px] text-ink">Retirar a autorização apaga todas as respostas desta aba. A ficha técnica continua. Não dá para desfazer.</p>
           <div className="flex gap-2">
-            <button type="button" onClick={() => setConfirming(false)} disabled={busy} className="flex-1 h-11 rounded-xl bg-surface border border-linen text-ink-soft text-[15px] font-bold">
+            <button type="button" onClick={onCancelWithdraw} disabled={busy} className="flex-1 h-11 rounded-xl bg-surface border border-linen text-ink-soft text-[15px] font-bold">
               Voltar
             </button>
-            <button type="button" onClick={() => send(false)} disabled={busy} className="flex-1 h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-60">
+            <button type="button" onClick={onWithdraw} disabled={busy} className="flex-1 h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-60">
               {busy ? 'Apagando...' : 'Retirar e apagar'}
             </button>
           </div>
         </>
       ) : (
-        <button type="button" onClick={() => setConfirming(true)} className="self-start text-sm font-semibold text-ink-soft underline">
+        <button type="button" onClick={onAskWithdraw} className="self-start text-sm font-semibold text-ink-soft underline">
           Retirar autorização
         </button>
       )}
@@ -283,6 +356,47 @@ function SheetTab({ slug, clientId, tab, sections, icons, initial }: SheetTabPro
   };
 
   return (
+    <SheetTabView
+      tab={tab}
+      sections={sections}
+      icons={icons}
+      state={state}
+      saving={saving}
+      dirty={dirty}
+      justSaved={justSaved}
+      error={error}
+      onChange={set}
+      onSave={save}
+    />
+  );
+}
+
+/** A tela de uma aba, sem estado nem gravação (2026-12-21): usada pelo
+ *  `SheetTab` e pelo tutorial "Ficha da cliente". */
+export function SheetTabView({
+  tab,
+  sections,
+  icons,
+  state,
+  saving,
+  dirty,
+  justSaved,
+  error,
+  onChange,
+  onSave,
+}: {
+  tab: SheetTabKey;
+  sections: SheetSection[];
+  icons: React.ComponentType<{ className?: string }>[];
+  state: FormState;
+  saving: boolean;
+  dirty: boolean;
+  justSaved: boolean;
+  error: string | null;
+  onChange: (key: string, value: FormValue) => void;
+  onSave: () => void;
+}) {
+  return (
     <>
       {sections.map((section, i) => {
         const Icon = icons[i] || Sparkles;
@@ -294,17 +408,18 @@ function SheetTab({ slug, clientId, tab, sections, icons, initial }: SheetTabPro
             {section.fields
               .filter((field) => !(field.kind === 'yesno' && field.onlyIf && state[field.onlyIf] !== true))
               .map((field) => (
-                <FieldInput key={field.key} field={field} value={state[field.key]} onChange={(v) => set(field.key, v)} />
+                <FieldInput key={field.key} field={field} value={state[field.key]} onChange={(v) => onChange(field.key, v)} />
               ))}
           </section>
         );
       })}
 
-      <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2">
+      <div data-sticky-save className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2">
         {error && <p className="rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-[15px] px-4 py-3">{error}</p>}
         <button
           type="button"
-          onClick={save}
+          data-action="save-sheet"
+          onClick={onSave}
           disabled={saving || !dirty}
           className={`h-12 rounded-xl text-[15px] font-bold flex items-center justify-center gap-2 shadow-lg transition ${
             dirty ? 'bg-rose-600 text-white active:scale-95' : 'bg-surface border border-linen text-ink-soft'
@@ -332,13 +447,13 @@ function FieldInput({ field, value, onChange }: { field: SheetField; value: Form
 
   if (field.kind === 'choice') {
     return (
-      <div className="flex flex-col gap-2">
+      <div data-field={field.key} className="flex flex-col gap-2">
         {label}
         <div className="flex flex-wrap gap-2">
           {field.options.map((o) => {
             const on = value === o.value;
             return (
-              <button key={o.value} type="button" aria-pressed={on} onClick={() => onChange(on ? undefined : o.value)} className={`${chipBase} ${on ? chipOn : chipOff}`}>
+              <button key={o.value} type="button" data-value={o.value} aria-pressed={on} onClick={() => onChange(on ? undefined : o.value)} className={`${chipBase} ${on ? chipOn : chipOff}`}>
                 {o.label}
               </button>
             );
@@ -350,7 +465,7 @@ function FieldInput({ field, value, onChange }: { field: SheetField; value: Form
 
   if (field.kind === 'yesno') {
     return (
-      <div className={`flex flex-col gap-2 ${field.onlyIf ? 'pl-4 border-l-2 border-rose-100' : ''}`}>
+      <div data-field={field.key} className={`flex flex-col gap-2 ${field.onlyIf ? 'pl-4 border-l-2 border-rose-100' : ''}`}>
         {label}
         <div className="flex gap-2">
           {[
@@ -359,7 +474,7 @@ function FieldInput({ field, value, onChange }: { field: SheetField; value: Form
           ].map((o) => {
             const on = value === o.v;
             return (
-              <button key={o.l} type="button" aria-pressed={on} onClick={() => onChange(on ? undefined : o.v)} className={`${chipBase} min-w-20 text-center ${on ? chipOn : chipOff}`}>
+              <button key={o.l} type="button" data-value={String(o.v)} aria-pressed={on} onClick={() => onChange(on ? undefined : o.v)} className={`${chipBase} min-w-20 text-center ${on ? chipOn : chipOff}`}>
                 {o.l}
               </button>
             );
