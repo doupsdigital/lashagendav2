@@ -2374,47 +2374,114 @@
   opacity: 0;
 }
 
+/* Cabeçalho da seção de serviços do catálogo (`.secao-catalogo__header`,
+   `.etiqueta`, `.layout-pill`, `.filtro-chip`, `.mosaico__contador` de
+   `catalog-theme.css`, tema Rosé), trocado em 2026-12-21 a pedido da dona
+   (o "Studio Bella" em outra fonte não parecia o produto). */
 .lpv2 .lpv2-ed-header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding-top: 46px;
+  gap: 8px;
+  padding: 38px 16px 0;
+  text-align: center;
 }
 
-.lpv2 .lpv2-ed-header strong {
-  font-family: 'Italiana', 'Fraunces', Georgia, serif;
-  font-size: 36px;
-  font-weight: 400;
-  line-height: 1.1;
+.lpv2 .lpv2-ed-etq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
 }
 
-.lpv2 .lpv2-ed-header span {
-  margin-top: 6px;
-  font-size: 11px;
+.lpv2 .lpv2-ed-etq-text {
+  font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.3em;
   text-transform: uppercase;
-  color: #8a5468;
+  color: #a93259;
+  white-space: nowrap;
 }
 
-.lpv2 .lpv2-ed-section {
-  margin: 22px 18px 12px;
+.lpv2 .lpv2-ed-chip--on {
+  border-color: #a93259;
+  background: #a93259;
+  box-shadow: 0 4px 14px rgba(169, 50, 89, 0.35);
+  color: #ffffff;
+}
+
+.lpv2 .lpv2-ed .lpv2-ed-title {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: 22px;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: normal;
+  color: #24141a;
+}
+
+.lpv2 .lpv2-ed-title em {
   font-style: italic;
-  font-weight: 500;
+  color: #a93259;
+}
+
+.lpv2 .lpv2-ed-sub {
+  display: grid;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #553d46;
+}
+
+.lpv2 .lpv2-ed-sub > span {
+  grid-area: 1 / 1;
+}
+
+.lpv2 .lpv2-ed .lpv2-ed-client-sub {
+  opacity: 0;
+}
+
+.lpv2 .lpv2-ed-chips {
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+  padding: 24px 16px 12px;
+}
+
+.lpv2 .lpv2-ed-chip {
+  flex: none;
+  padding: 8px 16px;
+  border: 1px solid rgba(169, 50, 89, 0.2);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(70, 25, 40, 0.04);
+  color: #6e5a62;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-ed-count {
+  display: block;
+  margin: 0 20px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a93259;
 }
 
 .lpv2 .lpv2-ed-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  padding: 0 14px;
+  gap: 12px;
+  padding: 0 16px;
 }
 
 .lpv2 .lpv2-ed-tile {
   position: relative;
-  height: 232px;
+  height: 214px;
   overflow: hidden;
   border: 1px solid rgba(255, 255, 255, 0.55);
   border-radius: 14px;
@@ -2792,7 +2859,7 @@
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-tile .lpv2-ed-old { animation: lpv2-ed-tile-old 14s linear infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-toast { animation: lpv2-ed-toast 14s linear infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-editui { animation: lpv2-ed-editui 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-client { animation: lpv2-ed-client 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] :is(.lpv2-ed-client, .lpv2-ed-client-sub) { animation: lpv2-ed-client 14s linear infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-target::after { animation: lpv2-ed-glow 14s linear infinite both; }
 
 /* Fora da tela, a cena espera (`!important`: as regras acima usam o atalho
@@ -2942,6 +3009,7 @@
 @media (prefers-reduced-motion: reduce) {
   .lpv2 .lpv2-ed .lpv2-ed-tile .lpv2-ed-new,
   .lpv2 .lpv2-ed .lpv2-ed-client,
+  .lpv2 .lpv2-ed .lpv2-ed-client-sub,
   .lpv2 .lpv2-ed .lpv2-ed-target::after {
     opacity: 1;
   }

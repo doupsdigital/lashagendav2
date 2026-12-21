@@ -31,10 +31,10 @@ const BEZEL = 6;
 const SEEN_RATIO = 0.85;
 
 const TILES = [
-  { name: 'Volume Brasileiro', photo: 'volume-brasileiro', price: 150, time: '1h30' },
-  { name: 'Clássico Fio a Fio', photo: 'classico-fio-a-fio', price: 120, time: '1h30' },
-  { name: 'Volume Russo', photo: 'volume-russo', price: 190, time: '2h' },
-  { name: 'Lash Lifting', photo: 'lash-lifting', price: 120, time: '1h' },
+  { name: 'Volume Brasileiro', photo: 'volume-brasileiro', price: 150, time: '1h30', cat: 'Extensão de Cílios' },
+  { name: 'Clássico Fio a Fio', photo: 'classico-fio-a-fio', price: 120, time: '1h30', cat: 'Extensão de Cílios' },
+  { name: 'Volume Russo', photo: 'volume-russo', price: 190, time: '2h', cat: 'Extensão de Cílios' },
+  { name: 'Lash Lifting', photo: 'lash-lifting', price: 120, time: '1h', cat: 'Lash Lifting' },
 ];
 const EDITED = { name: 'Brasileiro Premium', photo: 'mega-volume', price: 170 };
 
@@ -119,11 +119,27 @@ function EditScene() {
       </div>
       <div className="lpv2-ed-client">👀 Como a cliente vê</div>
 
+      {/* Cabeçalho da seção de serviços do catálogo (`ProcedureGrid`,
+          mosaico): etiqueta, título, filtros e contador (sem as pílulas
+          Mosaico/Clássico, a pedido da dona, para ficar mais limpo). */}
       <header className="lpv2-ed-header">
-        <strong>Studio Bella</strong>
-        <span>Lash Designer</span>
+        <div className="lpv2-ed-etq">
+          <span className="lpv2-ed-etq-text">Catálogo de Procedimentos</span>
+        </div>
+        <h4 className="lpv2-ed-title">
+          Escolha o seu <em>estilo</em>
+        </h4>
+        <span className="lpv2-ed-sub">
+          <span className="lpv2-ed-editui">Segure e arraste um card pra reordenar.</span>
+          <span className="lpv2-ed-client-sub">Toque nos Cards para ver detalhes, tempo e valores.</span>
+        </span>
       </header>
-      <p className="lpv2-ed-section">Serviços</p>
+      <div className="lpv2-ed-chips">
+        <span className="lpv2-ed-chip lpv2-ed-chip--on">Todos (4)</span>
+        <span className="lpv2-ed-chip">Extensão de Cílios (3)</span>
+        <span className="lpv2-ed-chip">Lash Lifting (1)</span>
+      </div>
+      <span className="lpv2-ed-count">Mostrando 4 procedimentos</span>
 
       <div className="lpv2-ed-grid">
         {TILES.map((tile, i) => (
@@ -136,7 +152,7 @@ function EditScene() {
             )}
             <span className="lpv2-ed-scrim" />
             <div className="lpv2-ed-tile-body">
-              <span className="lpv2-ed-cat">Cílios</span>
+              <span className="lpv2-ed-cat">{tile.cat}</span>
               {i === 0 ? (
                 <span className="lpv2-ed-swap">
                   <b className="lpv2-ed-old">{tile.name}</b>
