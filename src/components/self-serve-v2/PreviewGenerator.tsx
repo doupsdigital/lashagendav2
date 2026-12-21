@@ -1,6 +1,7 @@
 'use client';
 
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
+import { CAKTO_MENSAL_PRICE, priceLabel } from '@/lib/pricing';
 import { firstName, formatHoursMinutes, guessSlug, useRemaining, type FunnelPreview } from './funnel';
 
 interface PreviewGeneratorProps {
@@ -215,6 +216,11 @@ export const PreviewGenerator = forwardRef<HTMLInputElement, PreviewGeneratorPro
         <li>Sem cartão</li>
         <li>Prévia por 24h</li>
       </ul>
+      {/* Preço dito antes da prévia (2026-12-21, análise do dia 1 da campanha):
+          "grátis" é a prévia; para atender clientes é pago. Sem surpresa no "Ativar". */}
+      <p className="lp-ss-gen-price">
+        Depois, para atender suas clientes: a partir de <strong>{priceLabel(CAKTO_MENSAL_PRICE)}/mês</strong>, com 30 dias de garantia.
+      </p>
     </form>
   );
 });

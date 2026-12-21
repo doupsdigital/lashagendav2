@@ -14,6 +14,7 @@ import { ShareLinkScene } from './scenes/ShareLinkScene';
 import { InstallNotificationsScene } from './scenes/InstallNotificationsScene';
 import { ManualBookingScene } from './scenes/ManualBookingScene';
 import { CompleteNoShowScene } from './scenes/CompleteNoShowScene';
+import { RescheduleCancelScene } from './scenes/RescheduleCancelScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -44,6 +45,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   'instalar-avisos': InstallNotificationsScene,
   'agendar-cliente': ManualBookingScene,
   'concluir-falta': CompleteNoShowScene,
+  'remarcar-cancelar': RescheduleCancelScene,
 };
 
 const DESIGN_W = 390;

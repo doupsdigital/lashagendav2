@@ -85,6 +85,25 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
             </button>
           </div>
 
+          {/* Garantia de 30 dias (2026-12-21, análise do dia 1 da campanha): tira o
+              risco de pagar antes de usar com cliente de verdade. 30 dias por
+              conta da dona (a lei pede 7, CDC art. 49). Selo dourado entre os
+              dois cartões; no computador, embaixo dos dois. */}
+          <div className="lp-ss-guarantee" data-reveal>
+            <div className="lp-ss-guarantee-seal" aria-hidden="true">
+              <strong>30</strong>
+              <span>dias</span>
+            </div>
+            <div className="lp-ss-guarantee-body">
+              <p className="lp-ss-guarantee-kicker">Risco zero para você</p>
+              <h3 className="lp-ss-guarantee-title">Garantia de 30 dias</h3>
+              <p className="lp-ss-guarantee-text">
+                Use com suas clientes de verdade por 30 dias. Se não gostar, <strong>devolvemos 100% do seu dinheiro</strong>.
+                Sem perguntas, sem burocracia.
+              </p>
+            </div>
+          </div>
+
           {/* Anual — destaque */}
           <div className="lp-pricing-tier-card lp-pricing-tier-card--vip">
             <div className="lp-tier-badge lp-tier-badge--vip">⭐ MAIS VANTAJOSO</div>
