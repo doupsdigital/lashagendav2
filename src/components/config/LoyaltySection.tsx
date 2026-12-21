@@ -14,12 +14,14 @@ interface LoyaltySectionProps {
   services: { id: string; title: string }[];
 }
 
-interface Form {
+export interface LoyaltyFormState {
   enabled: boolean;
   goal: number;
   reward: string;
   serviceIds: string[];
 }
+
+type Form = LoyaltyFormState;
 
 const toForm = (s: LoyaltySettings): Form => ({ enabled: s.enabled, goal: s.goal, reward: s.reward, serviceIds: [...s.serviceIds].sort() });
 
@@ -58,7 +60,6 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
     setDone(false);
     if (error?.field === k) setError(null);
   };
-  const errFor = (k: keyof Form) => (error?.field === k ? error.message : undefined);
   const toggleService = (id: string) =>
     set('serviceIds', (form.serviceIds.includes(id) ? form.serviceIds.filter((x) => x !== id) : [...form.serviceIds, id]).sort());
 
@@ -89,6 +90,51 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
     }
   };
 
+  return (
+    <LoyaltyForm
+      form={form}
+      startedAt={startedAt}
+      services={services}
+      saving={saving}
+      done={done}
+      dirty={dirty}
+      error={error}
+      onChange={set}
+      onToggleService={toggleService}
+      onSave={save}
+    />
+  );
+};
+
+export interface LoyaltyFormProps {
+  form: LoyaltyFormState;
+  startedAt: string | null;
+  services: { id: string; title: string }[];
+  saving: boolean;
+  done: boolean;
+  dirty: boolean;
+  error: { field?: string; message: string } | null;
+  onChange: <K extends keyof LoyaltyFormState>(k: K, v: LoyaltyFormState[K]) => void;
+  onToggleService: (id: string) => void;
+  onSave: () => void;
+}
+
+/** A tela do cartão fidelidade na Config, sem estado nem gravação
+ *  (2026-12-21): o `LoyaltySection` controla e salva; o tutorial Pro
+ *  "Cartão fidelidade" usa esta mesma tela. */
+export function LoyaltyForm({
+  form,
+  startedAt,
+  services,
+  saving,
+  done,
+  dirty,
+  error,
+  onChange: set,
+  onToggleService: toggleService,
+  onSave: save,
+}: LoyaltyFormProps) {
+  const errFor = (k: keyof Form) => (error?.field === k ? error.message : undefined);
   const stepClass =
     'w-12 h-12 rounded-xl border border-linen bg-surface text-ink flex items-center justify-center active:scale-95 transition disabled:opacity-40';
 
@@ -103,6 +149,7 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
       <button
         type="button"
         role="switch"
+        data-action="loyalty-switch"
         aria-checked={form.enabled}
         onClick={() => set('enabled', !form.enabled)}
         className="flex items-center gap-3 self-start"
@@ -118,11 +165,11 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
           <div className="flex flex-col gap-1.5">
             <span className="text-[15px] font-bold text-ink">A cada quantos atendimentos?</span>
             <div className="flex items-center gap-3">
-              <button type="button" aria-label="Menos" className={stepClass} disabled={form.goal <= LOYALTY_GOAL_MIN} onClick={() => set('goal', form.goal - 1)}>
+              <button type="button" aria-label="Menos" data-action="goal-minus" className={stepClass} disabled={form.goal <= LOYALTY_GOAL_MIN} onClick={() => set('goal', form.goal - 1)}>
                 <Minus className="w-5 h-5" />
               </button>
               <span className="min-w-12 text-center text-2xl font-bold text-ink">{form.goal}</span>
-              <button type="button" aria-label="Mais" className={stepClass} disabled={form.goal >= LOYALTY_GOAL_MAX} onClick={() => set('goal', form.goal + 1)}>
+              <button type="button" aria-label="Mais" data-action="goal-plus" className={stepClass} disabled={form.goal >= LOYALTY_GOAL_MAX} onClick={() => set('goal', form.goal + 1)}>
                 <Plus className="w-5 h-5" />
               </button>
               <span className="text-[15px] text-ink-soft">atendimentos</span>
@@ -136,6 +183,7 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
               value={form.reward}
               maxLength={MAX_LOYALTY_REWARD}
               placeholder="Ex.: uma manutenção grátis"
+              data-field="reward"
               onChange={(e) => set('reward', e.target.value)}
               className={`w-full h-12 rounded-xl border bg-cream px-3 text-[16px] text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-rose-300 ${
                 errFor('reward') ? 'border-rose-400' : 'border-linen'
@@ -158,6 +206,7 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
                       key={s.id}
                       type="button"
                       role="checkbox"
+                      data-service={s.id}
                       aria-checked={on}
                       onClick={() => toggleService(s.id)}
                       className={`min-h-12 rounded-xl border px-3 py-2 flex items-center gap-3 text-left transition active:scale-[0.99] ${
@@ -193,6 +242,7 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
 
       <button
         type="button"
+        data-action="save-loyalty"
         onClick={save}
         disabled={saving || !dirty}
         className="h-12 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50 flex items-center justify-center gap-2"
@@ -209,4 +259,4 @@ export const LoyaltySection: React.FC<LoyaltySectionProps> = ({ slug, initial, h
       </button>
     </div>
   );
-};
+}
