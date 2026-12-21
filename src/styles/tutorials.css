@@ -329,3 +329,9 @@
 @media (prefers-reduced-motion: reduce) {
   .tut-app .tut-notif { animation: none; }
 }
+
+/* Janelas do app com limite de 90% da TELA (90vh): aqui o vh é da tela de
+   verdade, maior que o celular do tutorial — vale 90% do app do tutorial. */
+.tut-app .max-h-\[90vh\] {
+  max-height: 711px !important;
+}

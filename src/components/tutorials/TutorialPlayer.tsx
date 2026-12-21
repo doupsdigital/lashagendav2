@@ -12,6 +12,7 @@ import { ScheduleBlocksScene } from './scenes/ScheduleBlocksScene';
 import { ApproveBookingScene } from './scenes/ApproveBookingScene';
 import { ShareLinkScene } from './scenes/ShareLinkScene';
 import { InstallNotificationsScene } from './scenes/InstallNotificationsScene';
+import { ManualBookingScene } from './scenes/ManualBookingScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -40,6 +41,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   aprovar: ApproveBookingScene,
   'divulgar-link': ShareLinkScene,
   'instalar-avisos': InstallNotificationsScene,
+  'agendar-cliente': ManualBookingScene,
 };
 
 const DESIGN_W = 390;

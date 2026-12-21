@@ -24,12 +24,6 @@ interface ManualBookingFormProps {
 /** Mesmo limite do agendamento pela cliente (`MAX_BOOKING_ITEMS`). */
 const MAX_ITEMS = 5;
 
-interface Line {
-  key: number;
-  serviceId: string;
-  variationId: string;
-}
-
 const inputClass = 'h-11 rounded-xl bg-surface border border-linen px-3 text-[15px] text-ink placeholder:text-ink-faint';
 
 /** Agendamento manual da profissional (F6.4): cliente já cadastrada (busca
@@ -52,7 +46,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
   const [newName, setNewName] = useState('');
   const [newWhatsapp, setNewWhatsapp] = useState('');
 
-  const [lines, setLines] = useState<Line[]>(() => [{ key: 1, serviceId: services[0]?.id || '', variationId: '' }]);
+  const [lines, setLines] = useState<BookingLine[]>(() => [{ key: 1, serviceId: services[0]?.id || '', variationId: '' }]);
   const [date, setDate] = useState(defaultDate);
   const [time, setTime] = useState(defaultTime || '09:00');
   const [notes, setNotes] = useState('');
@@ -91,34 +85,10 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
     };
   }, [query, hasQuery, clientMode, slug]);
 
-  const serviceById = useMemo(() => new Map(services.map((s) => [s.id, s])), [services]);
-
-  // Cada linha vira um item com duração/preço (da opção, se escolhida).
-  const chosen = lines.map((line) => {
-    const service = serviceById.get(line.serviceId);
-    const variation = service?.variations.find((v) => v.id === line.variationId) || null;
-    return {
-      line,
-      service,
-      variation,
-      title: service ? (variation ? `${service.title} — ${variation.name}` : service.title) : '',
-      duration: variation?.duration_minutes ?? service?.duration_minutes ?? 0,
-      price: variation ? variation.price : (service?.price_value ?? null),
-      priceFrom: variation ? false : Boolean(service?.price_from),
-    };
-  });
-  const totalMinutes = chosen.reduce((sum, c) => sum + c.duration, 0);
-  const totalLabel = bookingTotalLabel(chosen.map((c) => ({ price: c.price, price_from: c.priceFrom })));
-  const endTime = useMemo(() => {
-    if (!/^\d{2}:\d{2}$/.test(time) || totalMinutes <= 0) return '';
-    const [h, m] = time.split(':').map(Number);
-    const end = h * 60 + m + totalMinutes;
-    if (end >= 24 * 60) return '';
-    return `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
-  }, [time, totalMinutes]);
-
-  const usedIds = new Set(lines.map((l) => l.serviceId));
-  const canAddLine = lines.length < MAX_ITEMS && services.some((s) => !usedIds.has(s.id));
+  const { chosen, totalMinutes, totalLabel, endTime, usedIds, canAddLine } = useMemo(
+    () => summarizeBooking(services, lines, time),
+    [services, lines, time]
+  );
 
   // Qualquer mudança no que vai ser marcado invalida o "encaixar mesmo assim".
   const touch = () => {
@@ -126,7 +96,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
     setError(null);
   };
 
-  const updateLine = (key: number, patch: Partial<Line>) => {
+  const updateLine = (key: number, patch: Partial<BookingLine>) => {
     touch();
     setLines((prev) => prev.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   };
@@ -223,12 +193,190 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
   };
 
   return (
+    <ManualBookingView
+      services={services}
+      clientMode={clientMode}
+      query={query}
+      hasQuery={hasQuery}
+      results={results}
+      searching={searching}
+      selectedClient={selectedClient}
+      newName={newName}
+      newWhatsapp={newWhatsapp}
+      lines={lines}
+      chosen={chosen}
+      usedIds={usedIds}
+      canAddLine={canAddLine}
+      totalLabel={totalLabel}
+      totalMinutes={totalMinutes}
+      date={date}
+      time={time}
+      endTime={endTime}
+      notes={notes}
+      submitting={submitting}
+      error={error}
+      needsConfirm={needsConfirm}
+      onClose={onClose}
+      onSubmit={submit}
+      onQueryChange={setQuery}
+      onSelectClient={(c) => {
+        setSelectedClient(c);
+        setClientMode('selected');
+        setError(null);
+      }}
+      onClearClient={() => {
+        setSelectedClient(null);
+        setClientMode('search');
+      }}
+      onStartNewClient={startNewClient}
+      onSearchMode={() => setClientMode('search')}
+      onNewNameChange={setNewName}
+      onNewWhatsappChange={(value) => setNewWhatsapp(formatPhoneBR(value))}
+      updateLine={updateLine}
+      addLine={addLine}
+      removeLine={removeLine}
+      onDateChange={(value) => {
+        touch();
+        setDate(value);
+      }}
+      onTimeChange={(value) => {
+        touch();
+        setTime(value);
+      }}
+      onNotesChange={setNotes}
+      onDismissConfirm={() => setNeedsConfirm(null)}
+    />
+  );
+};
+
+export interface BookingLine {
+  key: number;
+  serviceId: string;
+  variationId: string;
+}
+
+/** O que foi escolhido: cada linha com duração/preço (da opção, se houver),
+ *  o total, a hora de fim e se cabe mais um serviço. Função pura (2026-12-21):
+ *  o formulário e o tutorial "Agendar uma cliente" usam a mesma conta. */
+export function summarizeBooking(services: ManualBookingService[], lines: BookingLine[], time: string) {
+  const serviceById = new Map(services.map((s) => [s.id, s]));
+  const chosen = lines.map((line) => {
+    const service = serviceById.get(line.serviceId);
+    const variation = service?.variations.find((v) => v.id === line.variationId) || null;
+    return {
+      line,
+      service,
+      variation,
+      title: service ? (variation ? `${service.title} — ${variation.name}` : service.title) : '',
+      duration: variation?.duration_minutes ?? service?.duration_minutes ?? 0,
+      price: variation ? variation.price : (service?.price_value ?? null),
+      priceFrom: variation ? false : Boolean(service?.price_from),
+    };
+  });
+  const totalMinutes = chosen.reduce((sum, c) => sum + c.duration, 0);
+  const totalLabel = bookingTotalLabel(chosen.map((c) => ({ price: c.price, price_from: c.priceFrom })));
+  let endTime = '';
+  if (/^\d{2}:\d{2}$/.test(time) && totalMinutes > 0) {
+    const [h, m] = time.split(':').map(Number);
+    const end = h * 60 + m + totalMinutes;
+    if (end < 24 * 60) endTime = `${String(Math.floor(end / 60)).padStart(2, '0')}:${String(end % 60).padStart(2, '0')}`;
+  }
+  const usedIds = new Set(lines.map((l) => l.serviceId));
+  const canAddLine = lines.length < MAX_ITEMS && services.some((s) => !usedIds.has(s.id));
+  return { chosen, totalMinutes, totalLabel, endTime, usedIds, canAddLine };
+}
+
+export interface ManualBookingViewProps {
+  services: ManualBookingService[];
+  clientMode: 'search' | 'selected' | 'new';
+  query: string;
+  hasQuery: boolean;
+  results: StudioClientOption[];
+  searching: boolean;
+  selectedClient: StudioClientOption | null;
+  newName: string;
+  newWhatsapp: string;
+  lines: BookingLine[];
+  chosen: ReturnType<typeof summarizeBooking>['chosen'];
+  usedIds: Set<string>;
+  canAddLine: boolean;
+  totalLabel: string;
+  totalMinutes: number;
+  date: string;
+  time: string;
+  endTime: string;
+  notes: string;
+  submitting: boolean;
+  error: string | null;
+  needsConfirm: string | null;
+  onClose: () => void;
+  onSubmit: (allowOutside: boolean) => void;
+  onQueryChange: (value: string) => void;
+  onSelectClient: (client: StudioClientOption) => void;
+  onClearClient: () => void;
+  onStartNewClient: () => void;
+  onSearchMode: () => void;
+  onNewNameChange: (value: string) => void;
+  onNewWhatsappChange: (value: string) => void;
+  updateLine: (key: number, patch: Partial<BookingLine>) => void;
+  addLine: () => void;
+  removeLine: (key: number) => void;
+  onDateChange: (value: string) => void;
+  onTimeChange: (value: string) => void;
+  onNotesChange: (value: string) => void;
+  onDismissConfirm: () => void;
+}
+
+/** A tela do "Novo agendamento", sem estado nem gravação (2026-12-21): o
+ *  `ManualBookingForm` controla e salva; o tutorial "Agendar uma cliente"
+ *  usa esta mesma tela com dados de exemplo. */
+export function ManualBookingView({
+  services,
+  clientMode,
+  query,
+  hasQuery,
+  results,
+  searching,
+  selectedClient,
+  newName,
+  newWhatsapp,
+  lines,
+  chosen,
+  usedIds,
+  canAddLine,
+  totalLabel,
+  totalMinutes,
+  date,
+  time,
+  endTime,
+  notes,
+  submitting,
+  error,
+  needsConfirm,
+  onClose,
+  onSubmit,
+  onQueryChange,
+  onSelectClient,
+  onClearClient,
+  onStartNewClient,
+  onSearchMode,
+  onNewNameChange,
+  onNewWhatsappChange,
+  updateLine,
+  addLine,
+  removeLine,
+  onDateChange,
+  onTimeChange,
+  onNotesChange,
+  onDismissConfirm,
+}: ManualBookingViewProps) {
+  return (
     <div className="fixed inset-0 z-50 flex items-end justify-center" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          submit(false);
+          onSubmit(false);
         }}
         className="relative w-full max-w-md max-h-[90vh] overflow-y-auto bg-surface rounded-t-3xl p-6 pb-8 shadow-2xl flex flex-col gap-3"
       >
@@ -257,10 +405,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedClient(null);
-                    setClientMode('search');
-                  }}
+                  onClick={onClearClient}
                   className="text-sm font-bold text-rose-600 shrink-0"
                 >
                   Trocar
@@ -277,7 +422,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
                     autoComplete="off"
                     placeholder="Digite o nome ou o WhatsApp"
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(e) => onQueryChange(e.target.value)}
                     className={`${inputClass} w-full pl-9`}
                   />
                 </div>
@@ -286,11 +431,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
                     <button
                       key={c.id}
                       type="button"
-                      onClick={() => {
-                        setSelectedClient(c);
-                        setClientMode('selected');
-                        setError(null);
-                      }}
+                      onClick={() => onSelectClient(c)}
                       className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 text-left hover:bg-rose-50/60"
                     >
                       <span className="text-[15px] text-ink truncate">{c.name}</span>
@@ -302,7 +443,8 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
                   )}
                   <button
                     type="button"
-                    onClick={startNewClient}
+                    data-action="new-client"
+                    onClick={onStartNewClient}
                     className="w-full flex items-center gap-2 px-3.5 py-2.5 text-left text-[15px] font-semibold text-rose-600 hover:bg-rose-50/60"
                   >
                     <UserPlus className="w-4 h-4" /> Cadastrar cliente nova
@@ -317,19 +459,19 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
                   type="text"
                   placeholder="Nome da cliente"
                   value={newName}
-                  onChange={(e) => setNewName(e.target.value)}
+                  onChange={(e) => onNewNameChange(e.target.value)}
                   className={`${inputClass} h-12 text-base`}
                 />
                 <input
                   type="tel"
                   placeholder="WhatsApp: (11) 99999-9999"
                   value={newWhatsapp}
-                  onChange={(e) => setNewWhatsapp(formatPhoneBR(e.target.value))}
+                  onChange={(e) => onNewWhatsappChange(e.target.value)}
                   className={`${inputClass} h-12 text-base`}
                 />
                 <p className="text-[13px] text-ink-faint">
                   Se esse WhatsApp já for de uma cliente sua, o agendamento entra no cadastro dela.{' '}
-                  <button type="button" onClick={() => setClientMode('search')} className="font-semibold text-rose-600">
+                  <button type="button" onClick={onSearchMode} className="font-semibold text-rose-600">
                     Buscar cliente
                   </button>
                 </p>
@@ -399,19 +541,13 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
               <input
                 type="date"
                 value={date}
-                onChange={(e) => {
-                  touch();
-                  setDate(e.target.value);
-                }}
+                onChange={(e) => onDateChange(e.target.value)}
                 className={`${inputClass} flex-1`}
               />
               <input
                 type="time"
                 value={time}
-                onChange={(e) => {
-                  touch();
-                  setTime(e.target.value);
-                }}
+                onChange={(e) => onTimeChange(e.target.value)}
                 className={`${inputClass} w-28`}
               />
             </div>
@@ -420,7 +556,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
             <textarea
               placeholder="Anotação (opcional, só você vê)"
               value={notes}
-              onChange={(e) => setNotes(e.target.value)}
+              onChange={(e) => onNotesChange(e.target.value)}
               maxLength={500}
               className="rounded-xl bg-surface border border-linen px-3 py-2 text-[15px] text-ink placeholder:text-ink-faint min-h-[60px]"
             />
@@ -438,7 +574,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
             <div className="flex gap-2">
               <button
                 type="button"
-                onClick={() => setNeedsConfirm(null)}
+                onClick={onDismissConfirm}
                 disabled={submitting}
                 className="flex-1 h-10 rounded-xl border border-amber-300 text-amber-900 text-sm font-bold"
               >
@@ -446,7 +582,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => submit(true)}
+                onClick={() => onSubmit(true)}
                 disabled={submitting}
                 className="flex-1 h-10 rounded-xl bg-amber-600 text-white text-sm font-bold disabled:opacity-60"
               >
@@ -465,6 +601,7 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
             </button>
             <button
               type="submit"
+              data-action="create-booking"
               disabled={submitting || services.length === 0}
               className="flex-1 h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50"
             >
@@ -475,4 +612,4 @@ export const ManualBookingForm: React.FC<ManualBookingFormProps> = ({
       </form>
     </div>
   );
-};
+}
