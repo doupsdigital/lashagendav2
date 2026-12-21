@@ -12,6 +12,7 @@ import { GradientHeader } from '@/components/app-shell/GradientHeader';
 import { StatCard } from '@/components/app-shell/StatCard';
 import { ViewCatalogCard } from '@/components/app-shell/ViewCatalogCard';
 import { EditCatalogCard } from '@/components/app-shell/EditCatalogCard';
+import { TutorialsCard } from '@/components/tutorials/TutorialsCard';
 import { ShareLinkButton } from '@/components/app-shell/ShareLinkButton';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
 import { OnboardingCardStack } from '@/components/app-shell/OnboardingCardStack';
@@ -190,6 +191,8 @@ export default async function InicioPage({ params }: InicioPageProps) {
       <ViewCatalogCard slug={order.slug} />
 
       <EditCatalogCard slug={order.slug} />
+
+      <TutorialsCard slug={order.slug} />
 
       <div className="rounded-2xl p-6 bg-gradient-to-br from-rose-200 to-rose-100 border border-rose-200/60 relative overflow-hidden text-center">
         <Share2 className="absolute -top-3 -right-3 w-24 h-24 text-rose-300/50 rotate-12 pointer-events-none select-none" strokeWidth={1.25} />

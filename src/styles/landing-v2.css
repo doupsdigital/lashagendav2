@@ -2233,7 +2233,8 @@
      32,9% toque no preço 35–36,3% selecionado       37,1–41,4% digita 170
      45%   toque na foto  47,1–50% foto nova
      54,3% "Salvar Alterações"  56,4–59,3% janela desce  59,3–62,1% cartão muda
-     64,3% "SALVAR"  66,4–75,7% "Catálogo salvo!"
+     60–74% "✅ Procedimento salvo!" (como no editor real, que já salva aqui;
+     o toque extra em "SALVAR" saiu em 2026-12-21)
      75,7–79,3% vira o catálogo da cliente; 79,3–94% brilho no cartão
      96–99,5% apaga, e o loop recomeça do editor.
    Só roda com `data-run` (aparelho quase todo na tela; nunca com "reduzir
@@ -2637,19 +2638,21 @@
   font-weight: 700;
 }
 
+/* Mesmo aviso verde do editor (`.lm-inline-toast` de `visual-editor.css`). */
 .lpv2 .lpv2-ed-toast {
   position: absolute;
   z-index: 7;
   left: 50%;
   bottom: 96px;
-  padding: 11px 20px;
+  padding: 15px 26px;
+  border: 1.5px solid #6ee7b7;
   border-radius: 100px;
-  background: #24141a;
+  background: #10b981;
   color: #ffffff;
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
-  box-shadow: 0 10px 26px rgba(36, 20, 26, 0.35);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35), 0 0 0 4px rgba(16, 185, 129, 0.18);
   opacity: 0;
   transform: translate(-50%, 10px);
 }
@@ -2832,7 +2835,6 @@
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--3 { animation: lpv2-ed-tap3 14s linear infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--4 { animation: lpv2-ed-tap4 14s linear infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--5 { animation: lpv2-ed-tap5 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--6 { animation: lpv2-ed-tap6 14s linear infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-dim { animation: lpv2-ed-dim 14s linear infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-sheet { animation: lpv2-ed-sheet 14s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
 .lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name { animation: lpv2-ed-focus1 14s linear infinite both; }
@@ -2892,12 +2894,6 @@
   0%, 54.3% { opacity: 0; transform: scale(0.4); }
   55.2% { opacity: 1; }
   57.9%, 100% { opacity: 0; transform: scale(1.5); }
-}
-
-@keyframes lpv2-ed-tap6 {
-  0%, 64.3% { opacity: 0; transform: scale(0.4); }
-  65.2% { opacity: 1; }
-  67.9%, 100% { opacity: 0; transform: scale(1.5); }
 }
 
 @keyframes lpv2-ed-dim {
@@ -2972,9 +2968,9 @@
 }
 
 @keyframes lpv2-ed-toast {
-  0%, 66.4% { opacity: 0; transform: translate(-50%, 10px); }
-  68%, 74% { opacity: 1; transform: translate(-50%, 0); }
-  75.7%, 100% { opacity: 0; transform: translate(-50%, 0); }
+  0%, 59.3% { opacity: 0; transform: translate(-50%, 10px); }
+  61%, 72.5% { opacity: 1; transform: translate(-50%, 0); }
+  74.3%, 100% { opacity: 0; transform: translate(-50%, 0); }
 }
 
 @keyframes lpv2-ed-editui {

@@ -93,6 +93,15 @@ horários`.
 - **Nunca use `alert()`/`confirm()` nativos** — sempre os modais React do projeto.
 - Mudança de banco → migração em `docs/migrations/AAAAMMDD_nome.sql`, idempotente, rodada
   **primeiro no projeto dev**, e o `docs/schema.sql` atualizado no mesmo commit.
+- **Tutoriais animados acompanham o app** (regra da dona, 2026-12-21). Os tutoriais do app
+  e as animações da página de vendas que mostram telas do app (seção "o seu App" e a dobra
+  de edição) são montados, sempre que possível, com os **componentes reais** do app — assim
+  cor, fonte, texto e visual mudam junto sozinhos. O que **não** acompanha sozinho é o
+  roteiro (onde o "dedo" toca, ordem e tempo das etapas) e as telas que forem **cópia
+  desenhada** (ex.: `EditTour.tsx`, que copia o editor porque a landing desmonta as classes
+  reais). Por isso: **toda mudança de UI/UX numa tela do app inclui, no mesmo trabalho,
+  conferir os tutoriais e animações daquela tela** e ajustar o roteiro/cópia se algo mudou de
+  lugar ou de caminho — e avisar a dona no relatório o que foi ajustado (ou que nada precisou).
 
 ---
 

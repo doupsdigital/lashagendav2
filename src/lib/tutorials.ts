@@ -1,0 +1,35 @@
+/** Tutoriais animados do app (2026-12-21, pedido da dona): no lugar dos vídeos
+ *  planejados no LashAgenda v1, animações curtas de cada funcionalidade,
+ *  montadas com os componentes REAIS do app (ver `components/tutorials/`).
+ *
+ *  Regra (PLAYBOOK_IA.md, seção 4): mudança de UI/UX numa tela inclui conferir
+ *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
+ *  em que ordem) pode precisar de ajuste. */
+
+export type TutorialKey = 'editar-servico';
+
+export interface Tutorial {
+  key: TutorialKey;
+  title: string;
+  description: string;
+  /** Duração aproximada da animação, para o cartão. */
+  seconds: number;
+  /** Botão "Fazer agora": leva para a tela da funcionalidade. */
+  doLabel: string;
+  doHref: (slug: string) => string;
+}
+
+export const TUTORIALS: Tutorial[] = [
+  {
+    key: 'editar-servico',
+    title: 'Editar um serviço',
+    description: 'Trocar o nome, o preço e a foto de um serviço do catálogo.',
+    seconds: 25,
+    doLabel: 'Editar meu catálogo',
+    doHref: (slug) => `/app/${slug}/catalogo`,
+  },
+];
+
+export function findTutorial(key: string | null | undefined): Tutorial | undefined {
+  return TUTORIALS.find((t) => t.key === key);
+}
