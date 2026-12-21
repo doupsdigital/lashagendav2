@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { RotateCcw, X, ArrowRight } from 'lucide-react';
+import { RotateCcw, X, ArrowRight, Check } from 'lucide-react';
 import type { Tutorial, TutorialKey } from '@/lib/tutorials';
 import { capture } from '@/lib/analytics';
 import { EditServiceScene } from './scenes/EditServiceScene';
@@ -16,8 +16,10 @@ export interface SceneProps {
   root: () => HTMLElement | null;
   /** Mostra o "dedo" no centro do elemento do seletor. */
   tap: (selector: string) => void;
-  /** Legenda embaixo do celular, que muda a cada passo. */
-  caption: (text: string) => void;
+  /** Legenda embaixo do celular. `step`: número da etapa (bolinha rosa e
+   *  pontinhos de progresso), 'fim' para a legenda final (✓ verde), ou nada
+   *  para legendas sem etapa (a abertura). */
+  caption: (text: string, step?: number | 'fim') => void;
   /** A cena terminou. */
   onEnd: () => void;
 }
@@ -40,13 +42,16 @@ export function TutorialPlayer({ tutorial, slug, onClose }: { tutorial: Tutorial
   const [done, setDone] = useState(false);
   const [frame, setFrame] = useState({ w: 300, h: 640 });
   const [tapAt, setTapAt] = useState<{ x: number; y: number; n: number } | null>(null);
-  const [caption, setCaption] = useState('');
+  const [cap, setCap] = useState<{ text: string; step?: number | 'fim'; n: number }>({ text: '', n: 0 });
+  const caption = useCallback((text: string, step?: number | 'fim') => {
+    setCap((prev) => ({ text, step, n: prev.n + 1 }));
+  }, []);
 
   // Tamanho do celular: o maior que cabe na tela, com o título e os botões.
   useEffect(() => {
     const measure = () => {
       // Sobra espaço para o título, a legenda e os botões.
-      let h = Math.min(window.innerHeight - 270, 760);
+      let h = Math.min(window.innerHeight - 290, 760);
       let w = (h * (DESIGN_W + BEZEL * 2)) / (DESIGN_H + BEZEL * 2);
       const maxW = window.innerWidth - 40;
       if (w > maxW) {
@@ -103,7 +108,7 @@ export function TutorialPlayer({ tutorial, slug, onClose }: { tutorial: Tutorial
   const replay = () => {
     setDone(false);
     setTapAt(null);
-    setCaption('');
+    setCap((prev) => ({ text: '', n: prev.n + 1 }));
     setRunId((n) => n + 1);
   };
 
@@ -134,7 +139,7 @@ export function TutorialPlayer({ tutorial, slug, onClose }: { tutorial: Tutorial
                 <span>●●●</span>
               </div>
               <div ref={appRef} className="tut-app" inert>
-                <Scene runId={runId} root={root} tap={tap} caption={setCaption} onEnd={onEnd} />
+                <Scene runId={runId} root={root} tap={tap} caption={caption} onEnd={onEnd} />
                 {tapAt && <span key={tapAt.n} className="tut-tap" style={{ left: tapAt.x, top: tapAt.y }} />}
               </div>
             </div>
@@ -142,14 +147,25 @@ export function TutorialPlayer({ tutorial, slug, onClose }: { tutorial: Tutorial
         </div>
       </div>
 
-      {/* Legenda do passo (2026-12-21, pedido da dona): quem não acompanha só
-          pelo toque entende pelo texto. */}
-      <div className="w-full max-w-md px-5 pt-4">
-        <p
-          aria-live="polite"
-          className="min-h-[3.25rem] rounded-2xl bg-white/95 px-4 py-2.5 text-[15px] font-semibold leading-snug text-ink text-center flex items-center justify-center shadow-sm"
-        >
-          {caption}
+      {/* Legenda do passo (2026-12-21, pedidos da dona): quem não acompanha só
+          pelo toque entende pelo texto. A cada troca a caixa pulsa (key muda),
+          o número vira bolinha e os pontinhos mostram quanto falta. */}
+      <div className="w-full max-w-md px-5 pt-3">
+        <div className="tut-steps" aria-hidden="true">
+          {Array.from({ length: tutorial.steps }, (_, i) => {
+            const current = typeof cap.step === 'number' ? cap.step : cap.step === 'fim' ? tutorial.steps + 1 : 0;
+            const state = i + 1 < current ? 'is-done' : i + 1 === current ? 'is-current' : '';
+            return <span key={i} className={`tut-step-dot ${state}`} />;
+          })}
+        </div>
+        <p key={cap.n} aria-live="polite" className={`tut-caption${cap.text ? ' is-new' : ''}`}>
+          {typeof cap.step === 'number' && <span className="tut-caption-num">{cap.step}</span>}
+          {cap.step === 'fim' && (
+            <span className="tut-caption-num is-fim">
+              <Check className="w-4 h-4" strokeWidth={3} />
+            </span>
+          )}
+          <span className="tut-caption-text">{cap.text}</span>
         </p>
       </div>
 

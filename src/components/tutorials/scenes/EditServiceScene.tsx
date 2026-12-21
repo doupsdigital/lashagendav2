@@ -67,13 +67,15 @@ export function EditServiceScene({ runId, root, tap, caption, onEnd }: SceneProp
     setClient(false);
 
     const timers: ReturnType<typeof setTimeout>[] = [];
-    const at = (ms: number, run: () => void) => timers.push(setTimeout(run, ms));
+    // Ritmo (2026-12-21, pedidos da dona): os tempos abaixo são a base
+    // aprovada (~25 s); PACE estica tudo por igual. No celular ainda ficou
+    // rápido, então ~35 s no total. Para mudar o ritmo, mexa só no PACE.
+    const PACE = 1.4;
+    const at = (ms: number, run: () => void) => timers.push(setTimeout(run, ms * PACE));
 
-    // Ritmo mais lento (2026-12-21, pedido da dona: rápido demais para
-    // entender): ~2 s de pausa entre um passo e outro, digitação a 110 ms.
     // A legenda de cada passo entra antes do toque, para dar tempo de ler.
     at(0, () => caption('Este é o seu catálogo, no modo edição.'));
-    at(1200, () => caption('1. Toque em “Editar” no serviço que quer mudar.'));
+    at(1200, () => caption('Toque em “Editar” no serviço que quer mudar.', 1));
     at(2000, () => tap(SEL.edit));
     at(2500, () => {
       setForm(START[0]);
@@ -81,7 +83,7 @@ export function EditServiceScene({ runId, root, tap, caption, onEnd }: SceneProp
     });
 
     // Nome: apaga e digita o novo, letra por letra.
-    at(3500, () => caption('2. Toque no nome e escreva o novo.'));
+    at(3500, () => caption('Toque no nome e escreva o novo.', 2));
     at(4200, () => tap(SEL.name));
     at(4600, () => setForm((f) => ({ ...f, title: '' })));
     for (let i = 1; i <= NEW_NAME.length; i += 1) {
@@ -89,7 +91,7 @@ export function EditServiceScene({ runId, root, tap, caption, onEnd }: SceneProp
     }
 
     // Preço: 150 → 170.
-    at(7400, () => caption('3. Toque no preço e coloque o valor novo.'));
+    at(7400, () => caption('Toque no preço e coloque o valor novo.', 3));
     at(8200, () => tap(SEL.price));
     at(8600, () => setForm((f) => ({ ...f, price: null })));
     at(8900, () => setForm((f) => ({ ...f, price: 1 })));
@@ -97,7 +99,7 @@ export function EditServiceScene({ runId, root, tap, caption, onEnd }: SceneProp
     at(9500, () => setForm((f) => ({ ...f, price: 170 })));
 
     // Foto: rola a janela até ela, toca em "ESCOLHER FOTO", envia, troca.
-    at(10300, () => caption('4. Desça até a foto e toque em “Escolher foto”.'));
+    at(10300, () => caption('Desça até a foto e toque em “Escolher foto”.', 4));
     at(11000, () => {
       const scroll = root()?.querySelector<HTMLElement>(SEL.scroll);
       const target = root()?.querySelector<HTMLElement>(SEL.photo);
@@ -114,7 +116,7 @@ export function EditServiceScene({ runId, root, tap, caption, onEnd }: SceneProp
     });
 
     // Salvar: no editor real, "Salvar Alterações" já salva o catálogo.
-    at(15300, () => caption('5. Toque em “Salvar Alterações”. Pronto, já está salvo!'));
+    at(15300, () => caption('Toque em “Salvar Alterações”. Pronto, já está salvo!', 5));
     at(16200, () => tap(SEL.save));
     at(16600, () => {
       setModal(false);
@@ -124,10 +126,10 @@ export function EditServiceScene({ runId, root, tap, caption, onEnd }: SceneProp
     at(19000, () => setToast(null));
 
     // Ver o catálogo como a cliente vê.
-    at(19300, () => caption('6. Toque no 👁️ para ver como a cliente vê.'));
+    at(19300, () => caption('Toque no 👁️ para ver como a cliente vê.', 6));
     at(20200, () => tap(SEL.view));
     at(20700, () => setClient(true));
-    at(21300, () => caption('Prontinho! A cliente já vê o serviço com nome, preço e foto novos.'));
+    at(21300, () => caption('Prontinho! A cliente já vê o serviço com nome, preço e foto novos.', 'fim'));
     at(25000, onEnd);
 
     return () => timers.forEach(clearTimeout);

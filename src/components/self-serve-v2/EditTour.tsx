@@ -22,7 +22,7 @@ import { StatusBar } from './AppTour';
  *  classes reais do catálogo perdem para o "zera tudo" da landing
  *  (`.lp-lashmenu *` em `landing-lpb.css`).
  *
- *  A cena é CSS (uma linha do tempo de 14 s, em loop). Só começa quando o
+ *  A cena é CSS (uma linha do tempo de 18 s, em loop, com legenda das etapas). Só começa quando o
  *  aparelho está quase todo na tela (85%, como na seção do App) e pausa se
  *  ele sair desse ponto. Com "reduzir movimento", fica parada no resultado
  *  final (o catálogo já editado). */
@@ -104,6 +104,45 @@ export function EditTour() {
                 <StatusBar />
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Legenda das etapas (2026-12-21, pedido da dona), com o mesmo visual
+            dos tutoriais do app: pulsa na troca, número na bolinha, pontinhos
+            de progresso e ✓ no fim. Roda junto com a cena (mesmo loop). */}
+        <div
+          className="lpv2-edcap"
+          data-run={run || undefined}
+          data-paused={(run && !visible) || undefined}
+          aria-hidden="true"
+        >
+          <div className="lpv2-edcap-dots">
+            <i className="lpv2-edcap-dot lpv2-edcap-dot--1" />
+            <i className="lpv2-edcap-dot lpv2-edcap-dot--2" />
+            <i className="lpv2-edcap-dot lpv2-edcap-dot--3" />
+            <i className="lpv2-edcap-dot lpv2-edcap-dot--4" />
+          </div>
+          <div className="lpv2-edcap-box">
+            <p className="lpv2-edcap-item lpv2-edcap-item--1">
+              <b className="lpv2-edcap-num">1</b>
+              Toque em Editar
+            </p>
+            <p className="lpv2-edcap-item lpv2-edcap-item--2">
+              <b className="lpv2-edcap-num">2</b>
+              Troque nome e preço
+            </p>
+            <p className="lpv2-edcap-item lpv2-edcap-item--3">
+              <b className="lpv2-edcap-num">3</b>
+              Troque a foto
+            </p>
+            <p className="lpv2-edcap-item lpv2-edcap-item--4">
+              <b className="lpv2-edcap-num">4</b>
+              Salve. Pronto!
+            </p>
+            <p className="lpv2-edcap-item lpv2-edcap-item--fim">
+              <b className="lpv2-edcap-num is-fim">✓</b>
+              A cliente já vê a mudança
+            </p>
           </div>
         </div>
       </div>

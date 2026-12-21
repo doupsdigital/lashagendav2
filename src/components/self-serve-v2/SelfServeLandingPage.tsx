@@ -78,6 +78,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
   const generatorRef = useRef<HTMLElement>(null);
   const offerVisibleRef = useRef(false);
   const generatorVisibleRef = useRef(true);
+  const editVisibleRef = useRef(false);
 
   // Prévia guardada neste aparelho (voltou à página dentro das 24h).
   useEffect(() => {
@@ -88,12 +89,28 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
     }
   }, []);
 
-  // Barra fixa no celular: só quando nem o gerador nem a oferta estão na tela.
+  // Barra fixa no celular: só quando nem o gerador nem a oferta estão na tela,
+  // e escondida enquanto ela assiste à animação de edição (2026-12-21, pedido
+  // da dona: o botão cobria a legenda das etapas).
   useEffect(() => {
     const generator = generatorRef.current;
     const offer = document.getElementById('oferta');
+    const edit = document.querySelector<HTMLElement>('.lpv2-edit');
     if (!generator || !offer) return;
-    const update = () => setStickyVisible(!generatorVisibleRef.current && !offerVisibleRef.current);
+    const update = () =>
+      setStickyVisible(!generatorVisibleRef.current && !offerVisibleRef.current && !editVisibleRef.current);
+    // A dobra da edição ocupa a tela inteira: conta como "vendo" a partir de
+    // 40% dela na tela.
+    const editObserver = edit
+      ? new IntersectionObserver(
+          ([entry]) => {
+            editVisibleRef.current = entry.intersectionRatio >= 0.4;
+            update();
+          },
+          { threshold: [0, 0.4, 0.6, 1] }
+        )
+      : null;
+    if (edit) editObserver?.observe(edit);
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -106,7 +123,10 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
     );
     observer.observe(generator);
     observer.observe(offer);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      editObserver?.disconnect();
+    };
   }, []);
 
   // Rede de segurança: não prender a animação se o iframe demorar.

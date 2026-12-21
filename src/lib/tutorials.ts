@@ -14,6 +14,8 @@ export interface Tutorial {
   description: string;
   /** Duração aproximada da animação, para o cartão. */
   seconds: number;
+  /** Quantas etapas numeradas a cena tem (pontinhos de progresso). */
+  steps: number;
   /** Botão "Fazer agora": leva para a tela da funcionalidade. */
   doLabel: string;
   doHref: (slug: string) => string;
@@ -24,7 +26,8 @@ export const TUTORIALS: Tutorial[] = [
     key: 'editar-servico',
     title: 'Editar um serviço',
     description: 'Trocar o nome, o preço e a foto de um serviço do catálogo.',
-    seconds: 25,
+    seconds: 35,
+    steps: 6,
     doLabel: 'Editar meu catálogo',
     doHref: (slug) => `/app/${slug}/catalogo`,
   },
