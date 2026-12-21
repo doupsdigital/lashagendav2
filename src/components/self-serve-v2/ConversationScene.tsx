@@ -10,8 +10,8 @@ import React, { useEffect, useRef, type RefObject } from 'react';
  *  última tela a cena sobe e escurece por baixo da próxima seção.
  *
  *  A segunda cena ("A cliente agenda pelo seu link", mural de 9 fotos) saiu
- *  em 2026-12-21, a pedido da dona: depois da conversa vem direto o
- *  simulador de agendamento.
+ *  em 2026-12-21, a pedido da dona: depois da conversa vem direto o App
+ *  (o simulador "Agora é a sua vez" também saiu no mesmo dia).
  *
  *  A cena fica presa na tela (`position: sticky`) e acompanha a rolagem
  *  nos dois sentidos. A linha do tempo está em "telas" (alturas da tela)

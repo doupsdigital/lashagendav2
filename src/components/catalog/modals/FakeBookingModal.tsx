@@ -24,6 +24,9 @@ interface FakeBookingModalProps {
    *  Agenda de verdade). Sem esse prop (showroom público, mockups das
    *  landing pages), comportamento idêntico a hoje. */
   onBooked?: (booked: BookedFake) => void;
+  /** Só avisa que a tela "Agendamento reservado!" abriu (sem mudar nada no
+   *  fluxo) — usado pela landing para contar quem concluiu o exemplo. */
+  onSuccessShown?: (booked: BookedFake) => void;
 }
 
 /** Simulação 100% local do agendamento automático — usada no showroom
@@ -64,7 +67,7 @@ function formatDateLabel(dateKey: string): string {
   return label.charAt(0).toUpperCase() + label.slice(1);
 }
 
-export const FakeBookingModal: React.FC<FakeBookingModalProps> = ({ service, professionalName, onClose, onBooked }) => {
+export const FakeBookingModal: React.FC<FakeBookingModalProps> = ({ service, professionalName, onClose, onBooked, onSuccessShown }) => {
   const days = useState(() => buildNextDays(DAYS_AHEAD))[0];
   const [selectedDate, setSelectedDate] = useState<string>(days[0].key);
   const [booked, setBooked] = useState<BookedFake | null>(null);
@@ -155,6 +158,7 @@ export const FakeBookingModal: React.FC<FakeBookingModalProps> = ({ service, pro
                     onBooked(info);
                   } else {
                     setBooked(info);
+                    onSuccessShown?.(info);
                   }
                 }}
               >

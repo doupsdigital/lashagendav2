@@ -11,7 +11,6 @@ import { HeroFlipCard } from './HeroFlipCard';
 import { ChatScene } from './ConversationScene';
 import { AppTour } from './AppTour';
 import { Techniques } from './Techniques';
-import { BookingDemo } from './BookingDemo';
 import { GeneratorStage } from './GeneratorStage';
 import { CreatingOverlay } from './CreatingOverlay';
 import { PreviewRevealModal } from './PreviewRevealModal';
@@ -298,11 +297,10 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         {/* Conversa do WhatsApp: cena de uma dobra inteira (2026-12-15). */}
         <ChatScene />
 
-        {/* "A cliente agenda pelo seu link" (mural animado) saiu em
-            2026-12-21, a pedido da dona: da conversa vai direto ao simulador. */}
-
-        {/* Simulador de agendamento, sem "confirmar sozinho" (2026-12-15). */}
-        <BookingDemo />
+        {/* "A cliente agenda pelo seu link" (mural animado) e o simulador
+            "Agora é a sua vez" saíram em 2026-12-21, a pedido da dona: o
+            teste como cliente agora é no carrossel de técnicas, e da
+            conversa a página vai direto ao App. */}
 
         {/* App só seu: abas com as telas reais do app (2026-12-15). */}
         <AppTour />
