@@ -7,6 +7,7 @@ import { localDateTimeToUTC } from '@/lib/scheduling/availability';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import { STATUS_LABEL } from './status-styles';
 import { formatBRL } from '@/lib/service-format';
+import { awaitingDeposit } from '@/lib/scheduling/deposit';
 
 interface DayTimelineProps {
   dateStr: string;
@@ -243,6 +244,9 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
         const range = `${fmt(item.start)} – ${fmt(item.end)}`;
 
         if (appt.status === 'pending') {
+          // Sinal contra falta (Pro): o mesmo texto do aviso amarelo de cima
+          // ("Sinal recebido"), em vez de "Aceitar" (2026-12-21).
+          const deposit = awaitingDeposit(appt);
           return (
             <div key={appt.id} className="flex gap-2.5">
               {label}
@@ -265,7 +269,9 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
               >
                 <div className="min-w-0">
                   <p className="text-base font-semibold text-ink truncate">{appt.client_name}{prize(appt)}</p>
-                  <p className="text-sm text-[#8A6410] truncate">a confirmar · {appt.service_title}</p>
+                  <p className="text-sm text-[#8A6410] truncate">
+                    {deposit ? 'aguardando sinal' : 'a confirmar'} · {appt.service_title}
+                  </p>
                 </div>
                 <button
                   type="button"
@@ -275,7 +281,7 @@ export const DayTimeline: React.FC<DayTimelineProps> = ({
                   }}
                   className="shrink-0 text-sm font-bold text-rose-600 py-1 pl-2"
                 >
-                  Aceitar
+                  {deposit ? 'Sinal recebido' : 'Aceitar'}
                 </button>
               </div>
             </div>
