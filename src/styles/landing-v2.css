@@ -1069,10 +1069,15 @@
   animation: lpv2-lock-ring 8s linear both;
 }
 
-/* Fora da tela, a cena espera junto com a barra da aba. */
+/* Fora da tela, a cena espera junto com a barra da aba. `!important`
+   porque as regras de cada cena usam o atalho `animation` (que volta o
+   play-state para `running`) com seletores mais fortes que este: sem ele,
+   a cena da Agenda (a primeira, ligada desde que as telas carregam, bem
+   antes de a seção aparecer) rodava sozinha e já tinha acabado quando a
+   pessoa chegava (bug visto pela dona em 2026-12-21). */
 .lpv2 .lpv2-screens[data-paused] *,
 .lpv2 .lpv2-screens[data-paused] *::after {
-  animation-play-state: paused;
+  animation-play-state: paused !important;
 }
 
 @keyframes lpv2-lock-press1 {
@@ -2451,4 +2456,80 @@
   font-size: clamp(1.15rem, 2.26vw, 1.31rem);
   line-height: 1.42;
   margin-bottom: 1.6rem;
+}
+
+/* 18. Topo inteiro na primeira tela do celular (2026-12-21, pedido da dona).
+   A foto dos cílios tinha um vão só dela entre o texto e o cartão, e o
+   cartão (tabela → celular) ficava cortado atrás do botão flutuante. Agora:
+   - o vão sai e a foto sobe para TRÁS da headline e da subheadline, com um
+     véu claro (cor do fundo) por cima, para o texto continuar legível;
+   - a foto passa a ser medida pela largura da tela (`vw`), não pelo cartão,
+     e a linha dos cílios fica logo acima do cartão;
+   - o cartão é limitado também pela altura da tela (`svh`): o que vem acima
+     dele (barra, "Ei, Lash Designer", título, subheadline) ocupa ~14,5rem e
+     o botão flutuante ~3,5rem embaixo; o resto é do cartão (720×991). Em
+     tela muito baixa ele para em 13rem.
+   Só no celular (≤ 600px); tablet e computador continuam como antes. */
+@media (max-width: 600px) {
+  .lpv2 .lp-hero-section {
+    padding-top: 20px;
+  }
+
+  .lpv2 .lp-hero-brand-block--compact {
+    margin-bottom: 12px;
+  }
+
+  /* "Ei, Lash Designer" também por cima da foto (o título e a subheadline
+     já estão, bloco 16). */
+  .lpv2 .lp-hero-brand-block {
+    position: relative;
+    z-index: 1;
+  }
+
+  .lpv2 .lp-hero-tagline {
+    margin-bottom: 0.9rem;
+  }
+
+  /* Subheadline mais escura (era o cinza `--lp-muted`) e um brilho claro
+     em volta das letras do topo, que as separa da foto atrás. Os trechos
+     rosa e vinho mantêm a cor. */
+  .lpv2 .lp-hero-tagline {
+    color: #3d2b36;
+  }
+
+  .lpv2 :is(.lp-hero-brand-h1, .lp-hero-title, .lp-hero-tagline) {
+    text-shadow:
+      0 0 4px rgba(250, 248, 245, 0.95),
+      0 0 12px rgba(250, 248, 245, 0.8);
+  }
+
+  .lpv2 .lpv2-flip:has(.lpv2-lphoto--hero) {
+    margin-top: 0;
+    width: clamp(13rem, calc((100svh - 18rem) * 720 / 991), min(92%, 440px));
+  }
+
+  .lpv2 .lpv2-lphoto--hero {
+    --lpv2-lid-w: 140vw;
+    width: var(--lpv2-lid-w);
+    /* A linha dos fios (a ~60% da altura da foto) fica no topo do cartão;
+       atrás do texto só a pálpebra, que é clara (ajuste da dona, 2026-12-21:
+       com 85% da foto acima, os fios pretos passavam atrás da subheadline). */
+    margin-top: calc(var(--lpv2-lid-w) * 450 / 820 * -0.6);
+    -webkit-mask-image: radial-gradient(ellipse 50% 42% at 50% 55%, #000 50%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 42% at 50% 55%, #000 50%, transparent 100%);
+  }
+
+  /* Véu claro: mais forte em cima (atrás das letras), mais leve embaixo,
+     onde ficam os fios. A máscara da foto apaga as bordas dele junto. */
+  .lpv2 .lpv2-lphoto--hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to bottom,
+      rgba(250, 248, 245, 0.78) 0%,
+      rgba(250, 248, 245, 0.62) 55%,
+      rgba(250, 248, 245, 0.25) 100%
+    );
+  }
 }
