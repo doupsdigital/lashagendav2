@@ -2224,10 +2224,11 @@
 /* 19. "Mudar preço ou foto? Leva segundos." (2026-12-21, pedido da dona) —
    `EditTour.tsx`, logo depois do gerador, nas duas versões. Uma dobra
    inteira com um celular maior que o da seção do App (mesma moldura) e a
-   edição de um serviço em loop de 14 s. Telas desenhadas aqui, copiando
+   edição de um serviço em loop de 18 s (era 14 s; mais lento
+   para dar tempo de ler a legenda das etapas, 2026-12-21). Telas desenhadas aqui, copiando
    cores e medidas do editor (`visual-editor.css`) e do mosaico do catálogo
    (`catalog-theme.css`), em pixels de design 390×844.
-   Linha do tempo (% de 14 s):
+   Linha do tempo (% do loop):
      7,1%  toque em "Editar"            10,7–14,3%  sobe a janela
      16,4% toque no nome  18–20,6% nome selecionado  21,4–30% digita o novo
      32,9% toque no preço 35–36,3% selecionado       37,1–41,4% digita 170
@@ -2244,7 +2245,10 @@
   flex-direction: column;
   height: max(100vh, 40rem);
   height: max(100svh, 40rem);
-  padding-block: 2rem 5.5rem;
+  /* Embaixo, só um respiro: o botão fixo some nesta dobra (2026-12-21), então
+     não precisa mais reservar a altura dele — o espaço vai para a legenda, sem
+     encolher o celular. */
+  padding-block: 2rem 1.25rem;
   background: var(--lp-accent-light);
 }
 
@@ -2284,7 +2288,7 @@
 }
 
 .lpv2 .lpv2-tour-frame.lpv2-edit-frame {
-  width: min(23.5rem, 88vw, calc((100svh - 17rem) * 402 / 856));
+  width: min(23.5rem, 88vw, calc((100svh - 18rem) * 402 / 856));
 }
 
 @supports (container-type: size) {
@@ -2829,29 +2833,29 @@
 }
 
 /* ---- A cena (só com `data-run`) ---- */
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-screen { animation: lpv2-ed-fade 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--1 { animation: lpv2-ed-tap1 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--2 { animation: lpv2-ed-tap2 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--3 { animation: lpv2-ed-tap3 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--4 { animation: lpv2-ed-tap4 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--5 { animation: lpv2-ed-tap5 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-dim { animation: lpv2-ed-dim 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-sheet { animation: lpv2-ed-sheet 14s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name { animation: lpv2-ed-focus1 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price { animation: lpv2-ed-focus2 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name .lpv2-ed-sel { animation: lpv2-ed-sel1 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name .lpv2-ed-type { animation: lpv2-ed-type1 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price .lpv2-ed-sel { animation: lpv2-ed-sel2 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price .lpv2-ed-type { animation: lpv2-ed-type2 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-banner .lpv2-ed-old { animation: lpv2-ed-ban-old 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-banner .lpv2-ed-new { animation: lpv2-ed-ban-new 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-thumb .lpv2-ed-new { animation: lpv2-ed-photo 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tile .lpv2-ed-new { animation: lpv2-ed-tile-new 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-tile .lpv2-ed-old { animation: lpv2-ed-tile-old 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-toast { animation: lpv2-ed-toast 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-editui { animation: lpv2-ed-editui 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] :is(.lpv2-ed-client, .lpv2-ed-client-sub) { animation: lpv2-ed-client 14s linear infinite both; }
-.lpv2 .lpv2-ed[data-run] .lpv2-ed-target::after { animation: lpv2-ed-glow 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-screen { animation: lpv2-ed-fade 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--1 { animation: lpv2-ed-tap1 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--2 { animation: lpv2-ed-tap2 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--3 { animation: lpv2-ed-tap3 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--4 { animation: lpv2-ed-tap4 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--5 { animation: lpv2-ed-tap5 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-dim { animation: lpv2-ed-dim 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-sheet { animation: lpv2-ed-sheet 18s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name { animation: lpv2-ed-focus1 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price { animation: lpv2-ed-focus2 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name .lpv2-ed-sel { animation: lpv2-ed-sel1 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name .lpv2-ed-type { animation: lpv2-ed-type1 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price .lpv2-ed-sel { animation: lpv2-ed-sel2 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price .lpv2-ed-type { animation: lpv2-ed-type2 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-banner .lpv2-ed-old { animation: lpv2-ed-ban-old 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-banner .lpv2-ed-new { animation: lpv2-ed-ban-new 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-thumb .lpv2-ed-new { animation: lpv2-ed-photo 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tile .lpv2-ed-new { animation: lpv2-ed-tile-new 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tile .lpv2-ed-old { animation: lpv2-ed-tile-old 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-toast { animation: lpv2-ed-toast 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-editui { animation: lpv2-ed-editui 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] :is(.lpv2-ed-client, .lpv2-ed-client-sub) { animation: lpv2-ed-client 18s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-target::after { animation: lpv2-ed-glow 18s linear infinite both; }
 
 /* Fora da tela, a cena espera (`!important`: as regras acima usam o atalho
    `animation`, que volta o play-state para `running`). */
@@ -3002,5 +3006,225 @@
   .lpv2 .lpv2-ed .lpv2-ed-tile .lpv2-ed-old,
   .lpv2 .lpv2-ed .lpv2-ed-editui {
     opacity: 0;
+  }
+}
+
+/* Legenda das etapas da edição (2026-12-21, pedido da dona) — mesmo visual
+   da legenda dos tutoriais do app (`tutorials.css`), em CSS puro para andar
+   junto com a cena (mesmo loop de 18 s). Etapas (% do loop): 1 "Toque em
+   Editar" 2,5–15; 2 "Troque nome e preço" 15–42,5; 3 "Troque a foto"
+   42,5–52,5; 4 "Salve. Pronto!" 52,5–75,7; ✓ "A cliente já vê" 75,7–96.
+   Parada (antes de rodar e com "reduzir movimento") mostra o ✓ final, que
+   combina com a cena parada no resultado. */
+.lpv2 .lpv2-edcap {
+  width: min(23.5rem, 100%);
+  margin-inline: auto;
+}
+
+.lpv2 .lpv2-edcap-dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.lpv2 .lpv2-edcap-dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(192, 75, 107, 0.6);
+}
+
+.lpv2 .lpv2-edcap-box {
+  position: relative;
+  height: 2.9rem;
+  border: 2px solid rgba(192, 75, 107, 0.18);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08);
+}
+
+.lpv2 .lpv2-edcap-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 0 14px;
+  color: var(--lp-text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  opacity: 0;
+}
+
+.lpv2 .lpv2-edcap-item--fim {
+  opacity: 1;
+}
+
+.lpv2 .lpv2-edcap-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #c04b6b;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.lpv2 .lpv2-edcap-num.is-fim {
+  background: #10b981;
+}
+
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-box { animation: lpv2-edcap-pulse 18s ease-out infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-item--1 { animation: lpv2-edcap-1 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-item--2 { animation: lpv2-edcap-2 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-item--3 { animation: lpv2-edcap-3 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-item--4 { animation: lpv2-edcap-4 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-item--fim { animation: lpv2-edcap-fim 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--1 { animation: lpv2-edcap-dot1 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--2 { animation: lpv2-edcap-dot2 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--3 { animation: lpv2-edcap-dot3 18s linear infinite both; }
+.lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--4 { animation: lpv2-edcap-dot4 18s linear infinite both; }
+
+/* Fora da tela, espera junto com a cena. */
+.lpv2 .lpv2-edcap[data-paused] * {
+  animation-play-state: paused !important;
+}
+
+@keyframes lpv2-edcap-pulse {
+  0% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  2.5% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  3.7% { transform: scale(1.05); border-color: #e0789a; box-shadow: 0 0 0 4px rgba(249, 168, 192, 0.55); }
+  6.5% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  15% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  16.2% { transform: scale(1.05); border-color: #e0789a; box-shadow: 0 0 0 4px rgba(249, 168, 192, 0.55); }
+  19% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  42.5% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  43.7% { transform: scale(1.05); border-color: #e0789a; box-shadow: 0 0 0 4px rgba(249, 168, 192, 0.55); }
+  46.5% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  52.5% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  53.7% { transform: scale(1.05); border-color: #e0789a; box-shadow: 0 0 0 4px rgba(249, 168, 192, 0.55); }
+  56.5% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  75.7% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  76.9% { transform: scale(1.05); border-color: #e0789a; box-shadow: 0 0 0 4px rgba(249, 168, 192, 0.55); }
+  79.7% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+  100% { transform: scale(1); border-color: rgba(192, 75, 107, 0.18); box-shadow: 0 4px 14px rgba(70, 25, 40, 0.08); }
+}
+
+@keyframes lpv2-edcap-1 {
+  0%, 2.5% { opacity: 0; transform: translateY(8px); }
+  4% { opacity: 1; transform: none; }
+  14.2% { opacity: 1; transform: none; }
+  15%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes lpv2-edcap-2 {
+  0%, 15% { opacity: 0; transform: translateY(8px); }
+  16.5% { opacity: 1; transform: none; }
+  41.7% { opacity: 1; transform: none; }
+  42.5%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes lpv2-edcap-3 {
+  0%, 42.5% { opacity: 0; transform: translateY(8px); }
+  44% { opacity: 1; transform: none; }
+  51.7% { opacity: 1; transform: none; }
+  52.5%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes lpv2-edcap-4 {
+  0%, 52.5% { opacity: 0; transform: translateY(8px); }
+  54% { opacity: 1; transform: none; }
+  74.9% { opacity: 1; transform: none; }
+  75.7%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes lpv2-edcap-fim {
+  0%, 75.7% { opacity: 0; transform: translateY(8px); }
+  77.2% { opacity: 1; transform: none; }
+  95.2% { opacity: 1; transform: none; }
+  96%, 100% { opacity: 0; transform: none; }
+}
+
+@keyframes lpv2-edcap-dot1 {
+  0%, 2.5% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+  3.5%, 15% { width: 22px; background: #c04b6b; }
+  16%, 98.5% { width: 8px; background: rgba(192, 75, 107, 0.6); }
+  100% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+}
+
+@keyframes lpv2-edcap-dot2 {
+  0%, 15% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+  16%, 42.5% { width: 22px; background: #c04b6b; }
+  43.5%, 98.5% { width: 8px; background: rgba(192, 75, 107, 0.6); }
+  100% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+}
+
+@keyframes lpv2-edcap-dot3 {
+  0%, 42.5% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+  43.5%, 52.5% { width: 22px; background: #c04b6b; }
+  53.5%, 98.5% { width: 8px; background: rgba(192, 75, 107, 0.6); }
+  100% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+}
+
+@keyframes lpv2-edcap-dot4 {
+  0%, 52.5% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+  53.5%, 75.7% { width: 22px; background: #c04b6b; }
+  76.7%, 98.5% { width: 8px; background: rgba(192, 75, 107, 0.6); }
+  100% { width: 8px; background: rgba(192, 75, 107, 0.22); }
+}
+
+/* Telas baixas no celular (2026-12-21, visto pela dona num Android: com as
+   barras do navegador sobram ~640px de altura, e o celular da edição — que
+   ocupa a altura que sobra — ficava pequeno). Só aqui: título e frase menores
+   e espaços mais curtos; a altura ganha vai para o celular. Telas altas
+   (ex.: 390×844) continuam como estão. */
+@media (max-width: 899px) and (max-height: 720px) {
+  .lpv2 .lpv2-edit {
+    padding-block: 0.75rem 0.75rem;
+  }
+
+  .lpv2 .lpv2-edit-grid {
+    gap: 8px;
+  }
+
+  .lpv2 .lpv2-edit .lpv2-edit-title {
+    font-size: clamp(1.55rem, 6.8vw, 2rem);
+  }
+
+  .lpv2 .lpv2-edit-head p {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  .lpv2 .lpv2-tour-frame.lpv2-edit-frame {
+    width: min(23.5rem, 88vw, calc((100svh - 14rem) * 402 / 856));
+  }
+
+  .lpv2 .lpv2-edcap-dots {
+    margin-bottom: 5px;
+  }
+
+  .lpv2 .lpv2-edcap-box {
+    height: 2.6rem;
+  }
+
+  .lpv2 .lpv2-edcap-item {
+    font-size: 0.95rem;
+  }
+}
+
+@supports (container-type: size) {
+  @media (max-width: 899px) and (max-height: 720px) {
+    .lpv2 .lpv2-tour-frame.lpv2-edit-frame {
+      width: min(23.5rem, 100cqw, 100cqh * 402 / 856);
+    }
   }
 }
