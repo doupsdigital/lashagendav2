@@ -3180,3 +3180,51 @@
   76.7%, 98.5% { width: 8px; background: rgba(192, 75, 107, 0.6); }
   100% { width: 8px; background: rgba(192, 75, 107, 0.22); }
 }
+
+/* Telas baixas no celular (2026-12-21, visto pela dona num Android: com as
+   barras do navegador sobram ~640px de altura, e o celular da edição — que
+   ocupa a altura que sobra — ficava pequeno). Só aqui: título e frase menores
+   e espaços mais curtos; a altura ganha vai para o celular. Telas altas
+   (ex.: 390×844) continuam como estão. */
+@media (max-width: 899px) and (max-height: 720px) {
+  .lpv2 .lpv2-edit {
+    padding-block: 0.75rem 0.75rem;
+  }
+
+  .lpv2 .lpv2-edit-grid {
+    gap: 8px;
+  }
+
+  .lpv2 .lpv2-edit .lpv2-edit-title {
+    font-size: clamp(1.55rem, 6.8vw, 2rem);
+  }
+
+  .lpv2 .lpv2-edit-head p {
+    margin-top: 0.3rem;
+    font-size: 0.9rem;
+  }
+
+  .lpv2 .lpv2-tour-frame.lpv2-edit-frame {
+    width: min(23.5rem, 88vw, calc((100svh - 14rem) * 402 / 856));
+  }
+
+  .lpv2 .lpv2-edcap-dots {
+    margin-bottom: 5px;
+  }
+
+  .lpv2 .lpv2-edcap-box {
+    height: 2.6rem;
+  }
+
+  .lpv2 .lpv2-edcap-item {
+    font-size: 0.95rem;
+  }
+}
+
+@supports (container-type: size) {
+  @media (max-width: 899px) and (max-height: 720px) {
+    .lpv2 .lpv2-tour-frame.lpv2-edit-frame {
+      width: min(23.5rem, 100cqw, 100cqh * 402 / 856);
+    }
+  }
+}
