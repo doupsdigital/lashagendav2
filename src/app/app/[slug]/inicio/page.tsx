@@ -14,6 +14,7 @@ import { ViewCatalogCard } from '@/components/app-shell/ViewCatalogCard';
 import { EditCatalogCard } from '@/components/app-shell/EditCatalogCard';
 import { TutorialsCard } from '@/components/tutorials/TutorialsCard';
 import { ShareLinkButton } from '@/components/app-shell/ShareLinkButton';
+import { ShareCatalogCard } from '@/components/app-shell/ShareCatalogCard';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
 import { OnboardingCardStack } from '@/components/app-shell/OnboardingCardStack';
 import { InicioTour } from '@/components/tour/InicioTour';
@@ -21,7 +22,7 @@ import { countSelfServeStepsDone, SELF_SERVE_STEP_ORDER } from '@/lib/self-serve
 import { getSelfServeFacts } from '@/lib/self-serve-progress';
 import Link from 'next/link';
 import { CaktoPlanCard } from '@/components/billing/CaktoPlanCard';
-import { Clock, Share2, Home, ListChecks, ChevronRight, Wallet, TrendingUp, BarChart3, Lock } from 'lucide-react';
+import { Clock, Home, ListChecks, ChevronRight, Wallet, TrendingUp, BarChart3, Lock } from 'lucide-react';
 
 interface InicioPageProps {
   params: Promise<{ slug: string }>;
@@ -194,18 +195,9 @@ export default async function InicioPage({ params }: InicioPageProps) {
 
       <TutorialsCard slug={order.slug} />
 
-      <div className="rounded-2xl p-6 bg-gradient-to-br from-rose-200 to-rose-100 border border-rose-200/60 relative overflow-hidden text-center">
-        <Share2 className="absolute -top-3 -right-3 w-24 h-24 text-rose-300/50 rotate-12 pointer-events-none select-none" strokeWidth={1.25} />
-        <div className="relative z-10">
-          <h2 className="font-serif-pro font-bold text-xl text-rose-800 mb-1.5">Compartilhe seu Catálogo</h2>
-          <p className="text-[15px] text-rose-800/70 mb-4 max-w-xs mx-auto">
-            {schedulingLive
-              ? 'Envie esse link pra suas clientes verem seus serviços e preços, e agendarem sozinhas.'
-              : 'Coloque esse link na Bio do seu Instagram ou compartilhe pelo WhatsApp pra suas clientes verem seus serviços e preços.'}
-          </p>
-          <ShareLinkButton slug={order.slug} />
-        </div>
-      </div>
+      <ShareCatalogCard schedulingLive={schedulingLive}>
+        <ShareLinkButton slug={order.slug} />
+      </ShareCatalogCard>
 
       {isCakto && !caktoNeedsAttention && caktoPlanCard}
 
