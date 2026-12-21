@@ -27,9 +27,16 @@ export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onA
   const deposit = awaitingDeposit(appointment) ? (appointment.deposit_amount as number) : null;
 
   return (
-    <div className="flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-amber-50/40 transition-colors">
+    // Com sinal, o botão "Sinal recebido" é mais largo: no celular sobrava
+    // pouco espaço e a etiqueta do sinal quebrava em várias linhas (virava
+    // um círculo). Aí a linha pode quebrar e os botões descem (2026-12-21).
+    <div
+      className={`flex items-center justify-between gap-4 px-5 py-3.5 hover:bg-amber-50/40 transition-colors ${
+        deposit !== null ? 'flex-wrap gap-y-2.5' : ''
+      }`}
+    >
       {/* Serviço visível também no celular (antes ficava só em telas largas). */}
-      <div className="min-w-0">
+      <div className={deposit !== null ? 'min-w-0 flex-1 basis-48' : 'min-w-0'}>
         <p className="font-semibold text-base text-ink truncate">{appointment.client_name}{prize ? ' 🎁' : ''}</p>
         <p className="text-sm text-ink-soft mt-0.5">
           {dateLabel} às {timeLabel}
@@ -37,12 +44,12 @@ export const AppointmentRow: React.FC<AppointmentRowProps> = ({ appointment, onA
         </p>
         <p className="text-[13px] text-ink-faint truncate">{appointment.service_title}</p>
         {deposit !== null && (
-          <p className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-[12px] font-bold text-amber-800">
+          <p className="mt-1 inline-block whitespace-nowrap rounded-full bg-amber-100 px-2 py-0.5 text-[12px] font-bold text-amber-800">
             💰 Aguardando sinal · {depositLabel(deposit)}
           </p>
         )}
       </div>
-      <div className="flex items-center gap-2 shrink-0">
+      <div className={`flex items-center gap-2 shrink-0 ${deposit !== null ? 'ml-auto' : ''}`}>
         <button
           type="button"
           data-action="approve"

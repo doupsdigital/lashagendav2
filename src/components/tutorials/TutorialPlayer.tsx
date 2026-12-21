@@ -18,6 +18,7 @@ import { RescheduleCancelScene } from './scenes/RescheduleCancelScene';
 import { BookingRulesScene } from './scenes/BookingRulesScene';
 import { ClientSheetScene } from './scenes/ClientSheetScene';
 import { LoyaltyScene } from './scenes/LoyaltyScene';
+import { DepositScene } from './scenes/DepositScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -52,6 +53,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   regras: BookingRulesScene,
   ficha: ClientSheetScene,
   fidelidade: LoyaltyScene,
+  sinal: DepositScene,
 };
 
 const DESIGN_W = 390;

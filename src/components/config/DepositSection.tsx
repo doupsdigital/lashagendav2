@@ -14,12 +14,14 @@ interface DepositSectionProps {
   hasWhatsapp: boolean;
 }
 
-interface Form {
+export interface DepositFormState {
   enabled: boolean;
   amount: string;
   pixKey: string;
   deadlineHours: number;
 }
+
+type Form = DepositFormState;
 
 const toForm = (s: DepositSettings): Form => ({
   enabled: s.enabled,
@@ -62,7 +64,6 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
     setDone(false);
     if (error?.field === k) setError(null);
   };
-  const errFor = (k: keyof Form) => (error?.field === k ? error.message : undefined);
 
   const save = async () => {
     setSaving(true);
@@ -90,6 +91,36 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
     }
   };
 
+  return (
+    <DepositForm
+      form={form}
+      hasWhatsapp={hasWhatsapp}
+      saving={saving}
+      done={done}
+      dirty={dirty}
+      error={error}
+      onChange={set}
+      onSave={save}
+    />
+  );
+};
+
+export interface DepositFormProps {
+  form: DepositFormState;
+  hasWhatsapp: boolean;
+  saving: boolean;
+  done: boolean;
+  dirty: boolean;
+  error: { field?: string; message: string } | null;
+  onChange: <K extends keyof DepositFormState>(k: K, v: DepositFormState[K]) => void;
+  onSave: () => void;
+}
+
+/** A tela do sinal na Config, sem estado nem gravação (2026-12-21): o
+ *  `DepositSection` controla e salva; o tutorial Pro "Sinal contra falta"
+ *  usa esta mesma tela. */
+export function DepositForm({ form, hasWhatsapp, saving, done, dirty, error, onChange: set, onSave: save }: DepositFormProps) {
+  const errFor = (k: keyof Form) => (error?.field === k ? error.message : undefined);
   const inputClass = (k: keyof Form) =>
     `w-full h-12 rounded-xl border bg-cream px-3 text-[16px] text-ink placeholder:text-ink-faint focus:outline-none focus:ring-2 focus:ring-rose-300 ${
       errFor(k) ? 'border-rose-400' : 'border-linen'
@@ -106,6 +137,7 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
       <button
         type="button"
         role="switch"
+        data-action="deposit-switch"
         aria-checked={form.enabled}
         onClick={() => set('enabled', !form.enabled)}
         className="flex items-center gap-3 self-start"
@@ -126,6 +158,7 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
                 inputMode="decimal"
                 value={form.amount}
                 placeholder="30,00"
+                data-field="amount"
                 onChange={(e) => set('amount', e.target.value.replace(/[^\d.,]/g, ''))}
                 className={`${inputClass('amount')} pl-10`}
               />
@@ -139,6 +172,7 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
               value={form.pixKey}
               maxLength={MAX_PIX_KEY}
               placeholder="CPF, celular, e-mail ou chave aleatória"
+              data-field="pixKey"
               onChange={(e) => set('pixKey', e.target.value)}
               className={inputClass('pixKey')}
             />
@@ -155,6 +189,7 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
                   <button
                     key={h}
                     type="button"
+                    data-value={h}
                     aria-pressed={on}
                     onClick={() => set('deadlineHours', h)}
                     className={`min-h-11 rounded-xl border text-[14px] font-semibold transition active:scale-95 ${
@@ -180,6 +215,7 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
 
       <button
         type="button"
+        data-action="save-deposit"
         onClick={save}
         disabled={saving || !dirty}
         className="h-12 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50 flex items-center justify-center gap-2"
@@ -196,4 +232,4 @@ export const DepositSection: React.FC<DepositSectionProps> = ({ slug, initial, h
       </button>
     </div>
   );
-};
+}
