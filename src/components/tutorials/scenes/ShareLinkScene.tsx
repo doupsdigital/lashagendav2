@@ -3,13 +3,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CalendarX, Clock, Home, Link2, PauseCircle, Settings, SlidersHorizontal, Store } from 'lucide-react';
 import { SectionCard } from '@/components/app-shell/SectionCard';
-import { GradientHeader } from '@/components/app-shell/GradientHeader';
-import { ShareCatalogCard } from '@/components/app-shell/ShareCatalogCard';
 import { ShareLinkButtonView } from '@/components/app-shell/ShareLinkButton';
 import { LinkShareView } from '@/components/config/LinkSection';
 import { PRODUCTION_DOMAIN } from '@/lib/public-url';
 import type { SceneProps } from '../TutorialPlayer';
 import { scrollToChild } from './scroll';
+import { TutorialHome } from './TutorialHome';
 
 /** Tutorial "Divulgar o seu link" (2026-12-21) — os dois lugares do link, com
  *  os componentes REAIS: no Início, o cartão "Compartilhe seu Catálogo"
@@ -48,7 +47,7 @@ function TitleBar({ title, icon }: { title: string; icon: React.ReactNode }) {
   );
 }
 
-export function ShareLinkScene({ runId, root, tap, caption, onEnd }: SceneProps) {
+export function ShareLinkScene({ runId, slug, root, tap, caption, onEnd }: SceneProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [screen, setScreen] = useState<'inicio' | 'config'>('inicio');
   const [homeCopied, setHomeCopied] = useState(false);
@@ -90,37 +89,38 @@ export function ShareLinkScene({ runId, root, tap, caption, onEnd }: SceneProps)
 
     // 1. Início: o jeito mais rápido.
     at(1300, () => caption('O jeito mais rápido: no Início, toque em “Copiar Link Público”.', 1));
-    at(2300, () => tap(SEL.homeCopy));
-    at(2600, () => {
+    at(2000, () => scrollToChild(scene(), SEL.homeCard, 220));
+    at(3200, () => tap(SEL.homeCopy));
+    at(3500, () => {
       setHomeCopied(true);
       root()?.querySelector(SEL.homeCard)?.classList.add('tut-glow');
     });
 
     // 2. Config → "Meu link" (mais opções).
-    at(4700, () => caption('Para mais opções, vá em Config e toque em “Meu link”.', 2));
-    at(5700, () => {
+    at(5600, () => caption('Para mais opções, vá em Config e toque em “Meu link”.', 2));
+    at(6600, () => {
       if (scene()) scene()!.scrollTop = 0;
       setScreen('config');
     });
-    at(6900, () => tap(SEL.header));
-    at(7300, () => setOpen(true));
-    at(7800, () => scrollToChild(scene(), SEL.header, 72));
+    at(7800, () => tap(SEL.header));
+    at(8200, () => setOpen(true));
+    at(8700, () => scrollToChild(scene(), SEL.header, 72));
 
     // 3. Bio do Instagram / WhatsApp.
-    at(8900, () => caption('Cole na bio do Instagram. Ou toque em “Compartilhar” para mandar no WhatsApp.', 3));
-    at(10200, () => tap(SEL.share));
+    at(9800, () => caption('Cole na bio do Instagram. Ou toque em “Compartilhar” para mandar no WhatsApp.', 3));
+    at(11100, () => tap(SEL.share));
 
     // 4. QR code para o estúdio.
-    at(11400, () => caption('No estúdio, use o QR code: toque em “Baixar” ou “Imprimir”.', 4));
-    at(12100, () => scrollToChild(scene(), SEL.download, 560));
-    at(13600, () => tap(SEL.download));
-    at(14300, () => {
+    at(12300, () => caption('No estúdio, use o QR code: toque em “Baixar” ou “Imprimir”.', 4));
+    at(13000, () => scrollToChild(scene(), SEL.download, 560));
+    at(14500, () => tap(SEL.download));
+    at(15200, () => {
       const box = root()?.querySelector(SEL.download)?.closest('.rounded-xl.border');
       if (box) box.classList.add('tut-glow');
       else console.warn('[tutorial] não achei o quadro do QR code — o roteiro precisa de ajuste.');
       caption('Prontinho! A cliente aponta a câmera para o QR e abre seu catálogo.', 'fim');
     });
-    at(18800, onEnd);
+    at(19700, onEnd);
 
     return () => timers.forEach(clearTimeout);
     // `tap`, `root`, `caption` e `onEnd` são estáveis (useCallback no player).
@@ -131,15 +131,7 @@ export function ShareLinkScene({ runId, root, tap, caption, onEnd }: SceneProps)
     return (
       <div ref={scrollRef} className="tut-scroll bg-cream text-ink font-body-pro">
         <TitleBar title="Início" icon={<Home className="w-5 h-5 text-ink-soft" />} />
-        <main className="px-5 pt-6 pb-6 flex flex-col gap-4">
-          <GradientHeader tone="light" className="pt-5 pb-5">
-            <h2 className="font-serif-pro font-bold text-3xl">Olá, Bella!</h2>
-            <p className="text-[15px] text-rose-800/70 mt-1.5 italic">Bem-vinda ao seu Studio! ✨</p>
-          </GradientHeader>
-          <ShareCatalogCard schedulingLive>
-            <ShareLinkButtonView copied={homeCopied} onCopy={noop} />
-          </ShareCatalogCard>
-        </main>
+        <TutorialHome slug={slug} shareButton={<ShareLinkButtonView copied={homeCopied} onCopy={noop} />} />
       </div>
     );
   }

@@ -67,15 +67,7 @@ export const PageTitleBar: React.FC<PageTitleBarProps> = ({ title, icon, slug })
               )}
             </button>
           ) : showInstall ? (
-            <button
-              type="button"
-              onClick={onInstall}
-              data-install-button
-              className="flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full bg-rose-50 text-rose-700 text-[13px] font-bold"
-            >
-              <Download className="w-3.5 h-3.5" />
-              Instalar
-            </button>
+            <InstallButton onClick={onInstall} />
           ) : null}
           {icon}
         </div>
@@ -86,3 +78,19 @@ export const PageTitleBar: React.FC<PageTitleBarProps> = ({ title, icon, slug })
     </>
   );
 };
+
+/** A pílula "Instalar" do cabeçalho (2026-12-21): o tutorial dos avisos usa a
+ *  mesma. */
+export function InstallButton({ onClick }: { onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-install-button
+      className="flex items-center gap-1.5 h-8 pl-2.5 pr-3 rounded-full bg-rose-50 text-rose-700 text-[13px] font-bold"
+    >
+      <Download className="w-3.5 h-3.5" />
+      Instalar
+    </button>
+  );
+}
