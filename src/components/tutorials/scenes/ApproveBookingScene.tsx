@@ -7,10 +7,9 @@ import { PendingPanel } from '@/components/agenda/PendingPanel';
 import { DayTimeline } from '@/components/agenda/DayTimeline';
 import { ApproveModal } from '@/components/agenda/ApproveModal';
 import { SuccessModal, buildSuccessSummary } from '@/components/agenda/SuccessModal';
-import { localDateTimeToUTC } from '@/lib/scheduling/availability';
 import type { AgendaAppointment } from '@/lib/scheduling/agenda-service';
-import type { BusinessHoursConfigRow } from '@/lib/scheduling/config-service';
 import type { SceneProps } from '../TutorialPlayer';
+import { ALL_DAYS, exampleAppointment as appointment, todayInSaoPaulo, tomorrowInSaoPaulo } from './agenda-examples';
 
 /** Tutorial "Aprovar um agendamento" (2026-12-21) — com os componentes REAIS
  *  da Agenda (`GradientHeader`, `PendingPanel`, `DayTimeline`, `ApproveModal`
@@ -24,54 +23,6 @@ import type { SceneProps } from '../TutorialPlayer';
  *  ("Agenda") e as setas de data são desenhadas aqui (as de verdade dependem
  *  do app instalado e de links). Seletor que deixar de existir avisa no
  *  console (PLAYBOOK_IA.md, seção 4). */
-
-const ALL_DAYS: BusinessHoursConfigRow[] = [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
-  weekday,
-  start_time: '09:00:00',
-  end_time: '18:00:00',
-}));
-
-function tomorrowInSaoPaulo(): string {
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-  const d = new Date(`${today}T12:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + 1);
-  return d.toISOString().slice(0, 10);
-}
-
-function appointment(
-  id: string,
-  dateStr: string,
-  time: string,
-  minutes: number,
-  client: string,
-  service: string,
-  price: number,
-  status: AgendaAppointment['status']
-): AgendaAppointment {
-  const start = localDateTimeToUTC(dateStr, time);
-  return {
-    id,
-    service_title: service,
-    items: [{ title: service, duration_minutes: minutes, price }],
-    duration_minutes: minutes,
-    price_snapshot: `R$ ${price}`,
-    total_price: price,
-    amount_received: null,
-    client_id: `c-${id}`,
-    client_name: client,
-    client_whatsapp: '5511999999999',
-    client_notes: null,
-    notes: null,
-    starts_at: start.toISOString(),
-    ends_at: new Date(start.getTime() + minutes * 60000).toISOString(),
-    status,
-    origin: 'catalog',
-    canceled_by: null,
-    canceled_at: null,
-    cancel_reason: null,
-    manage_token: 'exemplo',
-  };
-}
 
 const PENDING_ID = 'tut-pedido';
 
@@ -87,7 +38,7 @@ const noop = () => {};
 export function ApproveBookingScene({ runId, root, tap, caption, onEnd }: SceneProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const day = tomorrowInSaoPaulo();
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  const today = todayInSaoPaulo();
 
   const start = () => {
     const pending = appointment(PENDING_ID, day, '14:00', 120, 'Juliana Alves', 'Volume Brasileiro', 150, 'pending');
