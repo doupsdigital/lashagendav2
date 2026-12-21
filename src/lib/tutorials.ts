@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -74,10 +74,19 @@ export const TUTORIALS: Tutorial[] = [
     key: 'divulgar-link',
     title: 'Divulgar o seu link',
     description: 'Copiar o link pelo Início ou pela Config, mandar no WhatsApp e usar o QR code no estúdio.',
-    seconds: 27,
+    seconds: 28,
     steps: 4,
     doLabel: 'Ver meu link',
     doHref: (slug) => `/app/${slug}/config#link`,
+  },
+  {
+    key: 'instalar-avisos',
+    title: 'Instalar o app e ligar os avisos',
+    description: 'Colocar o LashAgenda na tela do celular e receber um aviso a cada agendamento.',
+    seconds: 37,
+    steps: 6,
+    doLabel: 'Ligar meus avisos',
+    doHref: (slug) => `/app/${slug}/config#notificacoes`,
   },
 ];
 

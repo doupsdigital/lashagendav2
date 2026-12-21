@@ -23,7 +23,7 @@ interface PushActivationFlowProps {
   onConfirmed?: () => void;
 }
 
-type Phase = 'idle' | 'activating' | 'confirming' | 'confirmed' | 'troubleshooting';
+export type Phase = 'idle' | 'activating' | 'confirming' | 'confirmed' | 'troubleshooting';
 
 /** Núcleo da ativação de push, reaproveitado na Central de notificações
  *  (`NotificationCenterSheet`, aberta pelo sino no cabeçalho) e na seção
@@ -147,13 +147,71 @@ export const PushActivationFlow: React.FC<PushActivationFlowProps> = ({
     );
   }
 
+  return (
+    <PushActivationView
+      phase={phase}
+      sendingTest={sendingTest}
+      testProblem={testProblem}
+      activateError={activateError}
+      lastError={lastError}
+      subscribing={subscribing}
+      isIOS={isIOS}
+      textClassName={textClassName}
+      primaryButtonClassName={primaryButtonClassName}
+      secondaryButtonClassName={secondaryButtonClassName}
+      onActivate={handleActivate}
+      onConfirm={confirm}
+      onNotReceived={() => setPhase('troubleshooting')}
+      onRetest={runTest}
+    />
+  );
+};
+
+export interface PushActivationViewProps {
+  phase: Phase;
+  sendingTest: boolean;
+  testProblem: string;
+  activateError: string;
+  lastError: string | null;
+  subscribing: boolean;
+  isIOS: boolean;
+  textClassName: string;
+  primaryButtonClassName: string;
+  secondaryButtonClassName: string;
+  onActivate: () => void;
+  onConfirm: () => void;
+  onNotReceived: () => void;
+  onRetest: () => void;
+}
+
+/** Os passos da ativação (Ativar → teste → "você recebeu?" → ativas), sem
+ *  estado (2026-12-21): o `PushActivationFlow` controla; o tutorial
+ *  "Instalar o app e ligar os avisos" usa a mesma tela. */
+export function PushActivationView({
+  phase,
+  sendingTest,
+  testProblem,
+  activateError,
+  lastError,
+  subscribing,
+  isIOS,
+  textClassName,
+  primaryButtonClassName,
+  secondaryButtonClassName,
+  onActivate,
+  onConfirm,
+  onNotReceived,
+  onRetest,
+}: PushActivationViewProps) {
+  const textClass = `text-[13px] leading-relaxed ${textClassName}`;
+
   if (phase === 'confirming') {
     return (
       <div>
         {testProblem && !sendingTest ? (
           <>
             <p className={`${textClass} mb-2`}>{testProblem}</p>
-            <button type="button" onClick={runTest} className={secondaryButtonClassName}>
+            <button type="button" onClick={onRetest} className={secondaryButtonClassName}>
               Testar de novo
             </button>
           </>
@@ -162,10 +220,10 @@ export const PushActivationFlow: React.FC<PushActivationFlowProps> = ({
         )}
         {!sendingTest && !testProblem && (
           <div className="flex gap-2">
-            <button type="button" onClick={confirm} className={primaryButtonClassName}>
+            <button type="button" data-action="push-yes" onClick={onConfirm} className={primaryButtonClassName}>
               Sim, recebi
             </button>
-            <button type="button" onClick={() => setPhase('troubleshooting')} className={secondaryButtonClassName}>
+            <button type="button" onClick={onNotReceived} className={secondaryButtonClassName}>
               Não recebi
             </button>
           </div>
@@ -192,7 +250,7 @@ export const PushActivationFlow: React.FC<PushActivationFlowProps> = ({
             </p>
           )}
         </div>
-        <button type="button" onClick={runTest} disabled={sendingTest} className={secondaryButtonClassName}>
+        <button type="button" onClick={onRetest} disabled={sendingTest} className={secondaryButtonClassName}>
           {sendingTest ? 'Enviando...' : 'Testar de novo'}
         </button>
       </div>
@@ -210,7 +268,7 @@ export const PushActivationFlow: React.FC<PushActivationFlowProps> = ({
         {testProblem && <p className={textClass}>{testProblem}</p>}
         {/* Teste de novo fica discreto (link), não um botão do tamanho do
          *  principal — o estado agora é "está tudo certo", não "falta testar". */}
-        <button type="button" onClick={runTest} disabled={sendingTest} className="mt-1 text-[15px] font-semibold text-rose-700 underline underline-offset-2 disabled:opacity-50">
+        <button type="button" onClick={onRetest} disabled={sendingTest} className="mt-1 text-[15px] font-semibold text-rose-700 underline underline-offset-2 disabled:opacity-50">
           {sendingTest ? 'Enviando...' : 'Enviar teste de novo'}
         </button>
       </div>
@@ -219,11 +277,11 @@ export const PushActivationFlow: React.FC<PushActivationFlowProps> = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <button type="button" onClick={handleActivate} disabled={subscribing || phase === 'activating'} className={primaryButtonClassName} data-push-state="idle">
+      <button type="button" onClick={onActivate} disabled={subscribing || phase === 'activating'} className={primaryButtonClassName} data-push-state="idle" data-action="push-activate">
         {subscribing || phase === 'activating' ? 'Ativando...' : 'Ativar notificações'}
       </button>
       {(activateError || testProblem) && <p className={textClass}>{activateError || testProblem}</p>}
       {activateError && lastError && <p className="text-[11px] leading-snug text-ink-faint break-words">Detalhe: {lastError}</p>}
     </div>
   );
-};
+}

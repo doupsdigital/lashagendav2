@@ -11,12 +11,15 @@ import { BusinessHoursScene } from './scenes/BusinessHoursScene';
 import { ScheduleBlocksScene } from './scenes/ScheduleBlocksScene';
 import { ApproveBookingScene } from './scenes/ApproveBookingScene';
 import { ShareLinkScene } from './scenes/ShareLinkScene';
+import { InstallNotificationsScene } from './scenes/InstallNotificationsScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
 export interface SceneProps {
   /** Muda a cada "Ver de novo": a cena volta ao começo. */
   runId: number;
+  /** Estúdio de quem assiste (links dos cartões reais apontam para ele). */
+  slug: string;
   /** A área do app dentro do celular (onde a cena procura os botões). */
   root: () => HTMLElement | null;
   /** Mostra o "dedo" no centro do elemento do seletor. */
@@ -36,6 +39,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   bloqueios: ScheduleBlocksScene,
   aprovar: ApproveBookingScene,
   'divulgar-link': ShareLinkScene,
+  'instalar-avisos': InstallNotificationsScene,
 };
 
 const DESIGN_W = 390;
@@ -149,7 +153,7 @@ export function TutorialPlayer({ tutorial, slug, onClose }: { tutorial: Tutorial
                 <span>●●●</span>
               </div>
               <div ref={appRef} className="tut-app" inert>
-                <Scene runId={runId} root={root} tap={tap} caption={caption} onEnd={onEnd} />
+                <Scene runId={runId} slug={slug} root={root} tap={tap} caption={caption} onEnd={onEnd} />
                 {tapAt && <span key={tapAt.n} className="tut-tap" style={{ left: tapAt.x, top: tapAt.y }} />}
               </div>
             </div>
