@@ -383,19 +383,8 @@
   transform-style: preserve-3d;
 }
 
-/* 8. Planos que se abrem (2026-12-15) — `useOpeningPlans.ts` escreve o
-   transform dos dois cartões conforme a rolagem; aqui só a ordem de
-   empilhamento: o primeiro cartão (desde 2026-12-15, o Mensal) sempre por
-   cima do segundo enquanto estão sobrepostos. Os dois cartões não usam mais o `data-reveal` nesta
-   cópia, para o fade não brigar com o movimento. */
-.lpv2 .lpv2-plans[data-motion] .lp-pricing-tier-card {
-  will-change: transform;
-}
-
-.lpv2 .lpv2-plans .lp-pricing-tier-card:first-child {
-  position: relative;
-  z-index: 2;
-}
+/* 8. (Planos que se abriam com a rolagem — removidos em 2026-12-21, pedido
+   da dona: não ficou bom no celular.) */
 
 /* 9. Cena de uma dobra inteira (2026-12-15), `ConversationScene.tsx`:
    "E chega de combinar horário no WhatsApp" (`data-part="chat"`). A cena
