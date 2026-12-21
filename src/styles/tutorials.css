@@ -48,6 +48,17 @@
   font-family: 'Jost', system-ui, sans-serif;
 }
 
+/* Área que rola nas cenas que descem pela tela (ex.: "Adicionar um
+   serviço"). Rola ela, e não o `.tut-app`: o que é `position: fixed` (barra
+   de baixo, aviso, janela) fica preso ao `.tut-app` e não rola junto. O
+   respiro embaixo deixa o fim da lista acima da barra do editor. */
+.tut-scroll {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-bottom: 140px;
+}
+
 .tut-statusbar {
   position: absolute;
   z-index: 2;
@@ -101,11 +112,15 @@
    O brilho é uma camada por cima do invólucro do cartão, e não no `.tile`:
    no `.tile` ele trocava a animação de entrada do catálogo e o cartão ficava
    invisível. Entra depois que o cartão aparece, pisca e fica aceso. */
-.tut-hl .mosaico__grid > :first-child {
+.tut-hl .mosaico__grid > :first-child,
+.tut-hl-last .mosaico__grid > :last-child {
   position: relative;
 }
 
-.tut-hl .mosaico__grid > :first-child::after {
+/* `tut-hl`: o 1º cartão (serviço editado); `tut-hl-last`: o último (serviço
+   novo, que entra no fim da lista). */
+.tut-hl .mosaico__grid > :first-child::after,
+.tut-hl-last .mosaico__grid > :last-child::after {
   content: '';
   position: absolute;
   z-index: 6;
@@ -125,7 +140,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tut-hl .mosaico__grid > :first-child::after { animation: none; opacity: 1; }
+  .tut-hl .mosaico__grid > :first-child::after,
+  .tut-hl-last .mosaico__grid > :last-child::after { animation: none; opacity: 1; }
 }
 
 /* Legenda do passo (2026-12-21, pedido da dona: difícil perceber quando a
@@ -222,4 +238,13 @@
   .tut-caption.is-new .tut-caption-text,
   .tut-caption.is-new .tut-caption-num { animation: none; }
   .tut-step-dot { transition: none; }
+}
+
+/* Janelas do editor dentro do celular (2026-12-21, pedido da dona: a janela
+   "grudava" no topo). No app, o limite é 85% da altura da TELA (85vh); aqui
+   o vh é da tela do computador/celular de verdade, maior que o celular do
+   tutorial, e a janela ocupava a altura toda. Aqui vale 85% do app do
+   tutorial (790px), com o espaço em cima e os cantos arredondados como no app. */
+.tut-app .lm-modal-overlay .lm-modal-card {
+  max-height: 671px !important;
 }

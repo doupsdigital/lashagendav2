@@ -24,23 +24,25 @@ export function TutorialsList({ slug }: { slug: string }) {
 
   return (
     <>
+      {/* Cartões no rosa da paleta (2026-12-21, pedido da dona: contraste com o
+          fundo cinza-claro da tela). */}
       <ul className="flex flex-col gap-3">
         {TUTORIALS.map((t) => (
           <li key={t.key}>
             <button
               type="button"
               onClick={() => setOpen(t)}
-              className="w-full flex items-center gap-4 rounded-2xl p-4 bg-surface border border-linen text-left active:scale-[0.98] transition"
+              className="w-full flex items-center gap-4 rounded-2xl p-4 bg-rose-200 border border-rose-300 text-left active:scale-[0.98] transition"
             >
-              <span className="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+              <span className="w-12 h-12 rounded-xl bg-white text-rose-700 flex items-center justify-center shrink-0">
                 <PlayCircle className="w-6 h-6" />
               </span>
               <span className="flex-1 min-w-0">
                 <span className="block text-[16px] font-bold text-ink leading-tight">{t.title}</span>
-                <span className="block text-[14px] text-ink-soft leading-snug mt-0.5">{t.description}</span>
-                <span className="block text-[12px] font-bold text-rose-700 mt-1">{t.seconds} segundos</span>
+                <span className="block text-[14px] text-rose-950/75 leading-snug mt-0.5">{t.description}</span>
+                <span className="block text-[12px] font-bold text-rose-800 mt-1">{t.seconds} segundos</span>
               </span>
-              <ChevronRight className="w-5 h-5 text-ink-soft shrink-0" />
+              <ChevronRight className="w-5 h-5 text-rose-700 shrink-0" />
             </button>
           </li>
         ))}
