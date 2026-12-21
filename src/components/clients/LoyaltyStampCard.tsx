@@ -51,6 +51,51 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({ slug, client
     }
   };
 
+  return (
+    <LoyaltyStampCardView
+      card={current}
+      reward={reward}
+      compact={compact}
+      confirming={confirming}
+      saving={saving}
+      error={error}
+      redeemed={redeemed}
+      onAskRedeem={() => {
+        setError(null);
+        setConfirming(true);
+      }}
+      onCancelRedeem={() => setConfirming(false)}
+      onRedeem={redeem}
+    />
+  );
+};
+
+/** A tela do cartão de selos, sem estado nem gravação (2026-12-21): o
+ *  `LoyaltyStampCard` controla; o tutorial Pro "Cartão fidelidade" usa esta
+ *  mesma tela. */
+export function LoyaltyStampCardView({
+  card: current,
+  reward,
+  compact = false,
+  confirming,
+  saving,
+  error,
+  redeemed,
+  onAskRedeem,
+  onCancelRedeem,
+  onRedeem,
+}: {
+  card: LoyaltyCard;
+  reward: string;
+  compact?: boolean;
+  confirming: boolean;
+  saving: boolean;
+  error: string | null;
+  redeemed: boolean;
+  onAskRedeem: () => void;
+  onCancelRedeem: () => void;
+  onRedeem: () => void;
+}) {
   const filled = Math.min(current.stamps, current.goal);
 
   return (
@@ -89,7 +134,7 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({ slug, client
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() => setConfirming(false)}
+                onClick={onCancelRedeem}
                 disabled={saving}
                 className="h-11 rounded-xl border border-linen bg-surface text-ink text-[15px] font-semibold"
               >
@@ -97,7 +142,8 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({ slug, client
               </button>
               <button
                 type="button"
-                onClick={redeem}
+                data-action="redeem-confirm"
+                onClick={onRedeem}
                 disabled={saving}
                 className="h-11 rounded-xl bg-amber-500 text-white text-[15px] font-bold disabled:opacity-60"
               >
@@ -108,10 +154,8 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({ slug, client
         ) : (
           <button
             type="button"
-            onClick={() => {
-              setError(null);
-              setConfirming(true);
-            }}
+            data-action="redeem-ask"
+            onClick={onAskRedeem}
             className="h-11 rounded-xl bg-amber-500 text-white text-[15px] font-bold active:scale-95 transition"
           >
             Prêmio usado
@@ -121,4 +165,4 @@ export const LoyaltyStampCard: React.FC<LoyaltyStampCardProps> = ({ slug, client
       {error && <p className="text-[14px] text-rose-700">{error}</p>}
     </div>
   );
-};
+}
