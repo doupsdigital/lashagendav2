@@ -18,9 +18,20 @@ interface RejectModalProps {
  *  cliente/horário + motivo opcional + duas formas de recusar (com ou sem
  *  aviso) + voltar. O motivo é gravado (`cancel_reason`, F6.3) e aparece no
  *  link da cliente e na mensagem do WhatsApp. */
-export const RejectModal: React.FC<RejectModalProps> = ({ appointment, busy, onClose, onConfirm, mode = 'reject' }) => {
-  const cancel = mode === 'cancel';
+export const RejectModal: React.FC<RejectModalProps> = (props) => {
   const [motivo, setMotivo] = useState('');
+  return <RejectModalView {...props} motivo={motivo} onMotivoChange={setMotivo} />;
+};
+
+export interface RejectModalViewProps extends RejectModalProps {
+  motivo: string;
+  onMotivoChange: (value: string) => void;
+}
+
+/** A tela do modal, sem estado (2026-12-21): o `RejectModal` guarda o
+ *  motivo; o tutorial "Remarcar ou cancelar" usa esta mesma tela. */
+export function RejectModalView({ appointment, busy, onClose, onConfirm, mode = 'reject', motivo, onMotivoChange }: RejectModalViewProps) {
+  const cancel = mode === 'cancel';
   const dateStr = new Date(appointment.starts_at).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', timeZone: 'America/Sao_Paulo' });
   const timeStr = new Date(appointment.starts_at).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
   const hasWhatsapp = Boolean(appointment.client_whatsapp);
@@ -50,7 +61,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({ appointment, busy, onC
             </label>
             <textarea
               value={motivo}
-              onChange={(e) => setMotivo(e.target.value)}
+              onChange={(e) => onMotivoChange(e.target.value)}
               placeholder="Ex: Desculpe, não vou conseguir atender nesse horário :("
               rows={3}
               maxLength={MAX_CANCEL_REASON}
@@ -63,6 +74,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({ appointment, busy, onC
             {hasWhatsapp && (
               <button
                 type="button"
+                data-action="reject-whatsapp"
                 onClick={() => onConfirm(true, motivo)}
                 disabled={busy}
                 className="flex items-center justify-center gap-2 w-full py-3 bg-red-500 hover:bg-red-600 disabled:opacity-60 text-white rounded-xl text-[15px] font-semibold transition-colors"
@@ -73,6 +85,7 @@ export const RejectModal: React.FC<RejectModalProps> = ({ appointment, busy, onC
             )}
             <button
               type="button"
+              data-action="reject-silent"
               onClick={() => onConfirm(false, motivo)}
               disabled={busy}
               className="flex items-center justify-center gap-2 w-full py-3 bg-rose-600 hover:bg-rose-800 disabled:opacity-60 text-white rounded-xl text-[15px] font-semibold transition-colors"
@@ -103,4 +116,4 @@ export const RejectModal: React.FC<RejectModalProps> = ({ appointment, busy, onC
       </div>
     </div>
   );
-};
+}
