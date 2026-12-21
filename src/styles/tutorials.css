@@ -132,6 +132,24 @@
   animation: tut-glow 2.4s ease-in-out 1.4s forwards;
 }
 
+/* Destaque genérico (`tut-glow`, posto pela cena no elemento novo, ex.: o
+   bloqueio recém-criado): o mesmo contorno dourado, sem depender do catálogo. */
+.tut-app .tut-glow {
+  position: relative;
+}
+
+.tut-app .tut-glow::after {
+  content: '';
+  position: absolute;
+  z-index: 6;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #ffe3a3, inset 0 0 22px rgba(255, 227, 163, 0.55), 0 0 22px rgba(255, 210, 130, 0.6);
+  pointer-events: none;
+  opacity: 0;
+  animation: tut-glow 2.4s ease-in-out 0.3s forwards;
+}
+
 @keyframes tut-glow {
   0% { opacity: 0; }
   25% { opacity: 1; }
@@ -141,7 +159,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tut-hl .mosaico__grid > :first-child::after,
-  .tut-hl-last .mosaico__grid > :last-child::after { animation: none; opacity: 1; }
+  .tut-hl-last .mosaico__grid > :last-child::after,
+  .tut-app .tut-glow::after { animation: none; opacity: 1; }
 }
 
 /* Legenda do passo (2026-12-21, pedido da dona: difícil perceber quando a

@@ -8,6 +8,7 @@ import { capture } from '@/lib/analytics';
 import { EditServiceScene } from './scenes/EditServiceScene';
 import { AddServiceScene } from './scenes/AddServiceScene';
 import { BusinessHoursScene } from './scenes/BusinessHoursScene';
+import { ScheduleBlocksScene } from './scenes/ScheduleBlocksScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -30,6 +31,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   'editar-servico': EditServiceScene,
   'adicionar-servico': AddServiceScene,
   horarios: BusinessHoursScene,
+  bloqueios: ScheduleBlocksScene,
 };
 
 const DESIGN_W = 390;
