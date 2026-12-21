@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente' | 'concluir-falta' | 'remarcar-cancelar';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente' | 'concluir-falta' | 'remarcar-cancelar' | 'regras';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -114,6 +114,15 @@ export const TUTORIALS: Tutorial[] = [
     steps: 6,
     doLabel: 'Abrir minha Agenda',
     doHref: (slug) => `/app/${slug}/agenda`,
+  },
+  {
+    key: 'regras',
+    title: 'Regras de agendamento',
+    description: 'Decidir se você confirma cada pedido, a antecedência, até quando ela cancela e o recado depois de agendar.',
+    seconds: 43,
+    steps: 7,
+    doLabel: 'Ajustar minhas regras',
+    doHref: (slug) => `/app/${slug}/config#regras`,
   },
 ];
 
