@@ -25,6 +25,10 @@ const ITEMS = [
     a: 'Ela fica guardada por 24 horas. Se você ativar nesse tempo, ela vira o seu catálogo de verdade, com o mesmo link (seunome.lashagenda.com). Se não ativar, ela é apagada, e você pode criar outra de graça quando quiser.',
   },
   {
+    q: 'E se eu não gostar?',
+    a: 'Você tem 30 dias de garantia. Use com suas clientes de verdade e, se não gostar, peça o reembolso em até 30 dias depois da compra, pelo WhatsApp de ajuda. Devolvemos 100% do seu dinheiro, sem perguntas.',
+  },
+  {
     q: 'Como eu cancelo o plano mensal?',
     a: 'Quando quiser, sem multa e sem fidelidade. Você mesma cancela pelo seu app (ou no portal de assinaturas da Cakto, com o e-mail da compra), e seu catálogo continua no ar até o fim do mês que você já pagou.',
   },
