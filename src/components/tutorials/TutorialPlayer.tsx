@@ -6,6 +6,7 @@ import { RotateCcw, X, ArrowRight, Check } from 'lucide-react';
 import type { Tutorial, TutorialKey } from '@/lib/tutorials';
 import { capture } from '@/lib/analytics';
 import { EditServiceScene } from './scenes/EditServiceScene';
+import { AddServiceScene } from './scenes/AddServiceScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -26,6 +27,7 @@ export interface SceneProps {
 
 const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   'editar-servico': EditServiceScene,
+  'adicionar-servico': AddServiceScene,
 };
 
 const DESIGN_W = 390;

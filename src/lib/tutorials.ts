@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -29,6 +29,15 @@ export const TUTORIALS: Tutorial[] = [
     seconds: 35,
     steps: 6,
     doLabel: 'Editar meu catálogo',
+    doHref: (slug) => `/app/${slug}/catalogo`,
+  },
+  {
+    key: 'adicionar-servico',
+    title: 'Adicionar um serviço',
+    description: 'Criar um serviço novo no catálogo, com nome, preço, duração e foto.',
+    seconds: 40,
+    steps: 7,
+    doLabel: 'Abrir meu catálogo',
     doHref: (slug) => `/app/${slug}/catalogo`,
   },
 ];
