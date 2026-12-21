@@ -2,42 +2,31 @@
 
 import React, { useState, type CSSProperties } from 'react';
 
+/** Enxugadas para 5 em 2026-12-21 (pedido da dona: estava cheio). Saíram
+ *  as que a própria página já responde: como editar (dobra de edição), como
+ *  fico sabendo (seção do App, aviso no celular), anual × mensal (cartões
+ *  dos planos). "E se eu não ativar a prévia?" e "O link muda?" viraram uma
+ *  só ("E a prévia que eu criei?"). */
 const ITEMS = [
   {
-    q: 'Como eu edito o meu catálogo?',
-    a: 'Pelo próprio celular. Depois de ativar, você entra no seu app e toca em qualquer texto, foto ou preço para trocar. Um passo a passo guiado mostra onde tocar na primeira vez.',
+    q: 'Minha cliente precisa baixar algum aplicativo?',
+    a: 'Não. O catálogo abre direto no navegador do celular dela, pelo link, na hora.',
   },
   {
     q: 'Preciso aprovar cada agendamento?',
     a: 'Você escolhe. Pode confirmar cada pedido na sua agenda, com um toque, ou deixar que o horário já fique confirmado assim que a cliente agenda. Dá para trocar quando quiser.',
   },
   {
-    q: 'Como fico sabendo de um agendamento novo?',
-    a: 'Chega um aviso no seu celular na hora, e o agendamento já aparece na agenda do seu app, com o serviço, o dia e o horário.',
-  },
-  {
     q: 'A cliente consegue desmarcar sozinha?',
     a: 'Consegue. Ela recebe o link do agendamento e pode cancelar por ali, até o prazo que você definir (por exemplo, 24 horas antes). Depois do prazo, ela precisa falar com você.',
   },
   {
+    q: 'E a prévia que eu criei?',
+    a: 'Ela fica guardada por 24 horas. Se você ativar nesse tempo, ela vira o seu catálogo de verdade, com o mesmo link (seunome.lashagenda.com). Se não ativar, ela é apagada, e você pode criar outra de graça quando quiser.',
+  },
+  {
     q: 'Como eu cancelo o plano mensal?',
     a: 'Quando quiser, sem multa e sem fidelidade. Você mesma cancela pelo seu app (ou no portal de assinaturas da Cakto, com o e-mail da compra), e seu catálogo continua no ar até o fim do mês que você já pagou.',
-  },
-  {
-    q: 'E se eu não ativar a prévia?',
-    a: 'Ela fica disponível por 24 horas e depois é apagada. Você pode criar outra quando quiser, de graça.',
-  },
-  {
-    q: 'O link muda depois que eu ativo?',
-    a: 'Não. O link que você viu na prévia (seunome.lashagenda.com) é o mesmo que você vai colocar na bio e mandar para as clientes.',
-  },
-  {
-    q: 'Qual a diferença entre o anual e o mensal?',
-    a: 'Os dois têm tudo. No anual você paga uma vez no Pix e sai mais barato por mês. No mensal você paga todo mês, no cartão ou no Pix, e pode cancelar quando quiser.',
-  },
-  {
-    q: 'Minha cliente precisa baixar algum aplicativo?',
-    a: 'Não. O catálogo abre direto no navegador do celular dela, pelo link, na hora.',
   },
 ];
 
