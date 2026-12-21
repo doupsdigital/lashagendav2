@@ -60,26 +60,14 @@ const STATUS_BADGE: Record<AgendaAppointment['status'], string> = {
   no_show: 'bg-red-200 text-red-900',
 };
 
+export type DetailPanel = 'none' | 'complete' | 'reschedule';
+
 /** Painel de detalhe (bottom sheet) aberto ao clicar num agendamento na
- *  grade de horário da Agenda. */
-export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
-  appointment,
-  clientHref,
-  sheetHref,
-  sheet,
-  loyaltySlot,
-  busy,
-  onClose,
-  onApprove,
-  onReject,
-  onCancelConfirmed,
-  onComplete,
-  onNoShow,
-  onUndo,
-  onReschedule,
-}) => {
+ *  grade de horário da Agenda. Guarda o estado dos painéis (concluir e
+ *  remarcar) e desenha o `AppointmentDetailView`. */
+export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({ appointment, onReschedule, ...rest }) => {
   // Painéis do próprio detalhe (F6.5): valor recebido ao concluir e remarcar.
-  const [panel, setPanel] = useState<'none' | 'complete' | 'reschedule'>('none');
+  const [panel, setPanel] = useState<DetailPanel>('none');
   const [amountText, setAmountText] = useState(() => amountToInput(appointment.total_price));
   const currentDate = new Date(appointment.starts_at).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const currentTime = new Date(appointment.starts_at).toLocaleTimeString('pt-BR', {
@@ -92,7 +80,6 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
   const [rescheduleConfirm, setRescheduleConfirm] = useState<string | null>(null);
   const [rescheduleError, setRescheduleError] = useState<string | null>(null);
   const [rescheduling, setRescheduling] = useState(false);
-  const hasWhatsapp = Boolean(appointment.client_whatsapp);
 
   const submitReschedule = async (allowOutside: boolean, notify: boolean) => {
     setRescheduleError(null);
@@ -115,7 +102,89 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
       setRescheduling(false);
     }
   };
-  const time = new Date(appointment.starts_at).toLocaleTimeString('pt-BR', {
+
+  return (
+    <AppointmentDetailView
+      {...rest}
+      appointment={appointment}
+      panel={panel}
+      amountText={amountText}
+      newDate={newDate}
+      newTime={newTime}
+      rescheduleConfirm={rescheduleConfirm}
+      rescheduleError={rescheduleError}
+      rescheduling={rescheduling}
+      onPanelChange={(next) => {
+        setPanel(next);
+        if (next === 'none') {
+          setRescheduleConfirm(null);
+          setRescheduleError(null);
+        }
+      }}
+      onAmountChange={setAmountText}
+      onNewDateChange={(value) => {
+        setNewDate(value);
+        setRescheduleConfirm(null);
+        setRescheduleError(null);
+      }}
+      onNewTimeChange={(value) => {
+        setNewTime(value);
+        setRescheduleConfirm(null);
+        setRescheduleError(null);
+      }}
+      onSubmitReschedule={submitReschedule}
+    />
+  );
+};
+
+export interface AppointmentDetailViewProps extends Omit<AppointmentDetailSheetProps, 'onReschedule'> {
+  panel: DetailPanel;
+  amountText: string;
+  newDate: string;
+  newTime: string;
+  rescheduleConfirm: string | null;
+  rescheduleError: string | null;
+  rescheduling: boolean;
+  onPanelChange: (panel: DetailPanel) => void;
+  /** Já recebe o texto limpo (só dígitos, ponto e vírgula). */
+  onAmountChange: (value: string) => void;
+  onNewDateChange: (value: string) => void;
+  onNewTimeChange: (value: string) => void;
+  onSubmitReschedule: (allowOutside: boolean, notify: boolean) => void;
+}
+
+/** A tela do detalhe, sem estado nem pedidos (2026-12-21): o
+ *  `AppointmentDetailSheet` controla; os tutoriais da Agenda usam esta mesma
+ *  tela com dados de exemplo. */
+export function AppointmentDetailView({
+  appointment,
+  clientHref,
+  sheetHref,
+  sheet,
+  loyaltySlot,
+  busy,
+  onClose,
+  onApprove,
+  onReject,
+  onCancelConfirmed,
+  onComplete,
+  onNoShow,
+  onUndo,
+  panel,
+  amountText,
+  newDate,
+  newTime,
+  rescheduleConfirm,
+  rescheduleError,
+  rescheduling,
+  onPanelChange,
+  onAmountChange,
+  onNewDateChange,
+  onNewTimeChange,
+  onSubmitReschedule,
+}: AppointmentDetailViewProps) {
+  const hasWhatsapp = Boolean(appointment.client_whatsapp);
+  const time =new Date(appointment.starts_at).toLocaleTimeString('pt-BR', {
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'America/Sao_Paulo',
@@ -282,7 +351,8 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
             <button
               type="button"
               disabled={busy}
-              onClick={() => setPanel('reschedule')}
+              data-action="reschedule"
+              onClick={() => onPanelChange('reschedule')}
               className="w-full h-10 rounded-xl border border-linen text-ink-soft text-sm font-bold disabled:opacity-50 flex items-center justify-center gap-1.5"
             >
               <CalendarClock className="w-4 h-4" /> Remarcar
@@ -296,7 +366,8 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setPanel('complete')}
+                data-action="complete"
+                onClick={() => onPanelChange('complete')}
                 className="flex-1 h-11 rounded-xl bg-emerald-600 text-white text-[15px] font-bold disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" /> Concluir
@@ -304,6 +375,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
               <button
                 type="button"
                 disabled={busy}
+                data-action="no-show"
                 onClick={() => onNoShow(appointment)}
                 className="flex-1 h-11 rounded-xl bg-red-600 text-white text-[15px] font-bold disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
@@ -314,7 +386,8 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => setPanel('reschedule')}
+                data-action="reschedule"
+              onClick={() => onPanelChange('reschedule')}
                 className="flex-1 h-10 rounded-xl border border-linen text-ink-soft text-sm font-bold disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
                 <CalendarClock className="w-4 h-4" /> Remarcar
@@ -322,6 +395,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
               <button
                 type="button"
                 disabled={busy}
+                data-action="cancel"
                 onClick={() => onCancelConfirmed(appointment)}
                 className="flex-1 h-10 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-700 text-sm font-bold disabled:opacity-50 transition-colors"
               >
@@ -348,7 +422,8 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
               <button
                 type="button"
                 disabled={busy}
-                onClick={() => (appointment.status === 'completed' ? onNoShow(appointment) : setPanel('complete'))}
+                data-action="switch-status"
+                onClick={() => (appointment.status === 'completed' ? onNoShow(appointment) : onPanelChange('complete'))}
                 className="flex-1 h-10 rounded-xl border border-linen text-ink-soft text-sm font-bold disabled:opacity-50"
               >
                 {appointment.status === 'completed' ? 'Era falta' : 'Ela veio (concluir)'}
@@ -356,6 +431,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
               <button
                 type="button"
                 disabled={busy}
+                data-action="undo"
                 onClick={() => onUndo(appointment)}
                 className="flex-1 h-10 rounded-xl border border-linen text-ink-soft text-sm font-bold disabled:opacity-50 flex items-center justify-center gap-1.5"
               >
@@ -383,7 +459,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
                 inputMode="decimal"
                 autoFocus
                 value={amountText}
-                onChange={(e) => setAmountText(e.target.value.replace(/[^\d.,]/g, ''))}
+                onChange={(e) => onAmountChange(e.target.value.replace(/[^\d.,]/g, ''))}
                 placeholder="0"
                 className="flex-1 h-11 rounded-xl bg-surface border border-linen px-3 text-base text-ink"
               />
@@ -394,10 +470,10 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
                 : 'Serviço sob consulta: informe quanto ela pagou (ou deixe vazio).'}
             </p>
             <div className="flex gap-2">
-              <button type="button" onClick={() => setPanel('none')} disabled={busy} className="flex-1 h-11 rounded-xl bg-linen text-ink-soft text-[15px] font-bold">
+              <button type="button" onClick={() => onPanelChange('none')} disabled={busy} className="flex-1 h-11 rounded-xl bg-linen text-ink-soft text-[15px] font-bold">
                 Voltar
               </button>
-              <button type="submit" disabled={busy} className="flex-1 h-11 rounded-xl bg-emerald-600 text-white text-[15px] font-bold disabled:opacity-50">
+              <button type="submit" data-action="complete-submit" disabled={busy} className="flex-1 h-11 rounded-xl bg-emerald-600 text-white text-[15px] font-bold disabled:opacity-50">
                 {busy ? 'Salvando...' : 'Concluir'}
               </button>
             </div>
@@ -411,21 +487,13 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
               <input
                 type="date"
                 value={newDate}
-                onChange={(e) => {
-                  setNewDate(e.target.value);
-                  setRescheduleConfirm(null);
-                  setRescheduleError(null);
-                }}
+                onChange={(e) => onNewDateChange(e.target.value)}
                 className="flex-1 h-11 rounded-xl bg-surface border border-linen px-3 text-[15px] text-ink"
               />
               <input
                 type="time"
                 value={newTime}
-                onChange={(e) => {
-                  setNewTime(e.target.value);
-                  setRescheduleConfirm(null);
-                  setRescheduleError(null);
-                }}
+                onChange={(e) => onNewTimeChange(e.target.value)}
                 className="w-28 h-11 rounded-xl bg-surface border border-linen px-3 text-[15px] text-ink"
               />
             </div>
@@ -442,7 +510,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
                     <button
                       type="button"
                       disabled={rescheduling}
-                      onClick={() => submitReschedule(true, true)}
+                      onClick={() => onSubmitReschedule(true, true)}
                       className="h-10 rounded-xl bg-amber-600 text-white text-sm font-bold disabled:opacity-60"
                     >
                       Encaixar e avisar no WhatsApp
@@ -451,7 +519,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
                   <button
                     type="button"
                     disabled={rescheduling}
-                    onClick={() => submitReschedule(true, false)}
+                    onClick={() => onSubmitReschedule(true, false)}
                     className="h-10 rounded-xl border border-amber-300 text-amber-900 text-sm font-bold disabled:opacity-60"
                   >
                     {hasWhatsapp ? 'Encaixar sem avisar' : 'Encaixar mesmo assim'}
@@ -464,7 +532,8 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
                   <button
                     type="button"
                     disabled={rescheduling}
-                    onClick={() => submitReschedule(false, true)}
+                    data-action="reschedule-whatsapp"
+                    onClick={() => onSubmitReschedule(false, true)}
                     className="h-11 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50"
                   >
                     {rescheduling ? 'Remarcando...' : 'Remarcar e avisar no WhatsApp'}
@@ -473,7 +542,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
                 <button
                   type="button"
                   disabled={rescheduling}
-                  onClick={() => submitReschedule(false, false)}
+                  onClick={() => onSubmitReschedule(false, false)}
                   className={`h-11 rounded-xl text-[15px] font-bold disabled:opacity-50 ${hasWhatsapp ? 'border border-linen text-ink-soft' : 'bg-rose-600 text-white'}`}
                 >
                   {rescheduling ? 'Remarcando...' : hasWhatsapp ? 'Remarcar sem avisar' : 'Remarcar'}
@@ -483,11 +552,7 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
             {rescheduleError && <p className="text-sm text-rose-600">{rescheduleError}</p>}
             <button
               type="button"
-              onClick={() => {
-                setPanel('none');
-                setRescheduleConfirm(null);
-                setRescheduleError(null);
-              }}
+              onClick={() => onPanelChange('none')}
               className="h-10 text-sm font-bold text-ink-faint"
             >
               Voltar
@@ -497,4 +562,4 @@ export const AppointmentDetailSheet: React.FC<AppointmentDetailSheetProps> = ({
       </div>
     </div>
   );
-};
+}

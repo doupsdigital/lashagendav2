@@ -13,6 +13,7 @@ import { ApproveBookingScene } from './scenes/ApproveBookingScene';
 import { ShareLinkScene } from './scenes/ShareLinkScene';
 import { InstallNotificationsScene } from './scenes/InstallNotificationsScene';
 import { ManualBookingScene } from './scenes/ManualBookingScene';
+import { CompleteNoShowScene } from './scenes/CompleteNoShowScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -42,6 +43,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   'divulgar-link': ShareLinkScene,
   'instalar-avisos': InstallNotificationsScene,
   'agendar-cliente': ManualBookingScene,
+  'concluir-falta': CompleteNoShowScene,
 };
 
 const DESIGN_W = 390;

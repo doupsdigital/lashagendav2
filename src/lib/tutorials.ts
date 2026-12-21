@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios' | 'bloqueios' | 'aprovar' | 'divulgar-link' | 'instalar-avisos' | 'agendar-cliente' | 'concluir-falta';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -94,6 +94,15 @@ export const TUTORIALS: Tutorial[] = [
     description: 'Colocar na Agenda um horário marcado pelo WhatsApp ou no estúdio, até para cliente nova.',
     seconds: 39,
     steps: 7,
+    doLabel: 'Abrir minha Agenda',
+    doHref: (slug) => `/app/${slug}/agenda`,
+  },
+  {
+    key: 'concluir-falta',
+    title: 'Concluir atendimento ou marcar falta',
+    description: 'Marcar que a cliente veio (com o valor recebido) ou que faltou, e desfazer um engano.',
+    seconds: 43,
+    steps: 6,
     doLabel: 'Abrir minha Agenda',
     doHref: (slug) => `/app/${slug}/agenda`,
   },
