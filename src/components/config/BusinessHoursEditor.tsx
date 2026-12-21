@@ -18,11 +18,11 @@ const LUNCH_START = '12:00';
 const LUNCH_END = '13:00';
 
 /** Faixa na tela: `key` só identifica a linha no React (não vai pro banco). */
-interface RangeState extends TimeRange {
+export interface RangeState extends TimeRange {
   key: string;
 }
 
-interface DayState {
+export interface DayState {
   open: boolean;
   ranges: RangeState[];
 }
@@ -118,17 +118,66 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
   };
 
   return (
+    <BusinessHoursForm
+      days={days}
+      problems={problems}
+      error={error}
+      saving={saving}
+      saved={saved}
+      onToggleDay={(weekday, open) => updateDay(weekday, { open })}
+      onRangeChange={updateRange}
+      onRemoveRange={removeRange}
+      onAddRange={addRange}
+      onAddLunch={addLunchBreak}
+      onSave={handleSave}
+    />
+  );
+};
+
+export interface BusinessHoursFormProps {
+  days: DayState[];
+  /** Problema de cada dia (faixas inválidas), ou null. */
+  problems: (string | null)[];
+  error: string | null;
+  saving: boolean;
+  saved: boolean;
+  onToggleDay: (weekday: number, open: boolean) => void;
+  onRangeChange: (weekday: number, key: string, patch: Partial<TimeRange>) => void;
+  onRemoveRange: (weekday: number, key: string) => void;
+  onAddRange: (weekday: number) => void;
+  onAddLunch: (weekday: number) => void;
+  onSave: () => void;
+}
+
+/** A tela dos horários, sem estado nem gravação (2026-12-21): o
+ *  `BusinessHoursEditor` controla e salva; o tutorial "Horários de
+ *  atendimento" usa esta mesma tela com dados de exemplo. */
+export function BusinessHoursForm({
+  days,
+  problems,
+  error,
+  saving,
+  saved,
+  onToggleDay,
+  onRangeChange,
+  onRemoveRange,
+  onAddRange,
+  onAddLunch,
+  onSave,
+}: BusinessHoursFormProps) {
+  const hasProblem = problems.some(Boolean);
+  return (
     <div className="flex flex-col gap-2.5">
       {days.map((day, weekday) => {
         const single = day.ranges.length === 1 ? day.ranges[0] : null;
         const canAddLunch = Boolean(single && single.start_time < LUNCH_START && single.end_time > LUNCH_END);
         return (
-          <div key={weekday} className="rounded-xl border border-linen bg-cream/50 p-3">
+          <div key={weekday} data-weekday={weekday} className="rounded-xl border border-linen bg-cream/50 p-3">
             <label className="flex items-center gap-2.5 text-[15px] font-bold text-ink">
               <input
                 type="checkbox"
                 checked={day.open}
-                onChange={(e) => updateDay(weekday, { open: e.target.checked })}
+                onChange={(e) => onToggleDay(weekday, e.target.checked)}
                 className="w-5 h-5 shrink-0 accent-rose-600"
               />
               {WEEKDAY_LABELS[weekday]}
@@ -141,7 +190,7 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
                       type="time"
                       aria-label={`${WEEKDAY_LABELS[weekday]}: início`}
                       value={range.start_time}
-                      onChange={(e) => updateRange(weekday, range.key, { start_time: e.target.value })}
+                      onChange={(e) => onRangeChange(weekday, range.key, { start_time: e.target.value })}
                       className="h-11 min-w-0 flex-1 rounded-lg bg-surface border border-linen px-2 text-[15px] text-ink"
                     />
                     <span className="shrink-0 text-sm text-ink-faint">até</span>
@@ -149,14 +198,14 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
                       type="time"
                       aria-label={`${WEEKDAY_LABELS[weekday]}: fim`}
                       value={range.end_time}
-                      onChange={(e) => updateRange(weekday, range.key, { end_time: e.target.value })}
+                      onChange={(e) => onRangeChange(weekday, range.key, { end_time: e.target.value })}
                       className="h-11 min-w-0 flex-1 rounded-lg bg-surface border border-linen px-2 text-[15px] text-ink"
                     />
                     {day.ranges.length > 1 && (
                       <button
                         type="button"
                         aria-label="Remover faixa"
-                        onClick={() => removeRange(weekday, range.key)}
+                        onClick={() => onRemoveRange(weekday, range.key)}
                         className="shrink-0 w-9 h-9 rounded-lg border border-linen bg-surface text-ink-faint flex items-center justify-center"
                       >
                         <X className="w-4 h-4" />
@@ -171,7 +220,8 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
                   {canAddLunch && (
                     <button
                       type="button"
-                      onClick={() => addLunchBreak(weekday)}
+                      data-action="lunch"
+                      onClick={() => onAddLunch(weekday)}
                       className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-rose-200 bg-rose-50 text-[13px] font-semibold text-rose-700"
                     >
                       <Utensils className="w-3.5 h-3.5" />
@@ -181,7 +231,7 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
                   {day.ranges.length < MAX_RANGES_PER_DAY && (
                     <button
                       type="button"
-                      onClick={() => addRange(weekday)}
+                      onClick={() => onAddRange(weekday)}
                       className="inline-flex items-center gap-1.5 h-9 px-3 rounded-full border border-linen bg-surface text-[13px] font-semibold text-ink-soft"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -202,7 +252,8 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
 
       <button
         type="button"
-        onClick={handleSave}
+        data-action="save-hours"
+        onClick={onSave}
         disabled={saving || hasProblem}
         className="mt-1 h-12 rounded-xl bg-rose-600 text-white text-[15px] font-bold disabled:opacity-50 flex items-center justify-center gap-2"
       >
@@ -210,4 +261,4 @@ export const BusinessHoursEditor: React.FC<BusinessHoursEditorProps> = ({ slug, 
       </button>
     </div>
   );
-};
+}

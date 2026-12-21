@@ -6,7 +6,7 @@
  *  o tutorial dela — o visual acompanha sozinho, mas o roteiro (o que é tocado,
  *  em que ordem) pode precisar de ajuste. */
 
-export type TutorialKey = 'editar-servico' | 'adicionar-servico';
+export type TutorialKey = 'editar-servico' | 'adicionar-servico' | 'horarios';
 
 export interface Tutorial {
   key: TutorialKey;
@@ -39,6 +39,15 @@ export const TUTORIALS: Tutorial[] = [
     steps: 7,
     doLabel: 'Abrir meu catálogo',
     doHref: (slug) => `/app/${slug}/catalogo`,
+  },
+  {
+    key: 'horarios',
+    title: 'Horários de atendimento',
+    description: 'Escolher os dias e horários em que você atende, com pausa para o almoço.',
+    seconds: 32,
+    steps: 5,
+    doLabel: 'Ajustar meus horários',
+    doHref: (slug) => `/app/${slug}/config#horarios`,
   },
 ];
 
