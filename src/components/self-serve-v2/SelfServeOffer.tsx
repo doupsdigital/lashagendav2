@@ -1,9 +1,8 @@
 'use client';
 
-import React, { useRef } from 'react';
+import React from 'react';
 import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE } from '@/lib/pricing';
 import { firstName, formatHoursMinutes, useRemaining, type CaktoPlanKey, type FunnelPreview } from './funnel';
-import { useOpeningPlans } from './useOpeningPlans';
 
 interface SelfServeOfferProps {
   preview: FunnelPreview | null;
@@ -29,11 +28,8 @@ const ANNUAL_SAVINGS = CAKTO_MENSAL_PRICE * 12 - CAKTO_ANUAL_PRICE;
  *  esquerda no computador) e o Anual logo abaixo — pedido da dona. Personalizada quando já existe prévia (nome + tempo restante). */
 export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout }) => {
   const remaining = useRemaining(preview?.expiresAt, 30_000);
-  const gridRef = useRef<HTMLDivElement>(null);
-  const annualRef = useRef<HTMLDivElement>(null);
-  const monthlyRef = useRef<HTMLDivElement>(null);
-  // Planos que se abrem com a rolagem (2026-12-15, só nesta cópia).
-  useOpeningPlans(gridRef, monthlyRef, annualRef); // Mensal é o primeiro cartão
+  // Os planos que se abriam com a rolagem saíram em 2026-12-21 (pedido da
+  // dona: não ficou bom no celular). Os cartões ficam parados no lugar.
   const [annualWhole, annualCents] = brl(CAKTO_ANUAL_PRICE).split(',');
   const [monthlyWhole, monthlyCents] = brl(CAKTO_MENSAL_PRICE).split(',');
 
@@ -61,9 +57,9 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
           )}
         </div>
 
-        <div ref={gridRef} className="lp-pricing-tier-grid lp-ss-tier-grid lpv2-plans">
+        <div className="lp-pricing-tier-grid lp-ss-tier-grid lpv2-plans">
           {/* Mensal */}
-          <div ref={monthlyRef} className="lp-pricing-tier-card">
+          <div className="lp-pricing-tier-card">
             <div className="lp-tier-badge lp-tier-badge--basic">🔁 MENSAL</div>
             <h3 className="lp-tier-title">Mensal no cartão ou Pix</h3>
             <div className="lp-tier-price-box">
@@ -90,7 +86,7 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
           </div>
 
           {/* Anual — destaque */}
-          <div ref={annualRef} className="lp-pricing-tier-card lp-pricing-tier-card--vip">
+          <div className="lp-pricing-tier-card lp-pricing-tier-card--vip">
             <div className="lp-tier-badge lp-tier-badge--vip">⭐ MAIS VANTAJOSO</div>
             <h3 className="lp-tier-title">Anual no Pix</h3>
             <div className="lp-tier-price-box">

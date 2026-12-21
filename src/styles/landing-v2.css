@@ -383,19 +383,8 @@
   transform-style: preserve-3d;
 }
 
-/* 8. Planos que se abrem (2026-12-15) — `useOpeningPlans.ts` escreve o
-   transform dos dois cartões conforme a rolagem; aqui só a ordem de
-   empilhamento: o primeiro cartão (desde 2026-12-15, o Mensal) sempre por
-   cima do segundo enquanto estão sobrepostos. Os dois cartões não usam mais o `data-reveal` nesta
-   cópia, para o fade não brigar com o movimento. */
-.lpv2 .lpv2-plans[data-motion] .lp-pricing-tier-card {
-  will-change: transform;
-}
-
-.lpv2 .lpv2-plans .lp-pricing-tier-card:first-child {
-  position: relative;
-  z-index: 2;
-}
+/* 8. (Planos que se abriam com a rolagem — removidos em 2026-12-21, pedido
+   da dona: não ficou bom no celular.) */
 
 /* 9. Cena de uma dobra inteira (2026-12-15), `ConversationScene.tsx`:
    "E chega de combinar horário no WhatsApp" (`data-part="chat"`). A cena
@@ -2229,5 +2218,793 @@
       rgba(250, 248, 245, 0.62) 55%,
       rgba(250, 248, 245, 0.25) 100%
     );
+  }
+}
+
+/* 19. "Mudar preço ou foto? Leva segundos." (2026-12-21, pedido da dona) —
+   `EditTour.tsx`, logo depois do gerador, nas duas versões. Uma dobra
+   inteira com um celular maior que o da seção do App (mesma moldura) e a
+   edição de um serviço em loop de 14 s. Telas desenhadas aqui, copiando
+   cores e medidas do editor (`visual-editor.css`) e do mosaico do catálogo
+   (`catalog-theme.css`), em pixels de design 390×844.
+   Linha do tempo (% de 14 s):
+     7,1%  toque em "Editar"            10,7–14,3%  sobe a janela
+     16,4% toque no nome  18–20,6% nome selecionado  21,4–30% digita o novo
+     32,9% toque no preço 35–36,3% selecionado       37,1–41,4% digita 170
+     45%   toque na foto  47,1–50% foto nova
+     54,3% "Salvar Alterações"  56,4–59,3% janela desce  59,3–62,1% cartão muda
+     64,3% "SALVAR"  66,4–75,7% "Catálogo salvo!"
+     75,7–79,3% vira o catálogo da cliente; 79,3–94% brilho no cartão
+     96–99,5% apaga, e o loop recomeça do editor.
+   Só roda com `data-run` (aparelho quase todo na tela; nunca com "reduzir
+   movimento"); `data-paused` segura tudo quando ele sai. */
+.lpv2 .lpv2-edit {
+  display: flex;
+  flex-direction: column;
+  height: max(100vh, 40rem);
+  height: max(100svh, 40rem);
+  padding-block: 2rem 5.5rem;
+  background: var(--lp-accent-light);
+}
+
+.lpv2 .lpv2-edit-grid {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.lpv2 .lpv2-edit-head {
+  text-align: center;
+}
+
+.lpv2 .lpv2-edit .lpv2-edit-title {
+  font-size: clamp(1.95rem, 8vw, 3.4rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  text-align: center;
+  color: var(--lp-text);
+}
+
+.lpv2 .lpv2-edit-head p {
+  margin-top: 0.6rem;
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: var(--lp-muted);
+}
+
+.lpv2 .lpv2-edit-phone {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+
+.lpv2 .lpv2-tour-frame.lpv2-edit-frame {
+  width: min(23.5rem, 88vw, calc((100svh - 17rem) * 402 / 856));
+}
+
+@supports (container-type: size) {
+  .lpv2 .lpv2-edit-phone {
+    container-type: size;
+  }
+
+  .lpv2 .lpv2-tour-frame.lpv2-edit-frame {
+    width: min(23.5rem, 100cqw, 100cqh * 402 / 856);
+  }
+}
+
+@media (min-width: 900px) {
+  .lpv2 .lpv2-edit {
+    padding-block: 3.5rem;
+  }
+}
+
+/* A tela de design, encolhida pelo `scale` que o componente calcula. */
+.lpv2 .lpv2-ed {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 390px;
+  height: 844px;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.lpv2 .lpv2-ed-screen {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  padding-top: 54px;
+  background: #f2cad5;
+  color: #24141a;
+  font-family: 'Jost', system-ui, sans-serif;
+  text-align: left;
+  line-height: 1.3;
+}
+
+.lpv2 .lpv2-ed-status,
+.lpv2 .lpv2-ed-client {
+  position: absolute;
+  z-index: 6;
+  top: 62px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 100px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-ed-status {
+  right: 14px;
+  background: rgba(18, 14, 13, 0.92);
+  border: 1px solid rgba(229, 169, 184, 0.35);
+  color: #f5ede6;
+}
+
+.lpv2 .lpv2-ed-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #4ade80;
+}
+
+.lpv2 .lpv2-ed-client {
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffffff;
+  color: #a93259;
+  box-shadow: 0 6px 18px rgba(120, 30, 60, 0.18);
+  opacity: 0;
+}
+
+/* Cabeçalho da seção de serviços do catálogo (`.secao-catalogo__header`,
+   `.etiqueta`, `.layout-pill`, `.filtro-chip`, `.mosaico__contador` de
+   `catalog-theme.css`, tema Rosé), trocado em 2026-12-21 a pedido da dona
+   (o "Studio Bella" em outra fonte não parecia o produto). */
+.lpv2 .lpv2-ed-header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 38px 16px 0;
+  text-align: center;
+}
+
+.lpv2 .lpv2-ed-etq {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.lpv2 .lpv2-ed-etq-text {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #a93259;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-ed-chip--on {
+  border-color: #a93259;
+  background: #a93259;
+  box-shadow: 0 4px 14px rgba(169, 50, 89, 0.35);
+  color: #ffffff;
+}
+
+.lpv2 .lpv2-ed .lpv2-ed-title {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: normal;
+  color: #24141a;
+}
+
+.lpv2 .lpv2-ed-title em {
+  font-style: italic;
+  color: #a93259;
+}
+
+.lpv2 .lpv2-ed-sub {
+  display: grid;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #553d46;
+}
+
+.lpv2 .lpv2-ed-sub > span {
+  grid-area: 1 / 1;
+}
+
+.lpv2 .lpv2-ed .lpv2-ed-client-sub {
+  opacity: 0;
+}
+
+.lpv2 .lpv2-ed-chips {
+  display: flex;
+  gap: 8px;
+  overflow: hidden;
+  padding: 24px 16px 12px;
+}
+
+.lpv2 .lpv2-ed-chip {
+  flex: none;
+  padding: 8px 16px;
+  border: 1px solid rgba(169, 50, 89, 0.2);
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(70, 25, 40, 0.04);
+  color: #6e5a62;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-ed-count {
+  display: block;
+  margin: 0 20px 16px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a93259;
+}
+
+.lpv2 .lpv2-ed-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0 16px;
+}
+
+.lpv2 .lpv2-ed-tile {
+  position: relative;
+  height: 214px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 14px;
+  background: #24141a;
+  box-shadow: 0 8px 24px rgba(70, 25, 40, 0.12);
+}
+
+.lpv2 .lpv2-ed-tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lpv2 .lpv2-ed-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(36, 20, 26, 0.88) 100%);
+}
+
+/* Brilho no cartão editado, na vista da cliente. */
+.lpv2 .lpv2-ed-target::after {
+  content: '';
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px #ffe3a3, inset 0 0 22px rgba(255, 227, 163, 0.55);
+  opacity: 0;
+}
+
+.lpv2 .lpv2-ed-tile-body {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 12px;
+}
+
+.lpv2 .lpv2-ed-cat {
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #f6cfdb;
+}
+
+.lpv2 .lpv2-ed-tile-body b {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.12;
+  color: #ffffff;
+}
+
+.lpv2 .lpv2-ed-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  font-size: 12px;
+}
+
+.lpv2 .lpv2-ed-meta em {
+  font-style: normal;
+  font-weight: 700;
+  color: #f6cfdb;
+}
+
+.lpv2 .lpv2-ed-meta small {
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #f6cfdb;
+}
+
+/* Antes e depois no mesmo lugar (um por cima do outro). */
+.lpv2 .lpv2-ed-swap {
+  display: inline-grid;
+}
+
+.lpv2 .lpv2-ed-swap > * {
+  grid-area: 1 / 1;
+}
+
+.lpv2 .lpv2-ed .lpv2-ed-new {
+  opacity: 0;
+}
+
+/* Barra "Editar / excluir" de cada cartão, no modo edição. */
+.lpv2 .lpv2-ed-bar {
+  position: absolute;
+  z-index: 4;
+  top: 10px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px;
+  border-radius: 100px;
+  background: rgba(20, 16, 15, 0.92);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-ed-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* Barra de baixo do editor. */
+.lpv2 .lpv2-ed-bottom {
+  position: absolute;
+  z-index: 6;
+  left: 12px;
+  right: 12px;
+  bottom: 22px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  border: 1px solid rgba(229, 169, 184, 0.35);
+  border-radius: 100px;
+  background: rgba(20, 16, 15, 0.95);
+}
+
+.lpv2 .lpv2-ed-round {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  font-size: 15px;
+}
+
+.lpv2 .lpv2-ed-save {
+  position: relative;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  border-radius: 100px;
+  background: linear-gradient(135deg, #c04b6b 0%, #d96583 100%);
+  box-shadow: 0 4px 14px rgba(192, 75, 107, 0.5);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.lpv2 .lpv2-ed-toast {
+  position: absolute;
+  z-index: 7;
+  left: 50%;
+  bottom: 96px;
+  padding: 11px 20px;
+  border-radius: 100px;
+  background: #24141a;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(36, 20, 26, 0.35);
+  opacity: 0;
+  transform: translate(-50%, 10px);
+}
+
+/* Janela de edição (cópia do `ProcedureModal`). */
+.lpv2 .lpv2-ed-dim {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  background: rgba(20, 10, 15, 0.45);
+  opacity: 0;
+}
+
+.lpv2 .lpv2-ed-sheet {
+  position: absolute;
+  z-index: 21;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 560px;
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px 26px;
+  border-top: 4px solid #c04b6b;
+  border-radius: 28px 28px 0 0;
+  background: #fff8f9;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.4);
+  transform: translateY(105%);
+}
+
+.lpv2 .lpv2-ed-banner {
+  margin: 0 -20px;
+  padding: 20px 20px 16px;
+  border-radius: 24px 24px 0 0;
+  background: linear-gradient(135deg, #a93259 0%, #c4426e 100%);
+  color: #ffffff;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 21px;
+  font-style: italic;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.lpv2 .lpv2-ed-form {
+  display: flex;
+  flex-direction: column;
+  padding-top: 18px;
+}
+
+.lpv2 .lpv2-ed-label {
+  margin: 16px 0 7px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #b03e5e;
+}
+
+.lpv2 .lpv2-ed-label:first-child {
+  margin-top: 0;
+}
+
+.lpv2 .lpv2-ed-input {
+  position: relative;
+  height: 50px;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+  padding: 0 14px;
+  border: 1.5px solid #f2bdc9;
+  border-radius: 14px;
+  background: #fff0f3;
+  color: #2b141b;
+  font-size: 17px;
+}
+
+.lpv2 .lpv2-ed-input > span:not(.lpv2-ed-tap) {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-ed-sel {
+  padding: 1px 2px;
+  border-radius: 3px;
+}
+
+.lpv2 .lpv2-ed-type {
+  clip-path: inset(0 100% 0 0);
+}
+
+.lpv2 .lpv2-ed-photo-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.lpv2 .lpv2-ed-thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  flex-shrink: 0;
+}
+
+.lpv2 .lpv2-ed-thumb-in {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border: 2px dashed #f2bdc9;
+  border-radius: 14px;
+  background: #fff0f3;
+}
+
+.lpv2 .lpv2-ed-thumb-in img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lpv2 .lpv2-ed-hint {
+  font-size: 14px;
+  color: #86636f;
+}
+
+.lpv2 .lpv2-ed-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: auto;
+}
+
+.lpv2 .lpv2-ed-cancel,
+.lpv2 .lpv2-ed-confirm {
+  position: relative;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 100px;
+  font-size: 16px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-ed-cancel {
+  flex: 1;
+  background: #f4e6e9;
+  color: #6b4c55;
+}
+
+.lpv2 .lpv2-ed-confirm {
+  flex: 1.4;
+  background: linear-gradient(135deg, #d85b7c 0%, #c04b6b 100%);
+  box-shadow: 0 6px 18px rgba(192, 75, 107, 0.4);
+  color: #ffffff;
+}
+
+/* O "dedo": um círculo que aparece e se abre no ponto tocado. */
+.lpv2 .lpv2-ed-tap {
+  position: absolute;
+  z-index: 5;
+  top: 50%;
+  left: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 4px rgba(192, 75, 107, 0.35);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* ---- A cena (só com `data-run`) ---- */
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-screen { animation: lpv2-ed-fade 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--1 { animation: lpv2-ed-tap1 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--2 { animation: lpv2-ed-tap2 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--3 { animation: lpv2-ed-tap3 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--4 { animation: lpv2-ed-tap4 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--5 { animation: lpv2-ed-tap5 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tap--6 { animation: lpv2-ed-tap6 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-dim { animation: lpv2-ed-dim 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-sheet { animation: lpv2-ed-sheet 14s cubic-bezier(0.22, 1, 0.36, 1) infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name { animation: lpv2-ed-focus1 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price { animation: lpv2-ed-focus2 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name .lpv2-ed-sel { animation: lpv2-ed-sel1 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name .lpv2-ed-type { animation: lpv2-ed-type1 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price .lpv2-ed-sel { animation: lpv2-ed-sel2 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price .lpv2-ed-type { animation: lpv2-ed-type2 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-banner .lpv2-ed-old { animation: lpv2-ed-ban-old 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-banner .lpv2-ed-new { animation: lpv2-ed-ban-new 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-thumb .lpv2-ed-new { animation: lpv2-ed-photo 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tile .lpv2-ed-new { animation: lpv2-ed-tile-new 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-tile .lpv2-ed-old { animation: lpv2-ed-tile-old 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-toast { animation: lpv2-ed-toast 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-editui { animation: lpv2-ed-editui 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] :is(.lpv2-ed-client, .lpv2-ed-client-sub) { animation: lpv2-ed-client 14s linear infinite both; }
+.lpv2 .lpv2-ed[data-run] .lpv2-ed-target::after { animation: lpv2-ed-glow 14s linear infinite both; }
+
+/* Fora da tela, a cena espera (`!important`: as regras acima usam o atalho
+   `animation`, que volta o play-state para `running`). */
+.lpv2 .lpv2-ed[data-paused] *,
+.lpv2 .lpv2-ed[data-paused] *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes lpv2-ed-fade {
+  0% { opacity: 0; }
+  2.5%, 96% { opacity: 1; }
+  99.5%, 100% { opacity: 0; }
+}
+
+@keyframes lpv2-ed-tap1 {
+  0%, 7.1% { opacity: 0; transform: scale(0.4); }
+  8% { opacity: 1; }
+  10.7%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes lpv2-ed-tap2 {
+  0%, 16.4% { opacity: 0; transform: scale(0.4); }
+  17.3% { opacity: 1; }
+  20%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes lpv2-ed-tap3 {
+  0%, 32.9% { opacity: 0; transform: scale(0.4); }
+  33.8% { opacity: 1; }
+  36.5%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes lpv2-ed-tap4 {
+  0%, 45% { opacity: 0; transform: scale(0.4); }
+  45.9% { opacity: 1; }
+  48.6%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes lpv2-ed-tap5 {
+  0%, 54.3% { opacity: 0; transform: scale(0.4); }
+  55.2% { opacity: 1; }
+  57.9%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes lpv2-ed-tap6 {
+  0%, 64.3% { opacity: 0; transform: scale(0.4); }
+  65.2% { opacity: 1; }
+  67.9%, 100% { opacity: 0; transform: scale(1.5); }
+}
+
+@keyframes lpv2-ed-dim {
+  0%, 10.7% { opacity: 0; }
+  14.3%, 56.4% { opacity: 1; }
+  59.3%, 100% { opacity: 0; }
+}
+
+@keyframes lpv2-ed-sheet {
+  0%, 10.7% { transform: translateY(105%); }
+  14.3%, 56.4% { transform: none; }
+  59.3%, 100% { transform: translateY(105%); }
+}
+
+@keyframes lpv2-ed-focus1 {
+  0%, 16.4% { border-color: #f2bdc9; box-shadow: none; }
+  17%, 31% { border-color: #c04b6b; box-shadow: 0 0 0 3px rgba(192, 75, 107, 0.18); }
+  32%, 100% { border-color: #f2bdc9; box-shadow: none; }
+}
+
+@keyframes lpv2-ed-focus2 {
+  0%, 32.9% { border-color: #f2bdc9; box-shadow: none; }
+  33.5%, 42% { border-color: #c04b6b; box-shadow: 0 0 0 3px rgba(192, 75, 107, 0.18); }
+  43%, 100% { border-color: #f2bdc9; box-shadow: none; }
+}
+
+@keyframes lpv2-ed-sel1 {
+  0%, 17.9% { opacity: 1; background: transparent; }
+  18%, 20.6% { opacity: 1; background: rgba(192, 75, 107, 0.28); }
+  20.7%, 100% { opacity: 0; background: transparent; }
+}
+
+@keyframes lpv2-ed-type1 {
+  0%, 21.4% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(18, end); }
+  30%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes lpv2-ed-sel2 {
+  0%, 34.9% { opacity: 1; background: transparent; }
+  35%, 36.3% { opacity: 1; background: rgba(192, 75, 107, 0.28); }
+  36.4%, 100% { opacity: 0; background: transparent; }
+}
+
+@keyframes lpv2-ed-type2 {
+  0%, 37.1% { clip-path: inset(0 100% 0 0); animation-timing-function: steps(3, end); }
+  41.4%, 100% { clip-path: inset(0 0 0 0); }
+}
+
+@keyframes lpv2-ed-ban-old {
+  0%, 30% { opacity: 1; }
+  31%, 100% { opacity: 0; }
+}
+
+@keyframes lpv2-ed-ban-new {
+  0%, 30% { opacity: 0; }
+  31%, 100% { opacity: 1; }
+}
+
+@keyframes lpv2-ed-photo {
+  0%, 47.1% { opacity: 0; }
+  50%, 100% { opacity: 1; }
+}
+
+@keyframes lpv2-ed-tile-new {
+  0%, 59.3% { opacity: 0; }
+  62.1%, 100% { opacity: 1; }
+}
+
+@keyframes lpv2-ed-tile-old {
+  0%, 59.3% { opacity: 1; }
+  62.1%, 100% { opacity: 0; }
+}
+
+@keyframes lpv2-ed-toast {
+  0%, 66.4% { opacity: 0; transform: translate(-50%, 10px); }
+  68%, 74% { opacity: 1; transform: translate(-50%, 0); }
+  75.7%, 100% { opacity: 0; transform: translate(-50%, 0); }
+}
+
+@keyframes lpv2-ed-editui {
+  0%, 75.7% { opacity: 1; }
+  79.3%, 100% { opacity: 0; }
+}
+
+@keyframes lpv2-ed-client {
+  0%, 75.7% { opacity: 0; }
+  79.3%, 100% { opacity: 1; }
+}
+
+@keyframes lpv2-ed-glow {
+  0%, 79.3% { opacity: 0; }
+  82% { opacity: 1; }
+  86% { opacity: 0.35; }
+  90%, 100% { opacity: 1; }
+}
+
+/* "Reduzir movimento": parado no resultado (o catálogo já editado). */
+@media (prefers-reduced-motion: reduce) {
+  .lpv2 .lpv2-ed .lpv2-ed-tile .lpv2-ed-new,
+  .lpv2 .lpv2-ed .lpv2-ed-client,
+  .lpv2 .lpv2-ed .lpv2-ed-client-sub,
+  .lpv2 .lpv2-ed .lpv2-ed-target::after {
+    opacity: 1;
+  }
+
+  .lpv2 .lpv2-ed .lpv2-ed-tile .lpv2-ed-old,
+  .lpv2 .lpv2-ed .lpv2-ed-editui {
+    opacity: 0;
   }
 }
