@@ -16,6 +16,7 @@ import { ManualBookingScene } from './scenes/ManualBookingScene';
 import { CompleteNoShowScene } from './scenes/CompleteNoShowScene';
 import { RescheduleCancelScene } from './scenes/RescheduleCancelScene';
 import { BookingRulesScene } from './scenes/BookingRulesScene';
+import { ClientSheetScene } from './scenes/ClientSheetScene';
 import '@/styles/tutorials.css';
 
 /** O que cada cena recebe do player. */
@@ -48,6 +49,7 @@ const SCENES: Record<TutorialKey, React.ComponentType<SceneProps>> = {
   'concluir-falta': CompleteNoShowScene,
   'remarcar-cancelar': RescheduleCancelScene,
   regras: BookingRulesScene,
+  ficha: ClientSheetScene,
 };
 
 const DESIGN_W = 390;

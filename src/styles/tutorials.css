@@ -335,3 +335,11 @@
 .tut-app .max-h-\[90vh\] {
   max-height: 711px !important;
 }
+
+/* Botão "Salvar" que fica grudado acima do menu de baixo do app (ficha da
+   cliente): no tutorial não há menu de baixo, então ele vai para a borda.
+   O `sticky` conta a partir do respiro de baixo do `.tut-scroll` (140px),
+   por isso o valor negativo: 12px acima da borda da tela. */
+.tut-app .tut-scroll [data-sticky-save] {
+  bottom: -128px !important;
+}
