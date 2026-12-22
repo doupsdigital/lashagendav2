@@ -1025,3 +1025,10 @@ html[data-lp-theme='luxury'] .lpv2 .lp-ss-link-open {
 html[data-lp-theme='luxury'] .lpv2 .lp-ss-offer-timer {
   color: var(--lux-gold-soft);
 }
+
+/* Preço de lançamento no cartão Mensal (2026-12-22). */
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-launch-box {
+  background: #7f1d1d;
+  border-color: #b94a4a;
+  color: #ffe9e4;
+}
