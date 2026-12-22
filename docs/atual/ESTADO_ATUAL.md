@@ -471,15 +471,16 @@ Web Push.
       Quando subir: trocar `src/lib/pricing.ts` junto com a Cakto e rever a faixa (`cards.tsx`).
       Não usar R$ 39,90, que é o preço do Pro. **Na análise:** entrou no mesmo dia da prévia
       editável; separar pelo horário do merge.
-- [ ] **Prévia sem a tela "Informações importantes" (2026-12-22, ok da dona no local; vai ao ar no merge da PR)**:
+- [x] **Prévia sem a tela "Informações importantes" (no ar; merge em 22/12 às 12:16, commit `420759e`)**:
       a prévia grátis mostra só capa, serviços e contato. Os itens continuam no banco e aparecem
       quando ela ativa; editor e catálogos pagos não mudam (`CatalogLayout.tsx`, `!previewMode`).
       Junto: no Luxury, a transição "Criando seu catálogo…", a janela de editar serviço e o aviso
       "Deixe com a sua cara" seguem o tema (`.lm-preview-luxury` em `visual-editor.css`).
 - [ ] **Faixa "Não é sistema de salão" na landing (2026-12-22, na `desenv`, dona testando no
       celular)**: logo depois do topo, em `/lash` e `/lashc`. "É pra você, Lash Designer que
-      atende sozinha", com título letra a letra (`SoloStatement.tsx`). Sem o leque de cílios:
-      a dona não gosta dele.
+      atende sozinha", com título letra a letra (`SoloStatement.tsx`) e a foto do Mega
+      Volume desfocada atrás do texto (`public/landing/olho-fundo.webp`). Sem o leque de
+      cílios: a dona não gosta dele.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.

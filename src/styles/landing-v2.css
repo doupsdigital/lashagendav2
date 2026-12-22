@@ -3232,21 +3232,48 @@
 /* "Não é sistema de salão" (2026-12-22, `SoloStatement.tsx`). Tudo visível
    por padrão; `data-motion` esconde e `data-on` (na tela) anima. */
 .lpv2 .lpv2-solo {
-  --solo-ink: #a33a5c;
-  --solo-shine: #f3a6bf;
-  --solo-glow: rgba(200, 75, 114, 0.17);
+  --solo-ink: #8c1f45;
+  --solo-shine: #e88aa9;
+  --solo-tint: #fce8ed;
+  --solo-photo: 0.34;
   position: relative;
   overflow: hidden;
-  padding: 52px 0 68px;
+  padding: 92px 0 100px;
   text-align: center;
-  background: radial-gradient(ellipse 85% 60% at 50% 48%, var(--solo-glow), transparent 72%);
+  background: var(--solo-tint);
+}
+
+/* Em cima e embaixo, a cor da página cobre a foto aos poucos (`::after`).
+   Não usar `mask-image` aqui: a borda falhava em 1px e virava uma linha no
+   Luxury. Os lados já vêm transparentes no arquivo. A força dela atrás do texto é `--solo-photo`. */
+.lpv2 .lpv2-solo-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+}
+
+.lpv2 .lpv2-solo-bg::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+  background: linear-gradient(to bottom, var(--lp-bg) 4px, transparent 18%, transparent 82%, var(--lp-bg) calc(100% - 4px));
+}
+
+.lpv2 .lpv2-solo-bg img {
+  display: block;
+  width: max(122vw, 30rem);
+  max-width: 46rem;
+  height: auto;
+  opacity: var(--solo-photo);
 }
 
 .lpv2 .lpv2-solo-not {
   margin: 0 0 18px;
   font-size: clamp(1.05rem, 4.6vw, 1.35rem);
-  font-weight: 500;
-  color: var(--lp-muted);
+  font-weight: 600;
+  color: var(--lp-text);
 }
 
 .lpv2 .lpv2-solo-not span {
@@ -3328,7 +3355,7 @@
   margin: 30px 0 0;
   font-size: clamp(1rem, 4.2vw, 1.2rem);
   line-height: 1.55;
-  color: var(--lp-muted);
+  color: var(--lp-text);
 }
 
 .lpv2 .lpv2-solo-sub strong {
@@ -3337,7 +3364,7 @@
 }
 
 /* Esperando entrar na tela */
-.lpv2 .lpv2-solo[data-motion]:not([data-on]) :is(.lpv2-solo-not, .lpv2-solo-l, .lpv2-solo-sub) {
+.lpv2 .lpv2-solo[data-motion]:not([data-on]) :is(.lpv2-solo-bg img, .lpv2-solo-not, .lpv2-solo-l, .lpv2-solo-sub) {
   opacity: 0;
 }
 
@@ -3346,6 +3373,10 @@
 }
 
 /* Na tela */
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-bg img {
+  animation: lpv2-solo-photo 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .lpv2 .lpv2-solo[data-on] .lpv2-solo-not {
   animation: lpv2-solo-fade 0.5s 0.1s ease-out both;
 }
@@ -3374,6 +3405,10 @@
 
 .lpv2 .lpv2-solo[data-on] .lpv2-solo-sub {
   animation: lpv2-solo-fade 0.6s 1.7s ease-out both;
+}
+
+@keyframes lpv2-solo-photo {
+  from { opacity: 0; transform: scale(1.12); }
 }
 
 @keyframes lpv2-solo-fade {

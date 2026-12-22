@@ -1037,5 +1037,11 @@ html[data-lp-theme='luxury'] .lpv2 .lp-ss-launch-box {
 html[data-lp-theme='luxury'] .lpv2 .lpv2-solo {
   --solo-ink: var(--lux-gold-2);
   --solo-shine: #fff3e2;
-  --solo-glow: rgba(201, 163, 137, 0.2);
+  --solo-tint: var(--lux-bg);
+  --solo-photo: 0.5;
+}
+/* Sem linha nem degrau de cor entre a faixa e as técnicas. */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-solo + .lpv2-tech {
+  border-top: 0;
+  background: linear-gradient(to bottom, var(--lux-bg) 0%, #1d1713 28%, var(--lux-bg) 100%);
 }

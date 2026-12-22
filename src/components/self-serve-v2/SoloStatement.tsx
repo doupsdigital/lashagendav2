@@ -7,7 +7,7 @@ const HIGHLIGHT = 'sozinha';
 
 /** "Não é sistema de salão" (2026-12-22, pedido da dona): para quem é o app,
  *  logo depois do topo, nas duas versões. Quando entra na tela, uma vez só:
- *  "sistema de salão" é riscado, o título sobe letra a letra e "sozinha"
+ *  a foto do olho acende, "sistema de salão" é riscado, o título sobe letra a letra e "sozinha"
  *  ganha um brilho e um traço embaixo.
  *  Sem JS (ou com "reduzir movimento") fica tudo visível e parado: só o
  *  `data-motion`, posto pelo script, esconde. */
@@ -24,7 +24,7 @@ export function SoloStatement() {
         el.setAttribute('data-on', '');
         observer.disconnect();
       },
-      { threshold: 0.4 }
+      { threshold: 0.3 }
     );
     observer.observe(el);
     return () => observer.disconnect();
@@ -47,6 +47,12 @@ export function SoloStatement() {
 
   return (
     <section ref={ref} className="lpv2-solo">
+      {/* Foto do Mega Volume atrás do texto, já desfocada no arquivo (leve no
+          celular: sem `filter` no CSS). */}
+      <div className="lpv2-solo-bg" aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/landing/olho-fundo.webp" alt="" width={640} height={780} loading="lazy" decoding="async" />
+      </div>
       <div className="lp-container">
         <p className="lpv2-solo-not">
           Não é <span>sistema de salão</span>
