@@ -87,7 +87,7 @@ export function PreviewCatalogClient({ data, previewMode, canEdit = false }: Pre
         }}
       />
       {showInvite && !editing && procedures.length > 0 && (
-        <div className="lm-preview-invite">
+        <div className={`lm-preview-invite${themeVariant === 'luxury' ? ' lm-preview-invite--luxury' : ''}`}>
           {/* Abre direto o 1º serviço: rolar até a lista de dentro do iframe
               faria a página de vendas rolar junto. */}
           <button type="button" className="lm-preview-invite__main" onClick={() => openEditor(procedures[0])}>
@@ -98,7 +98,7 @@ export function PreviewCatalogClient({ data, previewMode, canEdit = false }: Pre
           </button>
         </div>
       )}
-      {editing && <PreviewServiceModal service={editing} onClose={() => setEditing(null)} onSaved={handleSaved} />}
+      {editing && <PreviewServiceModal service={editing} theme={themeVariant} onClose={() => setEditing(null)} onSaved={handleSaved} />}
       {toast && (
         <div className="lm-inline-toast-overlay" role="status">
           <div className="lm-inline-toast">✅ Salvo no seu catálogo!</div>

@@ -1506,3 +1506,88 @@ body[data-theme="luxury"] .lm-cover-edit-btn,
   right: 10px !important;
   transform: none !important;
 }
+
+/* Tema Luxury da prévia (2026-12-22): só a janela de editar serviço e o aviso
+   do topo. O editor das assinantes não usa estas classes e segue igual. */
+.lm-preview-invite--luxury {
+  background: #e3c3ab;
+  color: #1c1411;
+}
+
+.lm-preview-luxury .lm-modal-card {
+  background: #1a1411 !important;
+  border-top-color: #c9a389 !important;
+  color: #f3efe9 !important;
+  color-scheme: dark;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.6) !important;
+}
+
+.lm-preview-luxury .lm-modal-title--banner {
+  background: linear-gradient(135deg, #2b201a 0%, #3d2d24 100%) !important;
+  color: #f0d9c8 !important;
+}
+
+.lm-preview-luxury .lm-form-group label {
+  color: #d9b69d !important;
+}
+
+.lm-preview-luxury .lm-form-group input:not([type="file"]),
+.lm-preview-luxury .lm-form-select {
+  background: #271e19 !important;
+  border-color: rgba(201, 163, 137, 0.4) !important;
+  color: #f3efe9 !important;
+}
+
+.lm-preview-luxury .lm-form-group input:not([type="file"]):focus,
+.lm-preview-luxury .lm-form-select:focus {
+  background: #30251f !important;
+  border-color: #d9b69d !important;
+  box-shadow: 0 0 0 3px rgba(201, 163, 137, 0.2) !important;
+}
+
+.lm-preview-luxury .lm-form-group input::placeholder {
+  color: rgba(243, 239, 233, 0.6) !important;
+}
+
+.lm-preview-luxury .lm-variation {
+  background: #211915 !important;
+  border-color: rgba(201, 163, 137, 0.3) !important;
+}
+
+.lm-preview-luxury .lm-switch-row__label {
+  color: #f3efe9 !important;
+}
+
+.lm-preview-luxury .lm-switch-row__hint {
+  color: rgba(243, 239, 233, 0.72) !important;
+}
+
+.lm-preview-luxury .lm-switch {
+  background: #4a3b32 !important;
+}
+
+.lm-preview-luxury .lm-switch-row.is-on .lm-switch {
+  background: #c9a389 !important;
+}
+
+.lm-preview-luxury .lm-modal-actions {
+  background: #1a1411 !important;
+  box-shadow: 0 -8px 12px -6px rgba(0, 0, 0, 0.5) !important;
+}
+
+.lm-preview-luxury .lm-modal-btn-cancel,
+.lm-preview-luxury .lm-modal-btn-cancel:hover {
+  background: #33281f !important;
+  color: #e9dcd1 !important;
+}
+
+.lm-preview-luxury .lm-modal-btn-confirm,
+.lm-preview-luxury .lm-modal-btn-confirm:hover {
+  background: linear-gradient(135deg, #ecd3c0 0%, #c9a389 100%) !important;
+  color: #1c1411 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4) !important;
+}
+
+.lm-preview-luxury .lm-preview-edit-error {
+  color: #ff9c8a;
+}

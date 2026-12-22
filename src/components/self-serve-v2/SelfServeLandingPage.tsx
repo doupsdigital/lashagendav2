@@ -464,6 +464,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
       </div>
 
       <CreatingOverlay
+        theme={lpTheme}
         open={creating}
         displayUrl={creatingUrl}
         ready={Boolean(preview && loadedSlug === preview.slug)}

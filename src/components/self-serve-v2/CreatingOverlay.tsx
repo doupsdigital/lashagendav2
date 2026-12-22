@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import { LashFan } from './LashFan';
+import type { LandingTheme } from './LandingThemeToggle';
 
 interface CreatingOverlayProps {
   open: boolean;
@@ -11,6 +12,8 @@ interface CreatingOverlayProps {
   /** true quando a API já respondeu e o menu já carregou — o último passo
    *  só fica "pronto" depois disso. */
   ready: boolean;
+  /** Tema da página, o mesmo em que a prévia dela nasce. */
+  theme: LandingTheme;
   /** Chamado uma vez, quando os 3 passos ficam ✓. */
   onDone: () => void;
 }
@@ -21,7 +24,7 @@ const STEP_MS = 900;
  *  que vão ganhando ✓ em sequência. Dura no mínimo ~3s mesmo que a API
  *  responda antes (sensação de que algo foi feito sob medida), e o último
  *  passo espera o menu dela realmente carregar. */
-export const CreatingOverlay: React.FC<CreatingOverlayProps> = ({ open, displayUrl, ready, onDone }) => {
+export const CreatingOverlay: React.FC<CreatingOverlayProps> = ({ open, displayUrl, ready, theme, onDone }) => {
   const [step, setStep] = useState(0);
 
   useEffect(() => {
@@ -47,7 +50,7 @@ export const CreatingOverlay: React.FC<CreatingOverlayProps> = ({ open, displayU
     }
   }, [open, step, onDone]);
 
-  const steps = [`Reservando ${displayUrl}`, 'Montando seus serviços de lash', 'Aplicando o tema Rosé'];
+  const steps = [`Reservando ${displayUrl}`, 'Montando seus serviços de lash', `Aplicando o tema ${theme === 'luxury' ? 'Luxury' : 'Rosé'}`];
 
   return (
     <div className={`lp-ss-creating${open ? ' is-open' : ''}`} role="status" aria-live="polite" aria-hidden={!open}>

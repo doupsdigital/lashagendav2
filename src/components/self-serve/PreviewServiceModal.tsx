@@ -1,12 +1,14 @@
 'use client';
 
 import React, { useState } from 'react';
-import type { ProcedureItem } from '@/types/catalog';
+import type { ProcedureItem, ThemeVariant } from '@/types/catalog';
 import { PREVIEW_TITLE_MAX, cleanPreviewEdit, type PreviewServiceEdit } from '@/lib/preview-edit';
 import { DurationSelect, SwitchRow, inputToPrice, priceToInput } from '@/components/catalog/modals/ProcedureModal';
 
 interface PreviewServiceModalProps {
   service: ProcedureItem;
+  /** Tema do catálogo na tela: a janela segue as mesmas cores. */
+  theme: ThemeVariant;
   onClose: () => void;
   onSaved: (edit: PreviewServiceEdit) => void;
 }
@@ -15,7 +17,7 @@ interface PreviewServiceModalProps {
  *  `ProcedureModal` das assinantes, com os mesmos campos visuais. Só o que
  *  deixa o catálogo com a cara dela em segundos: nome, preço, duração e
  *  mostrar/esconder. Fotos ficam para a segunda parte. */
-export function PreviewServiceModal({ service, onClose, onSaved }: PreviewServiceModalProps) {
+export function PreviewServiceModal({ service, theme, onClose, onSaved }: PreviewServiceModalProps) {
   const [form, setForm] = useState(service);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -52,7 +54,7 @@ export function PreviewServiceModal({ service, onClose, onSaved }: PreviewServic
     setForm((prev) => ({ ...prev, variations: (prev.variations || []).map((v) => (v.id === id ? { ...v, ...patch } : v)) }));
 
   return (
-    <div className="lm-modal-overlay" role="dialog" aria-modal="true" aria-label={`Editar ${service.title}`}>
+    <div className={`lm-modal-overlay${theme === 'luxury' ? ' lm-preview-luxury' : ''}`} role="dialog" aria-modal="true" aria-label={`Editar ${service.title}`}>
       <div className="lm-modal-card lm-modal-card--procedure">
         <h3 className="lm-modal-title lm-modal-title--banner">✏️ Editar serviço</h3>
         <div className="lm-modal-scroll-wrap">
