@@ -2,6 +2,7 @@
 @import '../styles/catalog-theme.css';
 @import '../styles/landing-lpb.css';
 @import '../styles/landing-selfserve.css';
+@import '../styles/app-luxury.css';
 
 @tailwind base;
 @tailwind components;
@@ -9,6 +10,25 @@
 
 
 :root {
+  /* Cores do app da profissional (Rosé), em "R G B" para o Tailwind aceitar
+     transparência (bg-linen/40). Antes estavam fixas no tailwind.config.js. */
+  --app-rose-50: 253 248 249;
+  --app-rose-100: 249 238 241;
+  --app-rose-200: 243 218 225;
+  --app-rose-300: 232 184 199;
+  --app-rose-400: 216 139 162;
+  --app-rose-500: 196 104 132;
+  --app-rose-600: 176 78 108;
+  --app-rose-700: 146 60 86;
+  --app-rose-800: 121 52 72;
+  --app-rose-900: 102 48 64;
+  --app-rose-950: 60 22 34;
+  --app-cream: 243 245 248;
+  --app-surface: 255 255 255;
+  --app-linen: 231 233 238;
+  --app-ink: 44 24 16;
+  --app-ink-soft: 107 93 83;
+  --app-ink-faint: 168 153 140;
 
   --foreground-rgb: 0, 0, 0;
   --background-start-rgb: 253, 248, 249;

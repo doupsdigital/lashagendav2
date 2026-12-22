@@ -47,6 +47,7 @@ export default async function ConfigPage({ params }: ConfigPageProps) {
           scheduleBlocks={scheduleBlocks}
           bookingEnabled={order.has_paid_access}
           agendaPaused={order.agenda_paused}
+          appTheme={order.app_theme}
           authUserId={order.auth_user_id}
           business={business}
           bookingRules={bookingRules}

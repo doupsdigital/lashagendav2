@@ -12,6 +12,8 @@ import { AppPostHogTracker } from '@/components/app-shell/AppPostHogTracker';
 import { LapsedBanner } from '@/components/billing/LapsedBanner';
 import { AppMenuProvider } from '@/components/app-shell/AppSideMenu';
 import { ProfessionalLoginForm } from '@/components/auth/ProfessionalLoginForm';
+import { AppThemeSync } from '@/components/app-shell/AppThemeSync';
+import { appThemeScript } from '@/lib/app-theme';
 
 interface AppLayoutProps {
   children: React.ReactNode;
@@ -98,6 +100,10 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
 
   return (
     <div className={`pro-app-shell min-h-screen bg-cream text-ink font-body-pro ${showNav ? 'pb-20' : ''}`}>
+      {/* Tema do app (Configurações → Aparência do app): aplicado antes da
+       *  tela aparecer, para não piscar no Rosé. */}
+      <script dangerouslySetInnerHTML={{ __html: appThemeScript(studio?.app_theme ?? 'rose') }} />
+      <AppThemeSync theme={studio?.app_theme ?? 'rose'} />
       <ServiceWorkerRegister />
       <Suspense fallback={null}>
         <OrientationLock />

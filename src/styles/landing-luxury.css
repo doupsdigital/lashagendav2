@@ -1,0 +1,1014 @@
+/* ==========================================================================
+   LANDING V2 — TEMA LUXURY (teste da dona, 2026-12-22)
+   ==========================================================================
+   A página de venda nasce Rosé (as regras de landing-lpb/selfserve/v2, que
+   NÃO mudam). Este arquivo é uma camada por cima, que só vale quando o
+   <html> tem `data-lp-theme="luxury"` (botão Rosé/Luxury do topo,
+   `LandingThemeToggle.tsx`). Paleta igual à do tema Luxury do catálogo
+   (`catalog-theme.css`): quase preto quente, marfim e champanhe.
+   Para remover o teste: apagar este arquivo, o import em
+   SelfServeLandingPage e o botão. */
+
+html[data-lp-theme='luxury'] {
+  background: #0f0c0b;
+}
+
+html[data-lp-theme='luxury'] .lpv2 {
+  --lux-bg: #0f0c0b;
+  --lux-bg-2: #14100e;
+  --lux-card: #1a1512;
+  --lux-card-2: #221b17;
+  --lux-line: rgba(201, 163, 137, 0.22);
+  --lux-gold: #c9a389;
+  --lux-gold-2: #dfa87a;
+  --lux-gold-soft: #e8c9a8;
+  --lux-gold-grad: linear-gradient(135deg, #c9a389 0%, #dfa87a 100%);
+  --lux-on-gold: #1a120e;
+  --lux-text: #f3efe9;
+  --lux-muted: #b9ada3;
+
+  --lp-bg: var(--lux-bg);
+  --lp-bg-subtle: var(--lux-card);
+  --lp-card: var(--lux-card);
+  --lp-border: var(--lux-line);
+  --lp-accent: var(--lux-gold);
+  --lp-accent-light: var(--lux-card);
+  --lp-accent-dark: #b8916f;
+  --lp-text: var(--lux-text);
+  --lp-muted: var(--lux-muted);
+}
+
+/* ---------- Botões ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-btn--primary {
+  background: var(--lux-gold-grad);
+  color: var(--lux-on-gold);
+  animation-name: lp-lux-cta-pulse;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-btn--primary:hover {
+  box-shadow: 0 14px 40px rgba(201, 163, 137, 0.4);
+}
+/* Botões de plano mantêm o pulso deles (verde/dourado). */
+html[data-lp-theme='luxury'] .lpv2 .lp-btn--primary.lp-tier-cta-pulse {
+  animation-name: lp-lux-gold-pulse;
+}
+@keyframes lp-lux-cta-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(201, 163, 137, 0.28); }
+  50% { transform: scale(1.025); box-shadow: 0 12px 34px rgba(201, 163, 137, 0.45), 0 0 15px rgba(223, 168, 122, 0.3); }
+}
+@keyframes lp-lux-gold-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45), 0 0 0 rgba(223, 168, 122, 0); }
+  50% { transform: scale(1.03); box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5), 0 0 24px rgba(223, 168, 122, 0.55); }
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-btn-ghost {
+  background: transparent;
+  border-color: rgba(201, 163, 137, 0.45);
+  color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-btn-ghost:hover {
+  background: var(--lux-card);
+  border-color: var(--lux-gold);
+}
+
+/* ---------- Faixa do topo ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-top-bar {
+  background: var(--lux-bg-2);
+  border-bottom: 1px solid rgba(201, 163, 137, 0.3);
+  box-shadow: 0 3px 14px rgba(0, 0, 0, 0.5);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-announcement-text,
+html[data-lp-theme='luxury'] .lpv2 .lp-announcement-text strong {
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-announcement-text strong {
+  color: var(--lux-gold-2);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-topbar-avatar {
+  border-color: var(--lux-gold);
+}
+
+/* ---------- Hero ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-hero-niche-ribbon {
+  background: var(--lux-gold-grad);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-hero-brand-h1 {
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-hero-tagline {
+  color: var(--lux-muted);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-text-gradient {
+  color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-text-wine,
+html[data-lp-theme='luxury'] .lpv2 .lp-pain-reinforce-highlight {
+  color: var(--lux-gold-soft);
+}
+html[data-lp-theme='luxury'] .lpv2 :is(.lp-hero-brand-h1, .lp-hero-title, .lp-hero-tagline) {
+  text-shadow: 0 0 4px rgba(15, 12, 11, 0.95), 0 0 12px rgba(15, 12, 11, 0.8);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-lphoto--hero::after {
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 12, 11, 0.8) 0%,
+    rgba(15, 12, 11, 0.62) 55%,
+    rgba(15, 12, 11, 0.25) 100%
+  );
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-lphoto-in::after {
+  background: radial-gradient(ellipse 60% 55% at 42% 55%, rgba(201, 163, 137, 0.4), transparent 75%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-hero-subtitle-lead::before {
+  background: radial-gradient(ellipse at center, rgba(201, 163, 137, 0.45) 0%, rgba(201, 163, 137, 0.12) 55%, rgba(201, 163, 137, 0) 78%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-flip-front {
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- Técnicas (cards com foto) ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tech {
+  background: linear-gradient(160deg, #1d1713 0%, var(--lux-bg) 100%);
+  border-top: 1px solid var(--lux-line);
+  border-bottom: 1px solid var(--lux-line);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tech .lpv2-rhl {
+  color: var(--lux-gold-2);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tech-head p {
+  color: var(--lux-muted);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-track article {
+  background: var(--lux-card);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-track-cta {
+  background: var(--lux-gold-grad);
+  color: var(--lux-on-gold);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-track button:focus-visible {
+  outline-color: var(--lux-gold);
+}
+
+/* ---------- Cena da conversa ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-scene,
+html[data-lp-theme='luxury'] .lpv2 .lpv2-scene-shade {
+  background: #0a0807;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-scene-veil {
+  background: radial-gradient(rgba(10, 8, 7, 0.84), rgba(10, 8, 7, 0.68) 45%, rgba(10, 8, 7, 0.12) 90%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-scene-hl {
+  color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-chat p {
+  background: var(--lux-card-2);
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-chat p[data-from='you'] {
+  background: var(--lux-gold-grad);
+  color: var(--lux-on-gold);
+}
+
+/* ---------- Tour do app (fundo e abas; o celular é da parte 2) ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tour {
+  background: var(--lux-bg-2);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-rhl--mark::before {
+  background: rgba(201, 163, 137, 0.22);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tabs button {
+  border-color: var(--lux-line);
+  background: var(--lux-card);
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tabs button[aria-selected='true'] {
+  background: var(--lux-gold-grad);
+  border-color: var(--lux-gold);
+  color: var(--lux-on-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tabs i {
+  background: rgba(26, 18, 14, 0.55);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tour-frame {
+  box-shadow:
+    0 0 0 1.5px #4a4448,
+    0 0 0 2.5px #1c1a1b,
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 26px 60px -18px rgba(0, 0, 0, 0.8),
+    0 0 40px rgba(201, 163, 137, 0.12);
+}
+@media (min-width: 900px) {
+  html[data-lp-theme='luxury'] .lpv2 .lpv2-tabs button {
+    border-color: transparent;
+    border-top-color: var(--lux-line);
+    background: none;
+    color: var(--lux-muted);
+  }
+  html[data-lp-theme='luxury'] .lpv2 .lpv2-tabs button:hover,
+  html[data-lp-theme='luxury'] .lpv2 .lpv2-tabs button[aria-selected='true'] {
+    background: none;
+    color: var(--lux-text);
+  }
+  html[data-lp-theme='luxury'] .lpv2 .lpv2-tabs i {
+    background: var(--lux-gold);
+  }
+}
+
+/* ---------- Gerador da prévia ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-gen {
+  background: #0a0807;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card {
+  background: var(--lux-card);
+  border-color: var(--lux-line);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark,
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark.lp-ss-gen-card--ready {
+  background: linear-gradient(160deg, #221b17 0%, #14100e 100%);
+  border: 1px solid rgba(201, 163, 137, 0.35);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.6), 0 0 40px rgba(201, 163, 137, 0.08);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark .lp-ss-gen-kicker,
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark .lp-ss-gen-title em {
+  color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark .lp-ss-field input {
+  background: var(--lux-bg);
+  border-color: rgba(201, 163, 137, 0.4);
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-field input::placeholder {
+  color: rgba(243, 239, 233, 0.4);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark .lp-ss-field input:focus {
+  border-color: var(--lux-gold);
+  box-shadow: 0 0 0 4px rgba(201, 163, 137, 0.22);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark .lp-btn--primary {
+  color: var(--lux-on-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark .lp-ss-btn-ghost {
+  background: transparent;
+  border-color: rgba(201, 163, 137, 0.5);
+  color: var(--lux-gold);
+  box-shadow: none;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-gen-card--dark .lp-ss-btn-ghost:hover {
+  background: var(--lux-card-2);
+  border-color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-link-pill {
+  background: var(--lux-card-2);
+  border-color: var(--lux-line);
+  color: var(--lux-gold-soft);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-cover {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-cover::after {
+  background: linear-gradient(90deg, rgba(10, 8, 7, 0.82) 0%, rgba(10, 8, 7, 0.48) 55%, rgba(10, 8, 7, 0.1) 100%);
+}
+
+/* ---------- Editor (fundo e legendas; o celular é da parte 2) ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edit {
+  background: var(--lux-bg-2);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap-dot {
+  background: rgba(201, 163, 137, 0.6);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap-box {
+  border-color: rgba(201, 163, 137, 0.2);
+  background: var(--lux-card);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap-num {
+  background: var(--lux-gold-grad);
+  color: var(--lux-on-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap[data-run] .lpv2-edcap-box { animation-name: lpv2-lux-edcap-pulse; }
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--1 { animation-name: lpv2-lux-edcap-dot1; }
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--2 { animation-name: lpv2-lux-edcap-dot2; }
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--3 { animation-name: lpv2-lux-edcap-dot3; }
+html[data-lp-theme='luxury'] .lpv2 .lpv2-edcap[data-run] .lpv2-edcap-dot--4 { animation-name: lpv2-lux-edcap-dot4; }
+
+/* Cópias de `lpv2-edcap-*` (landing-v2.css), mesmos tempos, cor champanhe. */
+@keyframes lpv2-lux-edcap-pulse {
+  0%, 2.5%, 6.5%, 15%, 19%, 42.5%, 46.5%, 52.5%, 56.5%, 75.7%, 79.7%, 100% {
+    transform: scale(1); border-color: rgba(201, 163, 137, 0.2); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  3.7%, 16.2%, 43.7%, 53.7%, 76.9% {
+    transform: scale(1.05); border-color: #dfa87a; box-shadow: 0 0 0 4px rgba(223, 168, 122, 0.35);
+  }
+}
+@keyframes lpv2-lux-edcap-dot1 {
+  0%, 2.5% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+  3.5%, 15% { width: 22px; background: #dfa87a; }
+  16%, 98.5% { width: 8px; background: rgba(201, 163, 137, 0.6); }
+  100% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+}
+@keyframes lpv2-lux-edcap-dot2 {
+  0%, 15% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+  16%, 42.5% { width: 22px; background: #dfa87a; }
+  43.5%, 98.5% { width: 8px; background: rgba(201, 163, 137, 0.6); }
+  100% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+}
+@keyframes lpv2-lux-edcap-dot3 {
+  0%, 42.5% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+  43.5%, 52.5% { width: 22px; background: #dfa87a; }
+  53.5%, 98.5% { width: 8px; background: rgba(201, 163, 137, 0.6); }
+  100% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+}
+@keyframes lpv2-lux-edcap-dot4 {
+  0%, 52.5% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+  53.5%, 75.7% { width: 22px; background: #dfa87a; }
+  76.7%, 98.5% { width: 8px; background: rgba(201, 163, 137, 0.6); }
+  100% { width: 8px; background: rgba(201, 163, 137, 0.22); }
+}
+
+/* ---------- Planos ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-section {
+  background: linear-gradient(160deg, #1d1713 0%, var(--lux-bg) 100%);
+  border-top: 1px solid var(--lux-line);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-section::before {
+  background: radial-gradient(circle, rgba(201, 163, 137, 0.16) 0%, transparent 70%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-header-title .lp-section-title {
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-offer-kicker {
+  background: var(--lux-card-2);
+  color: var(--lux-gold-soft);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-tier-card {
+  background: var(--lux-card);
+  border-color: var(--lux-line);
+  box-shadow: 0 10px 35px rgba(0, 0, 0, 0.45);
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-tier-card--vip {
+  border: 2px solid var(--lux-gold);
+  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55), 0 0 36px rgba(201, 163, 137, 0.18);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-title {
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-badge--basic {
+  background: var(--lux-card-2);
+  border-color: var(--lux-line);
+  color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-badge--vip {
+  background: var(--lux-gold-grad);
+  color: var(--lux-on-gold);
+  box-shadow: 0 4px 14px rgba(201, 163, 137, 0.3);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-price-box {
+  background: var(--lux-card-2);
+  border-color: var(--lux-line);
+  box-shadow: none;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-price-main {
+  color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-price-sub {
+  color: var(--lux-muted);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-tier-card--vip .lp-tier-price-box {
+  background: var(--lux-gold-grad);
+  border-color: transparent;
+  box-shadow: 0 8px 24px rgba(201, 163, 137, 0.25);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-tier-card--vip .lp-tier-price-main {
+  color: var(--lux-on-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-pricing-tier-card--vip .lp-tier-price-sub {
+  background: rgba(26, 18, 14, 0.14);
+  color: var(--lux-on-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-bullets li {
+  color: rgba(243, 239, 233, 0.88);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-tier-bullets li svg {
+  color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-cancel-box,
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-savings {
+  background: rgba(16, 185, 129, 0.1);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-cancel-box {
+  border-color: rgba(52, 211, 153, 0.55);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-cancel-box strong,
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-savings {
+  color: #6ee7b7;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-cancel-box span {
+  color: #a7f3d0;
+}
+
+/* Garantia: cartão escuro com borda e letras douradas. */
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-guarantee {
+  background: linear-gradient(135deg, #241b10 0%, #1a140c 60%, #2a2012 100%);
+  border-color: #c99a3a;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5), 0 0 30px rgba(224, 180, 76, 0.12), inset 0 1px 0 rgba(255, 230, 170, 0.12);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-guarantee::after {
+  background: linear-gradient(115deg, transparent 0%, rgba(255, 230, 170, 0.18) 50%, transparent 100%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-guarantee-kicker {
+  color: #e0b44c;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-guarantee-title,
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-guarantee-text strong {
+  color: #f3dfa8;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-guarantee-text {
+  color: rgba(243, 230, 200, 0.82);
+}
+
+/* ---------- Dúvidas ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-faq-header-band {
+  background: var(--lux-bg-2);
+  border-top: 1px solid var(--lux-line);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-faq-item,
+html[data-lp-theme='luxury'] .lpv2 .lp-faq-item.is-open {
+  background: var(--lux-card);
+  box-shadow: none;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-faq-item:hover {
+  border-color: rgba(201, 163, 137, 0.45);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-faq-item.is-open .lp-faq-icon {
+  color: var(--lux-on-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-faq-answer-inner p {
+  color: var(--lux-muted);
+}
+
+/* ---------- Rodapé ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-site-footer {
+  background: #0a0807;
+  border-top-color: var(--lux-line);
+  color: var(--lux-muted);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-footer-logo {
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-footer-tagline,
+html[data-lp-theme='luxury'] .lpv2 .lp-footer-copy {
+  color: var(--lux-muted);
+}
+
+/* ---------- Barra fixa, "Criando…" e janela da prévia ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-sticky {
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.6);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-creating {
+  background: radial-gradient(circle at 50% 30%, #2a211b 0%, #0a0807 72%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-creating-card {
+  color: var(--lux-text);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-creating-check {
+  border-color: rgba(201, 163, 137, 0.55);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-creating-steps li.is-active .lp-ss-creating-check {
+  border-color: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-creating-steps li.is-done .lp-ss-creating-check {
+  background: var(--lux-gold);
+  border-color: var(--lux-gold);
+  color: var(--lux-on-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-creating-fan .lpv2-fan {
+  fill: var(--lux-gold);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-overlay {
+  background: rgba(5, 4, 3, 0.88);
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-close {
+  background: var(--lux-card-2);
+  color: var(--lux-text);
+}
+
+/* ---------- Medalhão Rosé / Luxury (sobre a fita do canto) ---------- */
+.lpv2 .lpv2-medal {
+  --medal-size: 50px;
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 3;
+  padding: 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  perspective: 500px;
+  transform: rotate(14deg);
+  -webkit-tap-highlight-color: transparent;
+}
+.lpv2 .lpv2-medal:focus-visible {
+  outline: 2px solid #c84b72;
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+.lpv2 .lpv2-medal-flip {
+  position: relative;
+  display: block;
+  width: calc(var(--medal-size) + 16px);
+  height: calc(var(--medal-size) + 20px);
+  transform-style: preserve-3d;
+}
+.lpv2 .lpv2-medal-flip.is-spinning {
+  animation: lpv2-medal-spin 0.9s cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+@keyframes lpv2-medal-spin {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+.lpv2 .lpv2-medal-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.lpv2 .lpv2-medal-face--back {
+  transform: rotateY(180deg);
+}
+.lpv2 .lpv2-medal-coin {
+  display: grid;
+  place-items: center;
+  width: var(--medal-size);
+  height: var(--medal-size);
+  border-radius: 999px;
+}
+.lpv2 .lpv2-medal-coin svg {
+  width: 64%;
+  height: 64%;
+  filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.3));
+}
+.lpv2 .lpv2-medal-label {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+/* Rosé: moeda clara com aro rosa. */
+.lpv2 .lpv2-medal-face.is-rose .lpv2-medal-coin {
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #fdf0f4 55%, #f6d2de 100%);
+  box-shadow:
+    0 0 0 2px #ffffff,
+    0 0 0 3.5px #c84b72,
+    0 8px 18px rgba(120, 30, 60, 0.35),
+    inset 0 -3px 6px rgba(200, 75, 114, 0.18);
+}
+.lpv2 .lpv2-medal-face.is-rose .lpv2-medal-label {
+  background: #ffffff;
+  color: #a33a5c;
+  box-shadow: 0 2px 8px rgba(120, 30, 60, 0.25);
+}
+/* Luxury: moeda escura com aro dourado. */
+.lpv2 .lpv2-medal-face.is-luxury .lpv2-medal-coin {
+  background: radial-gradient(circle at 32% 28%, #3a2e26 0%, #1a1512 60%, #0f0c0b 100%);
+  box-shadow:
+    0 0 0 2px #0f0c0b,
+    0 0 0 3.5px #dfa87a,
+    0 8px 18px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(223, 168, 122, 0.35),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.5);
+}
+.lpv2 .lpv2-medal-face.is-luxury .lpv2-medal-label {
+  background: #14100e;
+  color: #e8c9a8;
+  box-shadow: 0 0 0 1px rgba(201, 163, 137, 0.6), 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 900px) {
+  .lpv2 .lpv2-medal {
+    --medal-size: 44px;
+    top: 12px;
+    right: 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpv2 .lpv2-medal-flip.is-spinning { animation: none; }
+}
+
+/* Dica "Clique" com a mãozinha apontando para o medalhão (2026-12-22):
+   mostra que ele é um botão. Fica sempre; some durante o giro e entra de
+   novo depois. À esquerda do medalhão, na altura dele. */
+.lpv2 .lpv2-medal-hint {
+  position: absolute;
+  top: 34px;
+  right: 94px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: none;
+  opacity: 0;
+  animation: lpv2-hint-in 0.5s ease 0.5s forwards;
+}
+.lpv2 .lpv2-medal-hint-text {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+.lpv2 .lpv2-medal-hint-hand {
+  width: 24px;
+  height: 24px;
+  transform: rotate(90deg);
+  animation: lpv2-hint-poke 1.1s ease-in-out 1s infinite;
+}
+.lpv2 .lpv2-medal-hint.is-rose .lpv2-medal-hint-text {
+  background: #ffffff;
+  color: #a33a5c;
+  box-shadow: 0 2px 10px rgba(120, 30, 60, 0.25);
+}
+.lpv2 .lpv2-medal-hint.is-rose .lpv2-medal-hint-hand {
+  color: #a33a5c;
+  fill: #ffffff;
+  filter: drop-shadow(0 2px 4px rgba(120, 30, 60, 0.35));
+}
+/* Luxury: clara (champanhe e marfim) para aparecer no fundo escuro. */
+.lpv2 .lpv2-medal-hint.is-luxury .lpv2-medal-hint-text {
+  background: linear-gradient(135deg, #f3e2c8 0%, #dfa87a 100%);
+  color: #1a120e;
+  box-shadow: 0 2px 12px rgba(223, 168, 122, 0.45);
+}
+.lpv2 .lpv2-medal-hint.is-luxury .lpv2-medal-hint-hand {
+  color: #f3e2c8;
+  fill: #fff8ee;
+  stroke: #b8916f;
+  filter: drop-shadow(0 0 6px rgba(243, 226, 200, 0.55));
+}
+@keyframes lpv2-hint-in {
+  from { opacity: 0; transform: translateX(-8px); }
+  to { opacity: 1; transform: none; }
+}
+/* "Cutucar": a mão vai até o medalhão e volta, crescendo um pouco. */
+@keyframes lpv2-hint-poke {
+  0%, 100% { transform: rotate(90deg) translateY(0) scale(1); }
+  45% { transform: rotate(90deg) translateY(-6px) scale(1.15); }
+  60% { transform: rotate(90deg) translateY(-6px) scale(1.05); }
+}
+@media (max-width: 900px) {
+  .lpv2 .lpv2-medal-hint {
+    top: 22px;
+    right: 76px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpv2 .lpv2-medal-hint { animation: none; opacity: 1; }
+  .lpv2 .lpv2-medal-hint-hand { animation: none; }
+}
+
+/* Teste (2026-12-22): fita diagonal do canto escondida, só o medalhão. */
+.lpv2 .lp-hero-niche-ribbon-wrap {
+  display: none;
+}
+
+/* ==========================================================================
+   PARTE 2 — MOCKUPS EM LUXURY (2026-12-22)
+   ========================================================================== */
+
+/* ---------- Celular do topo: tela do catálogo em Luxury ----------
+   Desenhada por cima da tela rosa de `mockup_lash_bom.webp` (mesmo recorte
+   do brilho `.lpv2-flip-shine`: 16%–84% da largura, 3,3%–96,7% da altura).
+   Medidas em "pixels de design" de um celular de 390px de largura, via
+   --u (1/390 da largura da tela), para escalar junto com o mockup. */
+.lpv2 .lpv2-hm {
+  display: none;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm {
+  display: block;
+  position: absolute;
+  z-index: 1;
+  left: 16.1%;
+  right: 16.1%;
+  top: 3.4%;
+  bottom: 3.4%;
+  overflow: hidden;
+  border-radius: 9% / 4.4%;
+  container-type: inline-size;
+  background: #0f0c0b;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-in {
+  --u: calc(100cqw / 390);
+  position: absolute;
+  inset: 0;
+  padding-top: calc(var(--u) * 62);
+  background:
+    radial-gradient(ellipse 80% 40% at 50% 0%, rgba(201, 163, 137, 0.16), transparent 70%),
+    #0f0c0b;
+  color: #f3efe9;
+  font-family: 'Jost', system-ui, sans-serif;
+  text-align: center;
+  line-height: 1.3;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-notch {
+  position: absolute;
+  top: 0;
+  left: 33%;
+  width: 34%;
+  height: calc(var(--u) * 28);
+  border-radius: 0 0 calc(var(--u) * 16) calc(var(--u) * 16);
+  background: #000;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: calc(var(--u) * 8);
+  padding: 0 calc(var(--u) * 16);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-pill {
+  padding: calc(var(--u) * 9) calc(var(--u) * 18);
+  border-radius: 999px;
+  border: 1px solid rgba(201, 163, 137, 0.3);
+  background: rgba(25, 20, 17, 0.9);
+  color: rgba(243, 239, 233, 0.75);
+  font-size: calc(var(--u) * 12);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-pill--on {
+  border-color: transparent;
+  background: linear-gradient(135deg, #c9a389 0%, #dfa87a 100%);
+  color: #1a120e;
+  box-shadow: 0 4px 14px rgba(201, 163, 137, 0.35);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-etq {
+  color: #c9a389;
+  font-size: calc(var(--u) * 10);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-title {
+  margin-top: calc(var(--u) * 16);
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: calc(var(--u) * 34);
+  font-weight: 400;
+  line-height: 1.1;
+  color: #f3efe9;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-title em {
+  font-style: italic;
+  color: #c9a389;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-sub {
+  margin-top: calc(var(--u) * 8);
+  padding: 0 calc(var(--u) * 16);
+  font-size: calc(var(--u) * 13.5);
+  color: rgba(243, 239, 233, 0.7);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-chips {
+  display: flex;
+  gap: calc(var(--u) * 8);
+  overflow: hidden;
+  padding: calc(var(--u) * 20) calc(var(--u) * 16) calc(var(--u) * 12);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-chip {
+  flex: none;
+  padding: calc(var(--u) * 8) calc(var(--u) * 16);
+  border-radius: 999px;
+  border: 1px solid rgba(201, 163, 137, 0.2);
+  background: rgba(25, 20, 17, 0.85);
+  color: rgba(243, 239, 233, 0.7);
+  font-size: calc(var(--u) * 11.5);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-chip--on {
+  border-color: #c9a389;
+  background: #c9a389;
+  color: #0f0c0b;
+  box-shadow: 0 4px 14px rgba(201, 163, 137, 0.35);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-count {
+  display: block;
+  margin: 0 calc(var(--u) * 20) calc(var(--u) * 14);
+  color: #c9a389;
+  font-size: calc(var(--u) * 11);
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-align: left;
+  text-transform: uppercase;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: calc(var(--u) * 12);
+  padding: 0 calc(var(--u) * 16);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-tile {
+  position: relative;
+  height: calc(var(--u) * 250);
+  overflow: hidden;
+  border: 1px solid rgba(201, 163, 137, 0.18);
+  border-radius: calc(var(--u) * 14);
+  background: #191411;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-tile > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.95) contrast(1.04);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(15, 12, 11, 0.3) 0%, transparent 28%, rgba(15, 12, 11, 0.65) 65%, rgba(15, 12, 11, 0.96) 100%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-tile-body {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 3);
+  padding: calc(var(--u) * 12);
+  text-align: left;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-cat {
+  color: #c9a389;
+  font-size: calc(var(--u) * 9);
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-tile-body b {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: calc(var(--u) * 19);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.12;
+  color: #f3efe9;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: calc(var(--u) * 4);
+  font-size: calc(var(--u) * 12);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-meta em {
+  font-style: normal;
+  font-weight: 700;
+  color: #dfa87a;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-hm-meta small {
+  color: rgba(243, 239, 233, 0.75);
+  font-size: calc(var(--u) * 10);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+/* O brilho que passa no mockup fica por cima da tela nova. */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-flip-shine {
+  z-index: 2;
+}
+
+/* ---------- Cena do editor ("Mudar preço ou foto?") ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-screen {
+  background: #0f0c0b;
+  color: #f3efe9;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-status {
+  border-color: rgba(201, 163, 137, 0.4);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-client {
+  background: #1a1512;
+  color: #e8c9a8;
+  box-shadow: 0 0 0 1px rgba(201, 163, 137, 0.4), 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-etq-text,
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-count,
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-title em {
+  color: #c9a389;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed .lpv2-ed-title {
+  color: #f3efe9;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-sub {
+  color: rgba(243, 239, 233, 0.7);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-chip {
+  border-color: rgba(201, 163, 137, 0.2);
+  background: rgba(25, 20, 17, 0.85);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+  color: rgba(243, 239, 233, 0.7);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-chip--on {
+  border-color: #c9a389;
+  background: #c9a389;
+  box-shadow: 0 4px 14px rgba(201, 163, 137, 0.35);
+  color: #0f0c0b;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-tile {
+  border-color: rgba(201, 163, 137, 0.18);
+  background: #191411;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-scrim {
+  background: linear-gradient(180deg, transparent 35%, rgba(15, 12, 11, 0.94) 100%);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-cat,
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-meta small {
+  color: #c9a389;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-meta em {
+  color: #dfa87a;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-bottom {
+  border-color: rgba(201, 163, 137, 0.35);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-save,
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-confirm {
+  background: linear-gradient(135deg, #c9a389 0%, #dfa87a 100%);
+  box-shadow: 0 4px 14px rgba(201, 163, 137, 0.4);
+  color: #1a120e;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-sheet {
+  border-top-color: #c9a389;
+  background: #1a1512;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-banner {
+  background: linear-gradient(135deg, #c9a389 0%, #dfa87a 100%);
+  color: #1a120e;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-label {
+  color: #c9a389;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-input {
+  border-color: rgba(201, 163, 137, 0.35);
+  background: #0f0c0b;
+  color: #f3efe9;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-thumb-in {
+  border-color: rgba(201, 163, 137, 0.45);
+  background: #0f0c0b;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-hint {
+  color: rgba(243, 239, 233, 0.6);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-cancel {
+  background: #2a221d;
+  color: rgba(243, 239, 233, 0.8);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed-tap {
+  box-shadow: 0 0 0 4px rgba(223, 168, 122, 0.45);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name { animation-name: lpv2-lux-ed-focus1; }
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price { animation-name: lpv2-lux-ed-focus2; }
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed[data-run] .lpv2-ed-input--name .lpv2-ed-sel { animation-name: lpv2-lux-ed-sel1; }
+html[data-lp-theme='luxury'] .lpv2 .lpv2-ed[data-run] .lpv2-ed-input--price .lpv2-ed-sel { animation-name: lpv2-lux-ed-sel2; }
+/* Cópias de `lpv2-ed-focus*`/`lpv2-ed-sel*` (landing-v2.css), cor champanhe. */
+@keyframes lpv2-lux-ed-focus1 {
+  0%, 16.4% { border-color: rgba(201, 163, 137, 0.35); box-shadow: none; }
+  17%, 31% { border-color: #dfa87a; box-shadow: 0 0 0 3px rgba(223, 168, 122, 0.2); }
+  32%, 100% { border-color: rgba(201, 163, 137, 0.35); box-shadow: none; }
+}
+@keyframes lpv2-lux-ed-focus2 {
+  0%, 32.9% { border-color: rgba(201, 163, 137, 0.35); box-shadow: none; }
+  33.5%, 42% { border-color: #dfa87a; box-shadow: 0 0 0 3px rgba(223, 168, 122, 0.2); }
+  43%, 100% { border-color: rgba(201, 163, 137, 0.35); box-shadow: none; }
+}
+@keyframes lpv2-lux-ed-sel1 {
+  0%, 17.9% { opacity: 1; background: transparent; }
+  18%, 20.6% { opacity: 1; background: rgba(223, 168, 122, 0.32); }
+  20.7%, 100% { opacity: 0; background: transparent; }
+}
+@keyframes lpv2-lux-ed-sel2 {
+  0%, 34.9% { opacity: 1; background: transparent; }
+  35%, 36.3% { opacity: 1; background: rgba(223, 168, 122, 0.32); }
+  36.4%, 100% { opacity: 0; background: transparent; }
+}
+
+/* ---------- Janela da prévia (o catálogo dela em Luxury) ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-screen,
+html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-scaler,
+html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-scaler iframe {
+  background: #0f0c0b;
+}

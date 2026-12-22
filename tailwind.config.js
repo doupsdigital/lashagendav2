@@ -12,18 +12,20 @@ module.exports = {
         // Paleta do app da profissional = a do StudioMenu (U4, 2026-12-10: a dona
         // trocou a paleta do LashAgenda v1 por esta; ver DECISOES_DE_PRODUTO.md
         // seção 7). Os temas do catálogo público usam catalog-theme.css, não esta escala.
+        // Desde 2026-12-22 as cores do app são variáveis (valores do Rosé em
+        // globals.css; o tema Luxury redefine em styles/app-luxury.css).
         rose: {
-          50: '#fdf8f9',
-          100: '#f9eef1',
-          200: '#f3dae1',
-          300: '#e8b8c7',
-          400: '#d88ba2',
-          500: '#c46884',
-          600: '#b04e6c',
-          700: '#923c56',
-          800: '#793448',
-          900: '#663040',
-          950: '#3c1622',
+          50: 'rgb(var(--app-rose-50) / <alpha-value>)',
+          100: 'rgb(var(--app-rose-100) / <alpha-value>)',
+          200: 'rgb(var(--app-rose-200) / <alpha-value>)',
+          300: 'rgb(var(--app-rose-300) / <alpha-value>)',
+          400: 'rgb(var(--app-rose-400) / <alpha-value>)',
+          500: 'rgb(var(--app-rose-500) / <alpha-value>)',
+          600: 'rgb(var(--app-rose-600) / <alpha-value>)',
+          700: 'rgb(var(--app-rose-700) / <alpha-value>)',
+          800: 'rgb(var(--app-rose-800) / <alpha-value>)',
+          900: 'rgb(var(--app-rose-900) / <alpha-value>)',
+          950: 'rgb(var(--app-rose-950) / <alpha-value>)',
         },
         luxury: {
           gold: '#d4af37',
@@ -35,13 +37,13 @@ module.exports = {
         },
         // Neutros do app da profissional (/app/[slug]) — também do StudioMenu.
         // O nome "cream" ficou por compatibilidade; a cor é um cinza claro.
-        cream: '#F3F5F8',
-        surface: '#FFFFFF',
-        linen: '#E7E9EE',
+        cream: 'rgb(var(--app-cream) / <alpha-value>)',
+        surface: 'rgb(var(--app-surface) / <alpha-value>)',
+        linen: 'rgb(var(--app-linen) / <alpha-value>)',
         ink: {
-          DEFAULT: '#2C1810',
-          soft: '#6B5D53',
-          faint: '#A8998C',
+          DEFAULT: 'rgb(var(--app-ink) / <alpha-value>)',
+          soft: 'rgb(var(--app-ink-soft) / <alpha-value>)',
+          faint: 'rgb(var(--app-ink-faint) / <alpha-value>)',
         },
       },
       fontFamily: {

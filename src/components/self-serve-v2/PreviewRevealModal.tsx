@@ -11,6 +11,8 @@ interface PreviewRevealModalProps {
   /** Avisa quando o menu dela terminou de carregar no iframe (a animação de
    *  criação espera isso antes do último ✓). */
   onLoaded?: () => void;
+  /** Muda quando o tema da prévia foi trocado (Rosé × Luxury): recarrega. */
+  frameKey?: number;
 }
 
 const DESIGN_W = 390;
@@ -40,7 +42,7 @@ const PAD_BOTTOM = 92;
  *
  *  Fica montado assim que existe uma prévia (o iframe carrega por trás da
  *  animação de criação), igual o `MockupModal` faz com a vitrine. */
-export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview, isOpen, onClose, onActivate, onLoaded }) => {
+export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview, isOpen, onClose, onActivate, onLoaded, frameKey = 0 }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.8);
 
@@ -100,7 +102,7 @@ export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview,
         <div className="lp-mockup-modal-screen">
           <div className="lp-mockup-modal-scaler" style={{ transform: `scale(${scale})` }}>
             <iframe
-              key={preview.slug}
+              key={`${preview.slug}-${frameKey}`}
               src={`/c/${preview.slug}?embed=1`}
               title={`Prévia do catálogo de ${preview.name}`}
               onLoad={onLoaded}

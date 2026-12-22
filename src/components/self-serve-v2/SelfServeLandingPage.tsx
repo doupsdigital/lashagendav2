@@ -6,6 +6,7 @@ import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE } from '@/lib/pricing';
 import { SUPPORT_WHATSAPP as WHATSAPP_NUMBER } from '@/lib/support';
 import type { LandingNicheContent } from './landing-content';
 import '@/styles/landing-v2.css';
+import '@/styles/landing-luxury.css';
 import { PreviewGenerator } from './PreviewGenerator';
 import { HeroFlipCard } from './HeroFlipCard';
 import { ChatScene } from './ConversationScene';
@@ -16,6 +17,22 @@ import { CreatingOverlay } from './CreatingOverlay';
 import { PreviewRevealModal } from './PreviewRevealModal';
 import { EditTour } from './EditTour';
 import { SelfServeOffer } from './SelfServeOffer';
+import { LANDING_THEME_EVENT, LandingThemeToggle, getLandingTheme, type LandingTheme } from './LandingThemeToggle';
+
+/** Guarda o tema (Rosé/Luxury) na prévia — a mesma rota do catálogo, que só
+ *  aceita quem criou a prévia e só enquanto é prévia. */
+async function savePreviewTheme(theme: LandingTheme): Promise<boolean> {
+  try {
+    const res = await fetch('/api/preview/style', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ theme }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 import { SelfServeFaq } from './SelfServeFaq';
 import {
   buildCheckoutUrl,
@@ -161,6 +178,27 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
     window.setTimeout(() => document.getElementById('oferta')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }, []);
 
+  // Tema da página (teste Rosé × Luxury, 2026-12-22): a prévia dela abre no
+  // mesmo tema e, se ela trocar depois, a prévia troca junto.
+  const [lpTheme, setLpTheme] = useState<LandingTheme>('rose');
+  const [frameKey, setFrameKey] = useState(0);
+  const syncedThemeRef = useRef<string>('');
+  useEffect(() => {
+    setLpTheme(getLandingTheme());
+    const onChange = (event: Event) => setLpTheme((event as CustomEvent<LandingTheme>).detail);
+    window.addEventListener(LANDING_THEME_EVENT, onChange);
+    return () => window.removeEventListener(LANDING_THEME_EVENT, onChange);
+  }, []);
+  useEffect(() => {
+    if (!preview) return;
+    const key = `${preview.slug}:${lpTheme}`;
+    if (syncedThemeRef.current === key) return;
+    syncedThemeRef.current = key;
+    savePreviewTheme(lpTheme).then((ok) => {
+      if (ok) setFrameKey((k) => k + 1);
+    });
+  }, [preview, lpTheme]);
+
   const handleSubmit = useCallback(async () => {
     const clean = name.trim().replace(/\s+/g, ' ');
     if (clean.replace(/[^\p{L}]/gu, '').length < 2) {
@@ -197,6 +235,9 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         publicUrl: json.publicUrl,
       };
       setCreatingUrl(created.displayUrl);
+      // Já nasce no tema da página (antes do iframe carregar).
+      const theme = getLandingTheme();
+      if (await savePreviewTheme(theme)) syncedThemeRef.current = `${created.slug}:${theme}`;
       setPreview(created); // monta o iframe por trás da animação
       savePreview(created);
       trackFunnel('preview_created', { reused: Boolean(json.reused) });
@@ -265,6 +306,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         {/* 1. HERO — mesma copy da página de Lash de hoje */}
         <section className="lp-hero-section">
           {content.cornerBadge}
+          <LandingThemeToggle />
           <div className="lp-container">
             <div className="lp-hero-grid lp-ss-hero-grid--single">
               <div className="lp-hero-content">
@@ -413,6 +455,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         onClose={() => setRevealOpen(false)}
         onActivate={() => goToOffer('reveal_modal')}
         onLoaded={() => preview && setLoadedSlug(preview.slug)}
+        frameKey={frameKey}
       />
     </div>
   );
