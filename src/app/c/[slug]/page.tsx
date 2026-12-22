@@ -7,6 +7,7 @@ import { Sparkles, ArrowLeft } from 'lucide-react';
 import { headers } from 'next/headers';
 import { PRODUCTION_DOMAIN, usesSubdomainRouting } from '@/lib/public-url';
 import { isPreviewExpired, isPreviewStudio } from '@/lib/studio-access';
+import { getOwnPreview } from '@/lib/preview-owner';
 
 interface CatalogPageProps {
   params: Promise<{
@@ -161,7 +162,8 @@ export default async function CatalogPage({ params, searchParams }: CatalogPageP
     );
   }
 
-  // Prévia nunca entra em modo edição, nem com o token certo na URL.
+  // Prévia nunca entra no editor completo, nem com o token certo na URL. Quem
+  // criou a prévia edita só os serviços, por `/api/preview/service`.
   const isEditAuthorized = !isPreview && Boolean(edit && catalog.edit_token && edit === catalog.edit_token);
 
   // Nunca repassar o edit_token real pro client component — ele nunca é lido no
@@ -172,14 +174,17 @@ export default async function CatalogPage({ params, searchParams }: CatalogPageP
     ? catalogWithoutToken
     : { ...catalogWithoutToken, procedures: catalogWithoutToken.procedures.filter((p) => p.active !== false) };
 
-  // Prévia grátis (2026-11-18): ganha os botões de Tema/Modelo do showroom,
-  // que só trocam a aparência na tela — nada vai pro banco.
+  // Prévia grátis (2026-11-18): ganha os botões de Tema/Modelo do showroom e,
+  // só para quem a criou, a edição dos serviços (2026-12-22) — ela recebe
+  // também os escondidos, para poder mostrar de novo.
   if (isPreview && catalog.preview_expires_at) {
+    const canEdit = (await getOwnPreview())?.id === catalog.id;
     return (
       <PreviewCatalogClient
         // Agendamento em modo demonstração (F11.1): a rota de horários e a de
         // reserva respondem sem gravar nada para estúdio em prévia.
-        data={{ ...publicCatalog, booking_enabled: true, agenda_paused: false }}
+        data={{ ...(canEdit ? catalogWithoutToken : publicCatalog), booking_enabled: true, agenda_paused: false }}
+        canEdit={canEdit}
         previewMode={{ expiresAt: catalog.preview_expires_at, activateUrl: `${funnelUrl}#oferta`, showBanner: embed !== '1' }}
       />
     );

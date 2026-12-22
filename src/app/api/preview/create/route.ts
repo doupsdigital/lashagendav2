@@ -17,9 +17,10 @@ import { PRODUCTION_DOMAIN, usesSubdomainRouting } from '@/lib/public-url';
 /** POST /api/preview/create  { name }
  *
  *  Gera a prévia gratuita de 24h do funil `/lash` (2026-11-17): catálogo Lash
- *  com o nome dela, serviços de exemplo, sem edição. Pública (qualquer
+ *  com o nome dela e serviços de exemplo (ela edita por
+ *  `/api/preview/service`). Pública (qualquer
  *  visitante da página de vendas), por isso com limite por IP. Nunca devolve
- *  o `edit_token` — a edição só existe depois do pagamento. */
+ *  o `edit_token` — o editor completo só existe depois do pagamento. */
 export async function POST(request: Request) {
   try {
     const ip = getClientIp(request);

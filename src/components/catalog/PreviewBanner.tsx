@@ -5,7 +5,7 @@ import { Sparkles } from 'lucide-react';
 
 interface PreviewBannerProps {
   expiresAt: string;
-  /** Pra onde o "Ativar" leva — a oferta da página `/lash`. */
+  /** Pra onde o "Publicar" leva — a oferta da página `/lash`. */
   activateUrl: string;
 }
 
@@ -52,7 +52,7 @@ export const PreviewBanner: React.FC<PreviewBannerProps> = ({ expiresAt, activat
           target="_top"
           className="shrink-0 rounded-full bg-rose-500 hover:bg-rose-600 px-3.5 py-1.5 text-[12px] font-bold text-white transition-colors"
         >
-          Ativar
+          Publicar
         </a>
       </div>
     </div>

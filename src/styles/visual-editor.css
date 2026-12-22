@@ -1447,3 +1447,62 @@ body[data-theme="luxury"] .lm-cover-edit-btn,
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
+
+/* ==========================================================================
+   Prévia grátis editável (2026-12-22)
+   ========================================================================== */
+/* Abaixo do selo e dos botões de tema da capa (44px + altura deles). */
+.lm-preview-invite {
+  position: fixed;
+  top: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999980;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  border-radius: 100px;
+  background: #c04b6b;
+  color: #ffffff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  font-family: 'Jost', system-ui, sans-serif;
+}
+
+.lm-preview-invite button {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.lm-preview-invite__main {
+  padding: 11px 4px 11px 16px;
+  font-size: 13.5px;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.lm-preview-invite__close {
+  min-width: 40px;
+  min-height: 40px;
+  font-size: 13px;
+}
+
+.lm-preview-edit-error {
+  margin: 10px 0 0;
+  color: #dc2626;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Na lista (Clássico) o topo do card é o nome: o botão vai para a borda de
+   cima, à direita, para não cobrir o texto. */
+.studio__lista .lm-svc-actions-bar--preview {
+  top: -14px !important;
+  left: auto !important;
+  right: 10px !important;
+  transform: none !important;
+}

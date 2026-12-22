@@ -1015,3 +1015,13 @@ html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-scaler,
 html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-scaler iframe {
   background: #0f0c0b;
 }
+
+/* Link do catálogo que abre a prévia (2026-12-22). */
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-link-open {
+  background: #f6e9da;
+  border-color: transparent;
+  color: #3a2618;
+}
+html[data-lp-theme='luxury'] .lpv2 .lp-ss-offer-timer {
+  color: var(--lux-gold-soft);
+}

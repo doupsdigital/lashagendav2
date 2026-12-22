@@ -933,3 +933,49 @@
   line-height: 1;
   text-align: center;
 }
+
+/* Link do catálogo que abre a prévia por cima da página (2026-12-22):
+   cartão branco, baixo e sem pulsar, para não competir com o "Ativar". */
+.lp-ss-link-open {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 100%;
+  max-width: 320px;
+  margin: 14px auto 0;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--lp-accent-dark);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.lp-ss-link-open:active {
+  transform: scale(0.98);
+}
+
+.lp-ss-link-open-url {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  font-size: 0.85rem;
+  font-weight: 500;
+  word-break: break-all;
+}
+
+.lp-ss-link-open-cta {
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.lp-ss-offer-timer {
+  margin: 12px 0 0;
+  color: #ffe3a3;
+  font-size: 0.85rem;
+  font-weight: 600;
+}

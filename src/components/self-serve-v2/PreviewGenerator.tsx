@@ -3,6 +3,7 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, priceLabel } from '@/lib/pricing';
 import { PLANOS_NA_PAGINA } from '@/lib/planos-na-pagina';
+import { PreviewLinkPill } from './PreviewLinkPill';
 import { firstName, formatHoursMinutes, guessSlug, useRemaining, type FunnelPreview } from './funnel';
 
 interface PreviewGeneratorProps {
@@ -12,6 +13,7 @@ interface PreviewGeneratorProps {
   onSubmit: () => void;
   busy: boolean;
   error: string | null;
+  /** Toque no link do catálogo: abre a prévia na janela do celular. */
   onOpenPreview: () => void;
   onActivate: () => void;
   onStartOver: () => void;
@@ -130,10 +132,7 @@ export const PreviewGenerator = forwardRef<HTMLInputElement, PreviewGeneratorPro
         <h2 className="lp-ss-gen-title">
           Ficou lindo, <em>{firstName(preview.name)}</em>!
         </h2>
-        <div className="lp-ss-link-pill" aria-label="Seu link">
-          <span className="lp-ss-link-dot" aria-hidden="true" />
-          {preview.displayUrl}
-        </div>
+        <PreviewLinkPill displayUrl={preview.displayUrl} onOpen={onOpenPreview} />
         {remaining !== null && remaining > 0 && (
           <p className="lp-ss-gen-timer">
             Prévia guardada por mais <strong>{formatHoursMinutes(remaining)}</strong>
@@ -141,10 +140,7 @@ export const PreviewGenerator = forwardRef<HTMLInputElement, PreviewGeneratorPro
         )}
         <div className="lp-ss-gen-actions">
           <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block lp-tier-cta-pulse" onClick={onActivate}>
-            Ativar meu catálogo
-          </button>
-          <button type="button" className="lp-ss-btn-ghost" onClick={onOpenPreview}>
-            Ver meu catálogo de novo
+            Publicar meu catálogo
           </button>
         </div>
         <button type="button" className="lp-ss-text-link" onClick={onStartOver}>
