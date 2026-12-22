@@ -34,6 +34,7 @@ async function savePreviewTheme(theme: LandingTheme): Promise<boolean> {
   }
 }
 import { SelfServeFaq } from './SelfServeFaq';
+import { SoloStatement } from './SoloStatement';
 import {
   buildCheckoutUrl,
   clearPreview,
@@ -370,6 +371,9 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
             </div>
           </div>
         </section>
+
+        {/* Para quem é (2026-12-22, pedido da dona): nas duas versões. */}
+        <SoloStatement />
 
         {/* Da galeria ao App: só na versão longa. A curta vai do topo direto
             para o gerador e os planos (2026-12-15). */}

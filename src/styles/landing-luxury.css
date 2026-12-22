@@ -1032,3 +1032,10 @@ html[data-lp-theme='luxury'] .lpv2 .lp-ss-launch-box {
   border-color: #b94a4a;
   color: #ffe9e4;
 }
+
+/* ---------- "Não é sistema de salão" ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-solo {
+  --solo-ink: var(--lux-gold-2);
+  --solo-shine: #fff3e2;
+  --solo-glow: rgba(201, 163, 137, 0.2);
+}

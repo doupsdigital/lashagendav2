@@ -476,6 +476,10 @@ Web Push.
       quando ela ativa; editor e catálogos pagos não mudam (`CatalogLayout.tsx`, `!previewMode`).
       Junto: no Luxury, a transição "Criando seu catálogo…", a janela de editar serviço e o aviso
       "Deixe com a sua cara" seguem o tema (`.lm-preview-luxury` em `visual-editor.css`).
+- [ ] **Faixa "Não é sistema de salão" na landing (2026-12-22, na `desenv`, dona testando no
+      celular)**: logo depois do topo, em `/lash` e `/lashc`. "É pra você, Lash Designer que
+      atende sozinha", com título letra a letra (`SoloStatement.tsx`). Sem o leque de cílios:
+      a dona não gosta dele.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
