@@ -1,7 +1,8 @@
 'use client';
 
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
-import { CAKTO_MENSAL_PRICE, priceLabel } from '@/lib/pricing';
+import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, priceLabel } from '@/lib/pricing';
+import { PLANOS_NA_PAGINA } from '@/lib/planos-na-pagina';
 import { firstName, formatHoursMinutes, guessSlug, useRemaining, type FunnelPreview } from './funnel';
 
 interface PreviewGeneratorProps {
@@ -219,7 +220,14 @@ export const PreviewGenerator = forwardRef<HTMLInputElement, PreviewGeneratorPro
       {/* Preço dito antes da prévia (2026-12-21, análise do dia 1 da campanha):
           "grátis" é a prévia; para atender clientes é pago. Sem surpresa no "Ativar". */}
       <p className="lp-ss-gen-price">
-        Depois, para atender suas clientes: a partir de <strong>{priceLabel(CAKTO_MENSAL_PRICE)}/mês</strong>, com 30 dias de garantia.
+        {/* Frase segue a chave de planos da página (`lib/planos-na-pagina.ts`). */}
+        {PLANOS_NA_PAGINA === 'plano-anual' ? (
+          <>Depois, para atender suas clientes: <strong>{priceLabel(CAKTO_ANUAL_PRICE)} por ano</strong> (R$ {(CAKTO_ANUAL_PRICE / 12).toFixed(2).replace('.', ',')} por mês), com 30 dias de garantia.</>
+        ) : PLANOS_NA_PAGINA === 'plano-mensal' ? (
+          <>Depois, para atender suas clientes: <strong>{priceLabel(CAKTO_MENSAL_PRICE)}/mês</strong>, com 30 dias de garantia.</>
+        ) : (
+          <>Depois, para atender suas clientes: a partir de <strong>{priceLabel(CAKTO_MENSAL_PRICE)}/mês</strong>, com 30 dias de garantia.</>
+        )}
       </p>
     </form>
   );
