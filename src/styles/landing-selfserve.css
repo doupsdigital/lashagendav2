@@ -923,3 +923,13 @@
 .lp-ss-tier-grid.lp-pricing-tier-grid--single {
   max-width: 440px;
 }
+
+/* Emoji no lugar do ✓ nos cartões de plano (2026-12-22). Largura fixa
+   para o texto de todos os itens começar na mesma linha. */
+.lp-ss-bullet-emoji {
+  flex-shrink: 0;
+  width: 1.4em;
+  font-size: 1.05rem;
+  line-height: 1;
+  text-align: center;
+}

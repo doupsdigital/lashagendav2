@@ -15,10 +15,9 @@ function brl(value: number): string {
   return value.toFixed(2).replace('.', ',');
 }
 
-const CHECK = (
-  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <polyline points="20 6 9 17 4 12" />
-  </svg>
+/** Emoji no lugar do ✓ (2026-12-22, pedido da dona: a lista estava sem graça). */
+const Emoji: React.FC<{ e: string }> = ({ e }) => (
+  <span className="lp-ss-bullet-emoji" aria-hidden="true">{e}</span>
 );
 
 const ANNUAL_PER_MONTH = CAKTO_ANUAL_PRICE / 12;
@@ -53,10 +52,13 @@ export const MonthlyCard: React.FC<PlanosProps & { destaque?: boolean }> = ({ on
         <span>Sem fidelidade · sem multa</span>
       </div>
       <ul className="lp-tier-bullets">
-        <li>{CHECK}<span>Pague pouco por mês para testar com suas clientes</span></li>
-        <li>{CHECK}<span>Catálogo e agendamento pelo seu link</span></li>
-        <li>{CHECK}<span>App com agenda, clientes e faturamento</span></li>
-        <li>{CHECK}<span>Ativação na hora</span></li>
+        {/* Ancoragem de preço (2026-12-22): compara com o que ela ganha num
+            atendimento, como o "menos que 1 aplicação" do teste só-anual. */}
+        <li><Emoji e="💰" /><span><strong>Uma única manutenção no mês já paga o plano</strong></span></li>
+        <li><Emoji e="🔗" /><span>Catálogo e agendamento pelo seu link</span></li>
+        <li><Emoji e="📅" /><span>App com agenda, clientes e faturamento</span></li>
+        <li><Emoji e="🔔" /><span>Aviso no celular a cada agendamento</span></li>
+        <li><Emoji e="⚡" /><span>Ativação na hora</span></li>
       </ul>
       <button
         type="button"
@@ -88,11 +90,11 @@ export const AnnualCard: React.FC<PlanosProps & { sozinho?: boolean }> = ({ onCh
       </div>
       {!sozinho && <p className="lp-ss-savings">Economize R$ {brl(ANNUAL_SAVINGS)} no ano</p>}
       <ul className="lp-tier-bullets">
-        <li>{CHECK}<span><strong>Pague uma vez no Pix, sem mensalidade</strong></span></li>
-        <li>{CHECK}<span>Catálogo e agendamento pelo seu link, por 12 meses</span></li>
-        <li>{CHECK}<span>App com agenda, clientes e faturamento</span></li>
-        <li>{CHECK}<span>Aviso no celular a cada agendamento</span></li>
-        <li>{CHECK}<span>Ativação na hora, assim que o Pix cair</span></li>
+        <li><Emoji e="💰" /><span><strong>Pague uma vez no Pix, sem mensalidade</strong></span></li>
+        <li><Emoji e="🔗" /><span>Catálogo e agendamento pelo seu link, por 12 meses</span></li>
+        <li><Emoji e="📅" /><span>App com agenda, clientes e faturamento</span></li>
+        <li><Emoji e="🔔" /><span>Aviso no celular a cada agendamento</span></li>
+        <li><Emoji e="⚡" /><span>Ativação na hora, assim que o Pix cair</span></li>
       </ul>
       <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block lp-tier-cta-pulse" onClick={() => onCheckout('anual')}>
         ATIVAR COM PIX
