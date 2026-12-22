@@ -917,3 +917,9 @@
     order: 3;
   }
 }
+
+/* Um plano só (teste de plano, 2026-12-22): cartão centralizado e estreito,
+   garantia logo abaixo dele. */
+.lp-ss-tier-grid.lp-pricing-tier-grid--single {
+  max-width: 440px;
+}

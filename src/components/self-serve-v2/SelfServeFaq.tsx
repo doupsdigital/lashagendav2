@@ -1,13 +1,14 @@
 'use client';
 
 import React, { useState, type CSSProperties } from 'react';
+import { PLANOS_NA_PAGINA } from '@/lib/planos-na-pagina';
 
 /** Enxugadas para 5 em 2026-12-21 (pedido da dona: estava cheio). Saíram
  *  as que a própria página já responde: como editar (dobra de edição), como
  *  fico sabendo (seção do App, aviso no celular), anual × mensal (cartões
  *  dos planos). "E se eu não ativar a prévia?" e "O link muda?" viraram uma
  *  só ("E a prévia que eu criei?"). */
-const ITEMS = [
+const ALL_ITEMS = [
   {
     q: 'Minha cliente precisa baixar algum aplicativo?',
     a: 'Não. O catálogo abre direto no navegador do celular dela, pelo link, na hora.',
@@ -33,6 +34,11 @@ const ITEMS = [
     a: 'Quando quiser, sem multa e sem fidelidade. Você mesma cancela pelo seu app (ou no portal de assinaturas da Cakto, com o e-mail da compra), e seu catálogo continua no ar até o fim do mês que você já pagou.',
   },
 ];
+
+/** Sem o Mensal na página (teste `plano-anual`), sai a dúvida de cancelar o mensal. */
+const ITEMS = PLANOS_NA_PAGINA === 'plano-anual'
+  ? ALL_ITEMS.filter((item) => !item.q.includes('plano mensal'))
+  : ALL_ITEMS;
 
 /** Dúvidas da página `/lash` (2026-11-17), focadas no autosserviço. Mesmas
  *  classes visuais do `FaqSection` da página `/`, conteúdo próprio. */

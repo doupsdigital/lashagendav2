@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-21 — tutoriais animados do app todos prontos (11 básicos + 3 do Pro); garantia de 30 dias e preço visível na página de venda depois do dia 1 da campanha.** (Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
+> Última atualização: **2026-12-22 — teste de plano na página de venda: chave `PLANOS_NA_PAGINA` (no ar: só o Mensal).** (Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
 
 ---
 
@@ -402,6 +402,14 @@ Web Push.
       junto com o preço dito antes da prévia ("a partir de R$ 24,90/mês"), depois do dia 1 da
       campanha. Análise e o que conferir em `docs/marketing/ANALISE_CAMPANHA_2026-12-21.md`.
       **Conferir na Cakto** se a garantia dos produtos Mensal e Anual está em 30 dias.
+- [x] **Teste de plano na página de venda (2026-12-22)**: chave única
+      `PLANOS_NA_PAGINA` em `src/lib/planos-na-pagina.ts` escolhe o que aparece em
+      `/lash`, `/lashc` e `/`: `dois-planos` (Mensal simples + Anual em destaque),
+      `plano-mensal` (só o Mensal, com as cores de destaque do Anual) ou `plano-anual`
+      (só o Anual). Plano sozinho usa o selo "⭐ ACESSO COMPLETO"; a frase de preço do
+      gerador e a dúvida do plano mensal seguem a chave. Componentes em
+      `src/components/self-serve-v2/planos/`. **No ar desde 2026-12-22: `plano-mensal`.**
+      A dona pede a troca ("mostre só o anual", "mostre os dois") — mudar só a chave.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.

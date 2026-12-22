@@ -1,0 +1,123 @@
+'use client';
+
+import React from 'react';
+import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE } from '@/lib/pricing';
+import type { CaktoPlanKey } from '../funnel';
+
+/** Peças dos cartões de plano, usadas pelos três modos (`dois-planos`,
+ *  `plano-mensal`, `plano-anual`). Ver `lib/planos-na-pagina.ts`. */
+
+export interface PlanosProps {
+  onCheckout: (plan: CaktoPlanKey) => void;
+}
+
+function brl(value: number): string {
+  return value.toFixed(2).replace('.', ',');
+}
+
+const CHECK = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="20 6 9 17 4 12" />
+  </svg>
+);
+
+const ANNUAL_PER_MONTH = CAKTO_ANUAL_PRICE / 12;
+const ANNUAL_SAVINGS = CAKTO_MENSAL_PRICE * 12 - CAKTO_ANUAL_PRICE;
+
+/** Selo de quando o plano aparece sozinho: "Mensal" e "Mais vantajoso" só
+ *  fazem sentido na comparação entre os dois. */
+const SOLO_BADGE = '⭐ ACESSO COMPLETO';
+
+/** Mensal. `destaque`: veste as cores do Anual (preço em rosa forte, botão
+ *  pulsando) — usado quando ele aparece sozinho. */
+export const MonthlyCard: React.FC<PlanosProps & { destaque?: boolean }> = ({ onCheckout, destaque = false }) => {
+  const [whole, cents] = brl(CAKTO_MENSAL_PRICE).split(',');
+  return (
+    <div className={`lp-pricing-tier-card${destaque ? ' lp-pricing-tier-card--vip' : ''}`}>
+      {destaque ? (
+        <div className="lp-tier-badge lp-tier-badge--vip">{SOLO_BADGE}</div>
+      ) : (
+        <div className="lp-tier-badge lp-tier-badge--basic">🔁 MENSAL</div>
+      )}
+      <h3 className="lp-tier-title">Mensal no cartão ou Pix</h3>
+      <div className="lp-tier-price-box">
+        <div className="lp-tier-price-main">
+          <span className="lp-tier-currency">R$</span>
+          <span className="lp-tier-val">{whole}</span>
+          <span className="lp-tier-cents">,{cents}</span>
+          <span className="lp-tier-period">/mês</span>
+        </div>
+      </div>
+      <div className="lp-ss-cancel-box">
+        <strong>Cancele quando quiser</strong>
+        <span>Sem fidelidade · sem multa</span>
+      </div>
+      <ul className="lp-tier-bullets">
+        <li>{CHECK}<span>Pague pouco por mês para testar com suas clientes</span></li>
+        <li>{CHECK}<span>Catálogo e agendamento pelo seu link</span></li>
+        <li>{CHECK}<span>App com agenda, clientes e faturamento</span></li>
+        <li>{CHECK}<span>Ativação na hora</span></li>
+      </ul>
+      <button
+        type="button"
+        className={`lp-btn lp-btn--primary lp-ss-btn-block${destaque ? ' lp-tier-cta-pulse' : ''}`}
+        onClick={() => onCheckout('mensal')}
+      >
+        ATIVAR MENSAL
+      </button>
+    </div>
+  );
+};
+
+/** Anual, sempre em destaque. `sozinho`: selo neutro e sem o "Economize…",
+ *  que compara com um Mensal que não está na tela. */
+export const AnnualCard: React.FC<PlanosProps & { sozinho?: boolean }> = ({ onCheckout, sozinho = false }) => {
+  const [whole, cents] = brl(CAKTO_ANUAL_PRICE).split(',');
+  return (
+    <div className="lp-pricing-tier-card lp-pricing-tier-card--vip">
+      <div className="lp-tier-badge lp-tier-badge--vip">{sozinho ? SOLO_BADGE : '⭐ MAIS VANTAJOSO'}</div>
+      <h3 className="lp-tier-title">Anual no Pix</h3>
+      <div className="lp-tier-price-box">
+        <div className="lp-tier-price-main">
+          <span className="lp-tier-currency">R$</span>
+          <span className="lp-tier-val">{whole}</span>
+          <span className="lp-tier-cents">,{cents}</span>
+          <span className="lp-tier-period">/ano</span>
+        </div>
+        <div className="lp-tier-price-sub">= R$ {brl(ANNUAL_PER_MONTH)} por mês</div>
+      </div>
+      {!sozinho && <p className="lp-ss-savings">Economize R$ {brl(ANNUAL_SAVINGS)} no ano</p>}
+      <ul className="lp-tier-bullets">
+        <li>{CHECK}<span><strong>Pague uma vez no Pix, sem mensalidade</strong></span></li>
+        <li>{CHECK}<span>Catálogo e agendamento pelo seu link, por 12 meses</span></li>
+        <li>{CHECK}<span>App com agenda, clientes e faturamento</span></li>
+        <li>{CHECK}<span>Aviso no celular a cada agendamento</span></li>
+        <li>{CHECK}<span>Ativação na hora, assim que o Pix cair</span></li>
+      </ul>
+      <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block lp-tier-cta-pulse" onClick={() => onCheckout('anual')}>
+        ATIVAR COM PIX
+      </button>
+    </div>
+  );
+};
+
+/** Garantia de 30 dias (2026-12-21, análise do dia 1 da campanha): tira o
+ *  risco de pagar antes de usar com cliente de verdade. 30 dias por conta da
+ *  dona (a lei pede 7, CDC art. 49). Com dois planos fica entre os cartões
+ *  (no computador, embaixo dos dois); com um só, logo abaixo dele. */
+export const GuaranteeSeal: React.FC = () => (
+  <div className="lp-ss-guarantee" data-reveal>
+    <div className="lp-ss-guarantee-seal" aria-hidden="true">
+      <strong>30</strong>
+      <span>dias</span>
+    </div>
+    <div className="lp-ss-guarantee-body">
+      <p className="lp-ss-guarantee-kicker">Risco zero para você</p>
+      <h3 className="lp-ss-guarantee-title">Garantia de 30 dias</h3>
+      <p className="lp-ss-guarantee-text">
+        Use com suas clientes de verdade por 30 dias. Se não gostar, <strong>devolvemos 100% do seu dinheiro</strong>.
+        Sem perguntas, sem burocracia.
+      </p>
+    </div>
+  </div>
+);
