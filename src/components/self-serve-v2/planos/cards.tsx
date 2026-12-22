@@ -90,11 +90,12 @@ export const AnnualCard: React.FC<PlanosProps & { sozinho?: boolean }> = ({ onCh
       </div>
       {!sozinho && <p className="lp-ss-savings">Economize R$ {brl(ANNUAL_SAVINGS)} no ano</p>}
       <ul className="lp-tier-bullets">
-        <li><Emoji e="💰" /><span><strong>Pague uma vez no Pix, sem mensalidade</strong></span></li>
+        {/* Ancoragem de preço (2026-12-22), par da do Mensal: compara com 1 aplicação. */}
+        <li><Emoji e="💰" /><span><strong>Sai por menos que 1 aplicação de Volume Brasileiro</strong></span></li>
+        <li><Emoji e="💸" /><span>Pague uma vez no Pix e ative na hora, sem mensalidade</span></li>
         <li><Emoji e="🔗" /><span>Catálogo e agendamento pelo seu link, por 12 meses</span></li>
         <li><Emoji e="📅" /><span>App com agenda, clientes e faturamento</span></li>
         <li><Emoji e="🔔" /><span>Aviso no celular a cada agendamento</span></li>
-        <li><Emoji e="⚡" /><span>Ativação na hora, assim que o Pix cair</span></li>
       </ul>
       <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block lp-tier-cta-pulse" onClick={() => onCheckout('anual')}>
         ATIVAR COM PIX
