@@ -59,6 +59,9 @@ interface ProcedureGridProps {
   studioLabel?: string;
   onUpdateClientName?: (newName: string) => void;
   onUpdateStudioLabel?: (newLabel: string) => void;
+  /** Só a prévia grátis, para quem a criou (2026-12-22): botão "Editar" em
+   *  cada card, sem o resto do editor (excluir, arrastar, categorias). */
+  onPreviewEdit?: (item: ProcedureItem) => void;
 }
 
 /** Envolve um card de procedimento (mosaico OU clássico) pra deixar arrastar
@@ -78,8 +81,9 @@ const SortableProcCard: React.FC<{
   /** Serviço escondido do catálogo — no editor aparece apagado, com a
    *  etiqueta "Oculto". */
   inactive?: boolean;
+  onPreviewEdit?: () => void;
   children: React.ReactNode;
-}> = ({ id, isEditMode, onEdit, onDelete, dataTour, inactive = false, children }) => {
+}> = ({ id, isEditMode, onEdit, onDelete, dataTour, inactive = false, onPreviewEdit, children }) => {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled: !isEditMode });
 
   const style: React.CSSProperties = {
@@ -106,7 +110,14 @@ const SortableProcCard: React.FC<{
           </span>
         </>
       )}
-      {inactive && isEditMode ? (
+      {onPreviewEdit && (
+        <div className="lm-svc-actions-bar lm-svc-actions-bar--preview">
+          <button type="button" className="lm-svc-btn-action" onClick={onPreviewEdit}>
+            ✏️ Editar
+          </button>
+        </div>
+      )}
+      {inactive && (isEditMode || onPreviewEdit) ? (
         <>
           <div className="lm-svc-inactive">{children}</div>
           <span className="lm-svc-inactive-tag">Oculto</span>
@@ -174,6 +185,7 @@ export const ProcedureGrid: React.FC<ProcedureGridProps> = ({
   studioLabel,
   onUpdateClientName,
   onUpdateStudioLabel,
+  onPreviewEdit,
 }) => {
   const [selectedProcedure, setSelectedProcedure] = useState<ProcedureItem | null>(null);
 
@@ -391,7 +403,11 @@ export const ProcedureGrid: React.FC<ProcedureGridProps> = ({
               : (isClassico ? <>Procedimentos &amp; <em>Valores</em></> : <>Escolha o seu <em>estilo</em></>)}
           </h2>
           <p className="secao-catalogo__sub">
-            {isEditMode ? 'Segure e arraste um card pra reordenar.' : 'Toque nos Cards para ver detalhes, tempo e valores.'}
+            {isEditMode
+              ? 'Segure e arraste um card pra reordenar.'
+              : onPreviewEdit
+                ? 'Toque em ✏️ Editar para colocar o seu preço, ou no card para ver como sua cliente vê.'
+                : 'Toque nos Cards para ver detalhes, tempo e valores.'}
           </p>
         </header>
 
@@ -485,14 +501,16 @@ export const ProcedureGrid: React.FC<ProcedureGridProps> = ({
                     onEdit={() => onEditProc?.(item)}
                     onDelete={() => onDeleteProc?.(item)}
                     dataTour={idx === 0 ? 'cat-edit-proc' : undefined}
-                    inactive={item.active === false}
+                    inactive={item.active === false} onPreviewEdit={onPreviewEdit ? () => onPreviewEdit(item) : undefined}
                   >
                     <ServicoCardLista
                       item={item}
                       clientName={clientName}
                       isEditMode={isEditMode}
                       onClick={() => {
-                        if (!isEditMode) setSelectedProcedure(item);
+                        if (isEditMode) return;
+                        if (onPreviewEdit && item.active === false) onPreviewEdit(item);
+                        else setSelectedProcedure(item);
                       }}
                     />
                   </SortableProcCard>
@@ -508,14 +526,17 @@ export const ProcedureGrid: React.FC<ProcedureGridProps> = ({
                     onEdit={() => onEditProc?.(item)}
                     onDelete={() => onDeleteProc?.(item)}
                     dataTour={idx === 0 ? 'cat-edit-proc' : undefined}
-                    inactive={item.active === false}
+                    inactive={item.active === false} onPreviewEdit={onPreviewEdit ? () => onPreviewEdit(item) : undefined}
                   >
                     <ProcedureCard
                       item={item}
                       whatsappNumber={whatsappNumber}
                       clientName={clientName}
                       isEditMode={isEditMode}
-                      onSelect={(proc) => setSelectedProcedure(proc)}
+                      onSelect={(proc) => {
+                        if (onPreviewEdit && proc.active === false) onPreviewEdit(proc);
+                        else setSelectedProcedure(proc);
+                      }}
                     />
                   </SortableProcCard>
                 ))}

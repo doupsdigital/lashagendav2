@@ -20,6 +20,8 @@ export interface FunnelPreview {
   expiresAt: string;
   displayUrl: string;
   publicUrl: string;
+  /** Ela já editou algum serviço na prévia (vai nos eventos do funil). */
+  edited?: boolean;
 }
 
 const STORAGE_KEY = 'sm_lash_preview_v1';

@@ -15,7 +15,7 @@ const DURATION_MINUTE_OPTIONS = [0, 15, 30, 45];
 /** Seletor de duração (horas + minutos), sem estado próprio: o valor vem
  *  sempre do serviço/variação. Uma duração fora das opções (ex.: 50 min de um
  *  serviço antigo) entra como opção extra em vez de sumir do seletor. */
-function DurationSelect({ value, onChange }: { value: number; onChange: (minutes: number) => void }) {
+export function DurationSelect({ value, onChange }: { value: number; onChange: (minutes: number) => void }) {
   const hours = Math.floor((value || 0) / 60);
   const minutes = (value || 0) % 60;
   const hourOptions = DURATION_HOUR_OPTIONS.includes(hours) ? DURATION_HOUR_OPTIONS : [...DURATION_HOUR_OPTIONS, hours];
@@ -54,7 +54,7 @@ function DurationSelect({ value, onChange }: { value: number; onChange: (minutes
 
 /** Linha com chave liga/desliga (botão, não checkbox: o CSS dos campos do
  *  editor estica qualquer `input` para 100% da largura). */
-function SwitchRow({
+export function SwitchRow({
   label,
   hint,
   checked,
@@ -90,12 +90,12 @@ function SwitchRow({
 const MAX_EXTRA_PHOTOS = 2;
 
 /** Preço do serviço (número) → texto do campo com máscara ("R$ 150,00"). */
-function priceToInput(price: number | null | undefined): string {
+export function priceToInput(price: number | null | undefined): string {
   return typeof price === 'number' ? formatCurrencyBRL(String(Math.round(price * 100))) : '';
 }
 
 /** Texto digitado no campo de preço → número (vazio = `null`, sob consulta). */
-function inputToPrice(text: string): number | null {
+export function inputToPrice(text: string): number | null {
   const masked = formatCurrencyBRL(text);
   return masked ? parsePriceLabel(masked).price : null;
 }

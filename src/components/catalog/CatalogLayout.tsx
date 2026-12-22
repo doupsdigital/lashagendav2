@@ -58,6 +58,10 @@ interface CatalogLayoutProps {
    *  faixa "Prévia · expira em… · Ativar" (desligada quando o catálogo está
    *  embutido na própria página de vendas). Nunca combinado com edição. */
   previewMode?: { expiresAt: string; activateUrl: string; showBanner: boolean };
+  /** Prévia aberta por quem a criou (2026-12-22): botão "Editar" nos cards.
+   *  Quem guarda as mudanças é o pai (`PreviewCatalogClient`), que devolve a
+   *  lista nova em `data.procedures`. */
+  onPreviewEdit?: (item: ProcedureItem) => void;
 }
 
 export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
@@ -71,6 +75,7 @@ export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
   layoutSwitcher,
   hideCoverSection = false,
   previewMode,
+  onPreviewEdit,
 }) => {
   const [showWelcomeOverlay, setShowWelcomeOverlay] = useState(isNewCatalog);
   const [catalogState, setCatalogState] = useState<CatalogOrderData>(data);
@@ -90,6 +95,12 @@ export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
     setHistoryStack([data]);
     setHistoryIndex(0);
   }, [data.slug, data.layout_model, data.theme_variant]);
+
+  // Prévia editável: a lista muda no pai a cada serviço salvo.
+  const previewEditable = Boolean(onPreviewEdit);
+  useEffect(() => {
+    if (previewEditable) setCatalogState((prev) => ({ ...prev, procedures: data.procedures }));
+  }, [previewEditable, data.procedures]);
 
   // Modais Ativos
   const [activeModal, setActiveModal] = useState<
@@ -769,6 +780,7 @@ export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
               ? setFakeWhatsappItem
               : undefined
           }
+          onPreviewEdit={onPreviewEdit}
           layoutSwitcher={layoutSwitcher}
           // Mesma ideia — sem a Capa, o ProcedureGrid vira o único lugar pra
           // mostrar o seletor de tema do showroom (normalmente fica dentro

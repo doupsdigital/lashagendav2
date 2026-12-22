@@ -69,7 +69,7 @@ StudioMenu e com o modelo de dados do LashAgenda.
 | Ordem dos planos na landing (2026-12-15) | **Mensal primeiro, Anual logo abaixo** (no computador: Mensal à esquerda, Anual à direita) — decisão da dona. O Anual continua com o selo "MAIS VANTAJOSO" e o "Economize R$ X no ano". Na animação dos planos, o Mensal fica por cima e o Anual sai de trás dele. |
 | Gateway | **Cakto** (substitui o Asaas; não há clientes antigos a migrar) |
 | Venda | Autosserviço, **sem X1**: anúncio → página → prévia pelo nome → Cakto → ativação automática → e-mail de acesso (Resend). Prévia pede **só o nome** (sem e-mail/telefone, para não travar a geração) e prévia não paga **não é recuperada no X1** — reconfirmado em 2026-12-21, no dia 1 da campanha |
-| Teste grátis | O **trial de 7 dias do v1 morre**; a **prévia de 24h** pelo nome substitui |
+| Teste grátis | O **trial de 7 dias do v1 morre**; a **prévia de 24h** pelo nome substitui — desde 2026-12-22 ela edita os serviços e preços na prévia |
 | Landing (F15.1, 2026-12-15) | **Duas versões para teste A/B pelos anúncios** (a página não sorteia nada): **longa** em `/` e `/lash`, que conta a história inteira e deixa o gerador da prévia **no fim, como clímax**, logo antes dos planos (diferente do plano original, que punha a prévia no topo — decisão da dona: primeiro ela vê o produto, depois testa com o nome dela); **curta** em `/lashc` (topo → gerador → planos), fora dos buscadores. Comparação no PostHog pelo campo `variant` (`longa`/`curta`). |
 
 ---

@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-22 — tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** (Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
+> Última atualização: **2026-12-22 — prévia editável (parte 1: serviços e preços) pronta, em PR para a `main`; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
 
 ---
 
@@ -447,6 +447,21 @@ Web Push.
       o teste "só o Mensal" (mesmo dia) — na análise, separar por `landing_theme` em vez de
       comparar com o dia 1. Falhas pequenas conhecidas no Luxury do app: listras dos
       horários bloqueados na linha do dia ficam fracas; bolinha dos interruptores escurece.
+- [ ] **Prévia editável, parte 1 (2026-12-22, ok da dona no teste local; vai ao ar no merge
+      da PR)**. Hipótese: na prévia ela só digitava o nome e via serviços de exemplo, sem nada
+      dela ali. Agora quem criou a prévia edita nome, preço, duração e mostrar/esconder de cada
+      serviço (e preço/duração das opções da Manutenção), por 24h; o que ela mudou continua
+      depois de pagar. **Só edita no navegador que criou** (cookie `sm_preview`), dentro da
+      janela do celular na página de vendas; quem recebe o link, e o subdomínio dela, só veem.
+      WhatsApp, fotos e serviço novo ficam de fora. Botões "Ativar" viraram "Publicar meu
+      catálogo"; na oferta e no cartão "Ficou lindo" o link virou o botão "Ver meu catálogo →",
+      que abre a prévia por cima da página (`PreviewLinkPill`).
+      Código: `api/preview/service`, `lib/preview-edit.ts` (puro, `scripts/test-preview-edit.mjs`),
+      `lib/preview-owner.ts`, `PreviewServiceModal.tsx`, `PreviewCatalogClient.tsx`.
+      **Como medir (PostHog):** `preview_edit_open`, `preview_edit_saved`,
+      `preview_reveal_open` (`from`: `creation`, `generator_link`, `offer_link`) e `edited` em
+      `activate_click` e `checkout_click`. Depois do merge, evitar mexer na página por alguns
+      dias. **Parte 2 (não começada):** fotos na prévia, com limite de envio e limpeza das vencidas.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.

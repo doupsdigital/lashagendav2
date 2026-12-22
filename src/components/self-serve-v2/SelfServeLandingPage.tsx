@@ -97,6 +97,27 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
   const generatorVisibleRef = useRef(true);
   const editVisibleRef = useRef(false);
 
+  // Prévia editável (2026-12-22): o catálogo dela, no iframe, avisa quando
+  // ela abre o editor e quando salva — é o que mede se editar ajuda a vender.
+  const editedRef = useRef(false);
+  useEffect(() => {
+    editedRef.current = Boolean(preview?.edited);
+  }, [preview]);
+  useEffect(() => {
+    const onMessage = (event: MessageEvent) => {
+      if (event.origin !== window.location.origin || event.data?.type !== 'PREVIEW_EDIT') return;
+      if (event.data.action === 'open') trackFunnel('preview_edit_open');
+      if (event.data.action === 'saved') {
+        trackFunnel('preview_edit_saved');
+        editedRef.current = true;
+        const saved = loadPreview();
+        if (saved) savePreview({ ...saved, edited: true });
+      }
+    };
+    window.addEventListener('message', onMessage);
+    return () => window.removeEventListener('message', onMessage);
+  }, []);
+
   // Prévia guardada neste aparelho (voltou à página dentro das 24h).
   useEffect(() => {
     const saved = loadPreview();
@@ -173,7 +194,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
   }, []);
 
   const goToOffer = useCallback((from: string) => {
-    trackFunnel('activate_click', { from });
+    trackFunnel('activate_click', { from, edited: editedRef.current });
     setRevealOpen(false);
     window.setTimeout(() => document.getElementById('oferta')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
   }, []);
@@ -262,7 +283,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
       const checkoutUrl = buildCheckoutUrl(plan, preview?.previewCode ?? null);
       if (!checkoutUrl) return; // checkout desligado até a F11 (ver lib/cakto-checkout.ts)
       const value = plan === 'anual' ? CAKTO_ANUAL_PRICE : CAKTO_MENSAL_PRICE;
-      trackFunnel('checkout_click', { plan, has_preview: Boolean(preview) });
+      trackFunnel('checkout_click', { plan, has_preview: Boolean(preview), edited: editedRef.current });
       trackPixel('AddToCart', { value, currency: 'BRL', content_name: `LashAgenda ${plan === 'anual' ? 'Anual' : 'Mensal'}` });
       window.location.href = checkoutUrl;
     },
@@ -279,9 +300,9 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
     window.setTimeout(() => inputRef.current?.focus(), 50);
   }, []);
 
-  const openReveal = useCallback(() => {
+  const openReveal = useCallback((from: string) => {
     setRevealOpen(true);
-    trackFunnel('preview_reveal_open', { from: 'page' });
+    trackFunnel('preview_reveal_open', { from });
   }, []);
 
   return (
@@ -388,7 +409,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
               onSubmit={handleSubmit}
               busy={busy}
               error={error}
-              onOpenPreview={openReveal}
+              onOpenPreview={() => openReveal('generator_link')}
               onActivate={() => goToOffer('generator_card')}
               onStartOver={handleStartOver}
             />
@@ -403,7 +424,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         <EditTour />
 
         {/* 4. OFERTA */}
-        <SelfServeOffer preview={preview} onCheckout={handleCheckout} />
+        <SelfServeOffer preview={preview} onCheckout={handleCheckout} onOpenPreview={() => openReveal('offer_link')} />
 
         {/* 5. DÚVIDAS (só na versão longa) */}
         {long && <SelfServeFaq />}
@@ -438,7 +459,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
           onClick={() => (preview ? goToOffer('sticky_bar') : focusGenerator())}
           tabIndex={stickyVisible ? 0 : -1}
         >
-          {preview ? 'Ativar meu catálogo' : '✨ Criar meu catálogo grátis'}
+          {preview ? 'Publicar meu catálogo' : '✨ Criar meu catálogo grátis'}
         </button>
       </div>
 

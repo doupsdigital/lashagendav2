@@ -5,11 +5,14 @@ import { PLANOS_NA_PAGINA } from '@/lib/planos-na-pagina';
 import { DoisPlanos } from './planos/dois-planos';
 import { PlanoAnual } from './planos/plano-anual';
 import { PlanoMensal } from './planos/plano-mensal';
+import { PreviewLinkPill } from './PreviewLinkPill';
 import { firstName, formatHoursMinutes, useRemaining, type CaktoPlanKey, type FunnelPreview } from './funnel';
 
 interface SelfServeOfferProps {
   preview: FunnelPreview | null;
   onCheckout: (plan: CaktoPlanKey) => void;
+  /** Toque no link do catálogo: abre a prévia na janela do celular. */
+  onOpenPreview: () => void;
 }
 
 /** Oferta da página `/lash` (2026-11-17): Anual no Pix em destaque (o que a
@@ -18,7 +21,7 @@ interface SelfServeOfferProps {
  *  esquerda no computador) e o Anual logo abaixo — pedido da dona. Personalizada quando já existe prévia (nome + tempo restante).
  *  Desde 2026-12-22 os cartões saem de `planos/`, conforme a chave
  *  `PLANOS_NA_PAGINA` (teste de plano da campanha). */
-export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout }) => {
+export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout, onOpenPreview }) => {
   const remaining = useRemaining(preview?.expiresAt, 30_000);
   // Os planos que se abriam com a rolagem saíram em 2026-12-21 (pedido da
   // dona: não ficou bom no celular). Os cartões ficam parados no lugar.
@@ -29,18 +32,15 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
         <div className="lp-pricing-header-title" data-reveal>
           {preview ? (
             <>
-              <p className="lp-ss-offer-kicker">
-                {remaining !== null && remaining > 0
-                  ? `Seu catálogo está guardado por mais ${formatHoursMinutes(remaining)}`
-                  : 'Seu catálogo está guardado'}
-              </p>
               <h2 className="lp-section-title">
-                {firstName(preview.name)}, ative seu catálogo e comece a usar hoje
+                {firstName(preview.name)}, seu catálogo está pronto para publicar
               </h2>
-              <div className="lp-ss-link-pill lp-ss-link-pill--center">
-                <span className="lp-ss-link-dot" aria-hidden="true" />
-                {preview.displayUrl}
-              </div>
+              <PreviewLinkPill displayUrl={preview.displayUrl} onOpen={onOpenPreview} />
+              {remaining !== null && remaining > 0 && (
+                <p className="lp-ss-offer-timer">
+                  <span aria-hidden="true">⏳</span> Guardado por mais {formatHoursMinutes(remaining)}
+                </p>
+              )}
             </>
           ) : (
             <h2 className="lp-section-title">Ative seu LashAgenda</h2>
