@@ -670,6 +670,9 @@ html[data-lp-theme='luxury'] .lpv2 .lp-mockup-modal-close {
     top: 22px;
     right: 76px;
   }
+  /* Celular: só a mãozinha (a cápsula "Clique" cobria o título). */
+  .lpv2 .lpv2-medal-hint-text { display: none; }
+  .lpv2 .lpv2-medal-hint-hand { width: 28px; height: 28px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .lpv2 .lpv2-medal-hint { animation: none; opacity: 1; }
