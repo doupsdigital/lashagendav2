@@ -47,9 +47,12 @@ export const MonthlyCard: React.FC<PlanosProps & { destaque?: boolean }> = ({ on
           <span className="lp-tier-period">/mês</span>
         </div>
       </div>
-      <div className="lp-ss-cancel-box">
-        <strong>Cancele quando quiser</strong>
-        <span>Sem fidelidade · sem multa</span>
+      {/* Preço de lançamento (2026-12-22, pedido da dona, no lugar do "Cancele
+          quando quiser", que desceu para a lista). São duas PROMESSAS: o Mensal
+          sobe em breve, e quem já assina continua pagando este valor. */}
+      <div className="lp-ss-launch-box">
+        <strong>🔒 Preço de lançamento</strong>
+        <span>Esse valor vai subir em breve. Assine agora e garanta o seu enquanto for assinante.</span>
       </div>
       <ul className="lp-tier-bullets">
         {/* Ancoragem de preço (2026-12-22): compara com o que ela ganha num
@@ -59,6 +62,7 @@ export const MonthlyCard: React.FC<PlanosProps & { destaque?: boolean }> = ({ on
         <li><Emoji e="📅" /><span>App com agenda, clientes e faturamento</span></li>
         <li><Emoji e="🔔" /><span>Aviso no celular a cada agendamento</span></li>
         <li><Emoji e="⚡" /><span>Ativação na hora</span></li>
+        <li><Emoji e="✅" /><span>Cancele quando quiser, sem fidelidade nem multa</span></li>
       </ul>
       <button
         type="button"

@@ -979,3 +979,28 @@
   font-size: 0.85rem;
   font-weight: 600;
 }
+
+/* Preço de lançamento no cartão Mensal (2026-12-22). */
+.lp-ss-launch-box {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: -10px 0 20px;
+  padding: 11px 14px;
+  border: 1px solid #f5a3a3;
+  border-radius: 12px;
+  background: #fde8e8;
+  color: #9b1c1c;
+  text-align: center;
+}
+
+.lp-ss-launch-box strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.lp-ss-launch-box span {
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1.4;
+}

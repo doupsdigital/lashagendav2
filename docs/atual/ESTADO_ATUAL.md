@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-22 — prévia editável (parte 1: serviços e preços) pronta, em PR para a `main`; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
+> Última atualização: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
 
 ---
 
@@ -447,8 +447,7 @@ Web Push.
       o teste "só o Mensal" (mesmo dia) — na análise, separar por `landing_theme` em vez de
       comparar com o dia 1. Falhas pequenas conhecidas no Luxury do app: listras dos
       horários bloqueados na linha do dia ficam fracas; bolinha dos interruptores escurece.
-- [ ] **Prévia editável, parte 1 (2026-12-22, ok da dona no teste local; vai ao ar no merge
-      da PR)**. Hipótese: na prévia ela só digitava o nome e via serviços de exemplo, sem nada
+- [x] **Prévia editável, parte 1 (no ar; merge em 22/12 às 10:46, commit `7a5320a`)**. Hipótese: na prévia ela só digitava o nome e via serviços de exemplo, sem nada
       dela ali. Agora quem criou a prévia edita nome, preço, duração e mostrar/esconder de cada
       serviço (e preço/duração das opções da Manutenção), por 24h; o que ela mudou continua
       depois de pagar. **Só edita no navegador que criou** (cookie `sm_preview`), dentro da
@@ -461,7 +460,17 @@ Web Push.
       **Como medir (PostHog):** `preview_edit_open`, `preview_edit_saved`,
       `preview_reveal_open` (`from`: `creation`, `generator_link`, `offer_link`) e `edited` em
       `activate_click` e `checkout_click`. Depois do merge, evitar mexer na página por alguns
-      dias. **Parte 2 (não começada):** fotos na prévia, com limite de envio e limpeza das vencidas.
+      dias. **Checkouts do dia 1 (a dona conferiu
+      na Cakto):** as 3 saíram sem tentar pagar — nem Pix gerado, nem cartão recusado.
+      **Parte 2 (não começada):** fotos na prévia, com limite de envio e limpeza das vencidas.
+- [ ] **Faixa "Preço de lançamento" no cartão Mensal (2026-12-22, ok da dona no local; vai ao
+      ar no merge da PR)**: avermelhada, no lugar da caixa "Cancele quando quiser" (que desceu
+      para a lista de benefícios). Texto: "Esse valor vai subir em breve. Assine agora e garanta
+      o seu enquanto for assinante." **São compromissos da dona:** o Mensal vai subir (data e
+      valor ela decide) e quem já assina continua em R$ 24,90. Sem data na página de propósito.
+      Quando subir: trocar `src/lib/pricing.ts` junto com a Cakto e rever a faixa (`cards.tsx`).
+      Não usar R$ 39,90, que é o preço do Pro. **Na análise:** entrou no mesmo dia da prévia
+      editável; separar pelo horário do merge.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
