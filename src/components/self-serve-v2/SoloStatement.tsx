@@ -74,9 +74,9 @@ export function SoloStatement() {
           </span>
         </h2>
         <p className="lpv2-solo-sub">
-          Sem equipe, sem complicação:
+          Um catálogo lindo pra sua cliente.
           <br />
-          <strong>só o seu catálogo e a sua agenda.</strong>
+          <strong>Uma agenda organizada pra você.</strong>
         </p>
       </div>
     </section>
