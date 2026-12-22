@@ -463,14 +463,19 @@ Web Push.
       dias. **Checkouts do dia 1 (a dona conferiu
       na Cakto):** as 3 saíram sem tentar pagar — nem Pix gerado, nem cartão recusado.
       **Parte 2 (não começada):** fotos na prévia, com limite de envio e limpeza das vencidas.
-- [ ] **Faixa "Preço de lançamento" no cartão Mensal (2026-12-22, ok da dona no local; vai ao
-      ar no merge da PR)**: avermelhada, no lugar da caixa "Cancele quando quiser" (que desceu
+- [x] **Faixa "Preço de lançamento" no cartão Mensal (no ar; merge em 22/12 às 11:06, commit
+      `d79906b`)**: avermelhada, no lugar da caixa "Cancele quando quiser" (que desceu
       para a lista de benefícios). Texto: "Esse valor vai subir em breve. Assine agora e garanta
       o seu enquanto for assinante." **São compromissos da dona:** o Mensal vai subir (data e
       valor ela decide) e quem já assina continua em R$ 24,90. Sem data na página de propósito.
       Quando subir: trocar `src/lib/pricing.ts` junto com a Cakto e rever a faixa (`cards.tsx`).
       Não usar R$ 39,90, que é o preço do Pro. **Na análise:** entrou no mesmo dia da prévia
       editável; separar pelo horário do merge.
+- [ ] **Prévia sem a tela "Informações importantes" (2026-12-22, ok da dona no local; vai ao ar no merge da PR)**:
+      a prévia grátis mostra só capa, serviços e contato. Os itens continuam no banco e aparecem
+      quando ela ativa; editor e catálogos pagos não mudam (`CatalogLayout.tsx`, `!previewMode`).
+      Junto: no Luxury, a transição "Criando seu catálogo…", a janela de editar serviço e o aviso
+      "Deixe com a sua cara" seguem o tema (`.lm-preview-luxury` em `visual-editor.css`).
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.

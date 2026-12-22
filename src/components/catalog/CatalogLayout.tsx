@@ -789,8 +789,10 @@ export const CatalogLayout: React.FC<CatalogLayoutProps> = ({
         />
 
         {/* Seção Orientações — no editor aparece mesmo vazia (pra ela
-         *  preencher); no catálogo público some quando não tem nenhum item. */}
-        {(isEditMode || (catalogState.instructions?.items?.length || 0) > 0) && (
+         *  preencher); no catálogo público some quando não tem nenhum item. Na prévia
+         *  grátis nunca aparece (pedido real, 2026-12-22): só capa, serviços
+         *  e contato. Os itens seguem no banco e aparecem depois de ativar. */}
+        {!previewMode && (isEditMode || (catalogState.instructions?.items?.length || 0) > 0) && (
           <InstructionsSection
             instructions={catalogState.instructions}
             bgUrl={catalogState.instructions_bg_url}
