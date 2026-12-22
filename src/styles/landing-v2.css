@@ -3228,3 +3228,207 @@
     }
   }
 }
+
+/* "Não é sistema de salão" (2026-12-22, `SoloStatement.tsx`). Tudo visível
+   por padrão; `data-motion` esconde e `data-on` (na tela) anima. */
+.lpv2 .lpv2-solo {
+  --solo-ink: #8c1f45;
+  --solo-shine: #e88aa9;
+  --solo-tint: #fce8ed;
+  --solo-photo: 0.34;
+  position: relative;
+  overflow: hidden;
+  padding: 92px 0 100px;
+  text-align: center;
+  background: var(--solo-tint);
+}
+
+/* Em cima e embaixo, a cor da página cobre a foto aos poucos (`::after`).
+   Não usar `mask-image` aqui: a borda falhava em 1px e virava uma linha no
+   Luxury. Os lados já vêm transparentes no arquivo. A força dela atrás do texto é `--solo-photo`. */
+.lpv2 .lpv2-solo-bg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  pointer-events: none;
+}
+
+.lpv2 .lpv2-solo-bg::after {
+  content: '';
+  position: absolute;
+  inset: -2px 0;
+  background: linear-gradient(to bottom, var(--lp-bg) 4px, transparent 18%, transparent 82%, var(--lp-bg) calc(100% - 4px));
+}
+
+.lpv2 .lpv2-solo-bg img {
+  display: block;
+  width: max(122vw, 30rem);
+  max-width: 46rem;
+  height: auto;
+  opacity: var(--solo-photo);
+}
+
+.lpv2 .lpv2-solo-not {
+  margin: 0 0 18px;
+  font-size: clamp(1.05rem, 4.6vw, 1.35rem);
+  font-weight: 600;
+  color: var(--lp-text);
+}
+
+.lpv2 .lpv2-solo-not span {
+  position: relative;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-solo-not span::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: -0.15em;
+  top: 56%;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--solo-ink);
+  transform: rotate(-1deg);
+  transform-origin: left;
+}
+
+.lpv2 .lpv2-solo .lpv2-solo-title {
+  margin: 0;
+  font-size: clamp(2.3rem, 10.6vw, 4.2rem);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  text-align: center;
+  color: var(--lp-text);
+}
+
+.lpv2 .lpv2-solo-line {
+  display: block;
+}
+
+.lpv2 .lpv2-solo-word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lpv2 .lpv2-solo-l {
+  display: inline-block;
+}
+
+.lpv2 .lpv2-solo-hl {
+  position: relative;
+  display: inline-block;
+  margin-top: 0.02em;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 1.75em;
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+/* A cor vai em cada letra (não na palavra): no Safari, `background-clip:
+   text` some quando os filhos se movem. O respiro evita cortar a curva do
+   itálico. */
+.lpv2 .lpv2-solo-hl .lpv2-solo-l {
+  padding: 0.06em 0.09em 0.14em;
+  margin: -0.06em -0.09em -0.14em;
+  background: linear-gradient(105deg, var(--solo-ink) 42%, var(--solo-shine) 50%, var(--solo-ink) 58%) 100% 0 / 400% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.lpv2 .lpv2-solo-hl svg {
+  position: absolute;
+  left: 2%;
+  bottom: -0.1em;
+  width: 96%;
+  height: 0.17em;
+  fill: var(--solo-ink);
+}
+
+.lpv2 .lpv2-solo-sub {
+  margin: 30px 0 0;
+  font-size: clamp(1rem, 4.2vw, 1.2rem);
+  line-height: 1.55;
+  color: var(--lp-text);
+}
+
+.lpv2 .lpv2-solo-sub strong {
+  font-weight: 700;
+  color: var(--lp-text);
+}
+
+/* Esperando entrar na tela */
+.lpv2 .lpv2-solo[data-motion]:not([data-on]) :is(.lpv2-solo-bg img, .lpv2-solo-not, .lpv2-solo-l, .lpv2-solo-sub) {
+  opacity: 0;
+}
+
+.lpv2 .lpv2-solo[data-motion]:not([data-on]) .lpv2-solo-hl svg {
+  clip-path: inset(0 100% 0 0);
+}
+
+/* Na tela */
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-bg img {
+  animation: lpv2-solo-photo 2.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-not {
+  animation: lpv2-solo-fade 0.5s 0.1s ease-out both;
+}
+
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-not span::after {
+  animation: lpv2-solo-strike 0.45s 0.5s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-l {
+  animation: lpv2-solo-letter 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(0.6s + var(--i) * 26ms);
+}
+
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-hl .lpv2-solo-l {
+  animation:
+    lpv2-solo-letter 0.9s cubic-bezier(0.16, 1, 0.3, 1) both,
+    lpv2-solo-shine 4.5s ease-in-out 3;
+  animation-delay:
+    calc(0.6s + var(--i) * 32ms),
+    calc(0.7s + var(--i) * 70ms);
+}
+
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-hl svg {
+  animation: lpv2-solo-draw 0.7s 1.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+.lpv2 .lpv2-solo[data-on] .lpv2-solo-sub {
+  animation: lpv2-solo-fade 0.6s 1.7s ease-out both;
+}
+
+@keyframes lpv2-solo-photo {
+  from { opacity: 0; transform: scale(1.12); }
+}
+
+@keyframes lpv2-solo-fade {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes lpv2-solo-strike {
+  from { transform: rotate(-1deg) scaleX(0); }
+}
+
+@keyframes lpv2-solo-letter {
+  from { opacity: 0; transform: translateY(0.55em) rotate(9deg); }
+}
+
+@keyframes lpv2-solo-shine {
+  0% { background-position: 100% 0; }
+  35%, 100% { background-position: 0 0; }
+}
+
+@keyframes lpv2-solo-draw {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
