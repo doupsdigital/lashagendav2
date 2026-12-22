@@ -382,6 +382,8 @@ export interface ProfessionalStudio {
   booking_live: boolean;
   booking_mode: BookingMode;
   agenda_paused: boolean;
+  /** Tema do app (Configurações → Aparência do app). */
+  app_theme: 'rose' | 'luxury';
   manual_plan: boolean;
   /** Plano Pro (parte 2): ficha da cliente e relatórios. */
   has_pro: boolean;
@@ -414,6 +416,8 @@ export function studioToProfessional(studio: StudioRow): ProfessionalStudio {
     booking_live: isBookingLive(studio),
     booking_mode: studio.booking_mode,
     agenda_paused: studio.agenda_paused,
+    // Sem a coluna (migração ainda não rodada) fica no Rosé.
+    app_theme: studio.app_theme === 'luxury' ? 'luxury' : 'rose',
     manual_plan: studio.manual_plan,
     has_pro: hasProAccess(studio),
     pro_until: studio.pro_until ?? null,

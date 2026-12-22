@@ -14,6 +14,7 @@ import {
   Home,
   LifeBuoy,
   Link2,
+  Palette,
   ListChecks,
   Lock,
   Menu,
@@ -101,6 +102,13 @@ function buildGroups(info: AppMenuInfo): { title: string; items: Item[] }[] {
           label: 'Meu link e QR Code',
           href: `${base}/config#link`,
           icon: Link2,
+          hardLink: true,
+        },
+        {
+          // Tema do app (Luxury, etapa 3).
+          label: 'Aparência do app',
+          href: `${base}/config#aparencia`,
+          icon: Palette,
           hardLink: true,
         },
         {

@@ -1,13 +1,15 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Clock, CalendarX, PauseCircle, UserCircle, Bell, LifeBuoy, Store, SlidersHorizontal, Link2, Wallet, Gift } from 'lucide-react';
+import { Clock, CalendarX, PauseCircle, UserCircle, Bell, LifeBuoy, Palette, Store, SlidersHorizontal, Link2, Wallet, Gift } from 'lucide-react';
 import type { Step } from 'react-joyride';
 import { SectionCard } from '@/components/app-shell/SectionCard';
 import { ProductTour } from '@/components/tour/ProductTour';
 import { BusinessHoursEditor } from './BusinessHoursEditor';
 import { ScheduleBlocksManager } from './ScheduleBlocksManager';
 import { AgendaPauseSection } from './AgendaPauseSection';
+import { AppThemeSection } from './AppThemeSection';
+import type { AppTheme } from '@/lib/app-theme';
 import { AccountSection } from './AccountSection';
 import { NotificationsSection } from './NotificationsSection';
 import { SupportSection } from './SupportSection';
@@ -33,6 +35,8 @@ interface ConfigAccordionProps {
   bookingEnabled: boolean;
   /** Ela mesma pausou o agendamento automático temporariamente (Fase 23). */
   agendaPaused: boolean;
+  /** Tema do app (Luxury, etapa 3). */
+  appTheme: AppTheme;
   /** Conta do Supabase Auth já vinculada pro login real (Fase 17) — null
    *  enquanto a profissional só entra pelo link mágico. */
   authUserId: string | null;
@@ -52,7 +56,7 @@ interface ConfigAccordionProps {
   hasPro: boolean;
 }
 
-type SectionKey = 'negocio' | 'link' | 'regras' | 'sinal' | 'fidelidade' | 'horarios' | 'bloqueios' | 'pausar' | 'conta' | 'notificacoes' | 'suporte';
+type SectionKey = 'negocio' | 'link' | 'regras' | 'sinal' | 'fidelidade' | 'horarios' | 'bloqueios' | 'pausar' | 'conta' | 'notificacoes' | 'aparencia' | 'suporte';
 
 /** Acordeão da aba Config — 3 seções que já existiam (`BusinessHoursEditor`,
  *  `ScheduleBlocksManager`, `SubscriptionSection`), agora dentro de
@@ -67,6 +71,7 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
   scheduleBlocks,
   bookingEnabled,
   agendaPaused,
+  appTheme,
   authUserId,
   business,
   bookingRules,
@@ -88,6 +93,7 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
     pausar: false,
     conta: false,
     notificacoes: false,
+    aparencia: false,
     suporte: false,
   });
 
@@ -119,6 +125,7 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
       bloqueios: 'bloqueios',
       pausar: 'pausar',
       notificacoes: 'notificacoes',
+      aparencia: 'aparencia',
       suporte: 'suporte',
     };
     const key = sectionForHash[hash];
@@ -180,6 +187,7 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
               : []),
           ]
         : []),
+      buildStep('aparencia', 'Aparência do app', 'Escolha o visual do seu app: Rosé (claro) ou Luxury (escuro com dourado).'),
       buildStep(
         'conta',
         'Minha conta',
@@ -313,6 +321,18 @@ export const ConfigAccordion: React.FC<ConfigAccordionProps> = ({
           </SectionCard>
         </div>
       )}
+
+      <div id="aparencia">
+        <SectionCard
+          icon={Palette}
+          title="Aparência do app"
+          isOpen={open.aparencia}
+          onToggle={() => toggle('aparencia')}
+          dataTour="aparencia-header"
+        >
+          <AppThemeSection slug={slug} initialTheme={appTheme} />
+        </SectionCard>
+      </div>
 
       <div id="conta">
         <SectionCard

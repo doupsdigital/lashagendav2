@@ -38,6 +38,8 @@ export interface StudioRow {
   cta_bg_url: string | null;
   layout_model: LayoutModelValue;
   theme_variant: ThemeVariantValue;
+  /** Tema do app da profissional (Configurações), separado do catálogo. */
+  app_theme?: ThemeVariantValue;
   categories: string[];
   instructions_items: InstructionItemRow[];
 

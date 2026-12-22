@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { FakeBookingModal } from '@/components/catalog/modals/FakeBookingModal';
 import type { ProcedureItem } from '@/types/catalog';
 import { trackFunnel } from './funnel';
+import { getLandingTheme } from './LandingThemeToggle';
 
 /** Agendamento de exemplo aberto pelo carrossel de técnicas (2026-12-21,
  *  pedido da dona): a profissional toca numa técnica e agenda como se fosse
@@ -35,7 +36,8 @@ export function TechniqueBooking({ service, onClose }: { service: ProcedureItem;
 
   if (!mounted) return null;
   return createPortal(
-    <div style={{ position: 'relative', zIndex: 1000 }}>
+    // `data-theme`: o modal do catálogo já tem o tema Luxury (scheduling-wizard.css).
+    <div style={{ position: 'relative', zIndex: 1000 }} data-theme={getLandingTheme() === 'luxury' ? 'luxury' : undefined}>
       <FakeBookingModal
         service={service}
         onClose={onClose}

@@ -1,6 +1,7 @@
 import { FbclidTracker } from '@/components/tracking/FbclidTracker';
 import { MetaPixelTracker } from '@/components/tracking/MetaPixelTracker';
 import { PostHogTracker } from '@/components/tracking/PostHogTracker';
+import { LANDING_THEME_SCRIPT } from './LandingThemeToggle';
 import { SelfServeLandingPage } from './SelfServeLandingPage';
 import { LANDING_NICHE_CONTENT } from './landing-content';
 import type { LandingVersion } from './funnel';
@@ -14,6 +15,8 @@ import type { LandingVersion } from './funnel';
 export function LashLandingEntry({ version }: { version: LandingVersion }) {
   return (
     <>
+      {/* Tema Rosé × Luxury aplicado antes da página aparecer (teste, 2026-12-22). */}
+      <script dangerouslySetInnerHTML={{ __html: LANDING_THEME_SCRIPT }} />
       <MetaPixelTracker />
       <FbclidTracker />
       <PostHogTracker variant={version} />

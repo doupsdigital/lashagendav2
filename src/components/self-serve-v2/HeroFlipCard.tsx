@@ -27,6 +27,62 @@ const MOCKUP_SRC = '/mockup_lash_bom.webp';
 const BRUSH_LEGS = ['/landing/x-pincel-1.webp', '/landing/x-pincel-2.webp'];
 /** GIF transparente de 1px: para quem NÃO pediu menos movimento, o
  *  `<picture>` escolhe isto e a imagem parada nem é baixada. */
+/** Tela do catálogo em Luxury desenhada em código por cima da tela rosa do
+ *  mockup (teste Rosé × Luxury, 2026-12-22). A moldura do celular continua
+ *  a da imagem; no Rosé esta tela fica escondida (CSS em landing-luxury.css). */
+const LUX_TILES = [
+  { name: 'Volume Brasileiro', photo: 'volume-brasileiro', price: 150 },
+  { name: 'Clássico Fio a Fio', photo: 'classico-fio-a-fio', price: 120 },
+  { name: 'Volume Egípcio', photo: 'volume-egipcio', price: 180 },
+  { name: 'Volume Híbrido', photo: 'volume-hibrido', price: 160 },
+];
+
+function LuxuryCatalogScreen() {
+  return (
+    <div className="lpv2-hm" aria-hidden="true">
+      <div className="lpv2-hm-in">
+        <span className="lpv2-hm-notch" />
+        <div className="lpv2-hm-top">
+          <span className="lpv2-hm-pill lpv2-hm-pill--on">Mosaico</span>
+          <span className="lpv2-hm-etq">
+            Catálogo de
+            <br />
+            Procedimentos
+          </span>
+          <span className="lpv2-hm-pill">Clássico</span>
+        </div>
+        <p className="lpv2-hm-title">
+          Escolha o seu <em>estilo</em>
+        </p>
+        <p className="lpv2-hm-sub">Toque nos Cards para ver detalhes, tempo e valores.</p>
+        <div className="lpv2-hm-chips">
+          <span className="lpv2-hm-chip lpv2-hm-chip--on">Todos (10)</span>
+          <span className="lpv2-hm-chip">Extensão de Cílios (6)</span>
+          <span className="lpv2-hm-chip">Sobrancelhas</span>
+        </div>
+        <span className="lpv2-hm-count">Mostrando 10 procedimentos</span>
+        <div className="lpv2-hm-grid">
+          {LUX_TILES.map((tile) => (
+            <div key={tile.name} className="lpv2-hm-tile">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`/landing/mural/${tile.photo}.webp`} alt="" loading="lazy" decoding="async" />
+              <span className="lpv2-hm-scrim" />
+              <span className="lpv2-hm-tile-body">
+                <span className="lpv2-hm-cat">Extensão de Cílios</span>
+                <b>{tile.name}</b>
+                <span className="lpv2-hm-meta">
+                  <em>R$ {tile.price}</em>
+                  <small>1h30</small>
+                </span>
+              </span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
 
 interface HeroFlipCardProps {
@@ -152,6 +208,7 @@ export function HeroFlipCard({ alt, fallbackSrc }: HeroFlipCardProps) {
             <div className="lpv2-flip-face lpv2-flip-back">
               <div className="lpv2-flip-mockup">
                 <img src={MOCKUP_SRC} alt="" width={1024} height={1536} decoding="async" />
+                <LuxuryCatalogScreen />
                 <span className="lpv2-flip-shine" aria-hidden="true" />
               </div>
             </div>

@@ -70,6 +70,8 @@ CREATE TABLE public.studios (
                                CHECK (layout_model IN ('mosaico', 'classico')),
     theme_variant              TEXT NOT NULL DEFAULT 'rose'
                                CHECK (theme_variant IN ('rose', 'luxury')),
+    app_theme                  TEXT NOT NULL DEFAULT 'rose'      -- tema do app da profissional
+                               CHECK (app_theme IN ('rose', 'luxury')),
     categories                 TEXT[] NOT NULL DEFAULT '{}',   -- ordem das categorias
     instructions_items         JSONB NOT NULL DEFAULT '[]'::jsonb, -- [{id,title,description}]
 

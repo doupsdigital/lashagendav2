@@ -27,7 +27,8 @@ const TONE_CLASSES: Record<NonNullable<StatCardProps['tone']>, { border: string;
 export const StatCard: React.FC<StatCardProps> = ({ icon: Icon, label, value, tone = 'rose', onClick, href, dataTour }) => {
   const t = TONE_CLASSES[tone];
   const isInteractive = Boolean(onClick || href);
-  const className = `relative overflow-hidden bg-surface border ${t.border} rounded-2xl p-4 shadow-sm text-left w-full block ${
+  // `stat-card--${tone}`: gancho do tema Luxury do app (app-luxury.css).
+  const className = `stat-card--${tone} relative overflow-hidden bg-surface border ${t.border} rounded-2xl p-4 shadow-sm text-left w-full block ${
     isInteractive ? 'cursor-pointer hover:shadow-md transition-shadow' : ''
   }`;
 

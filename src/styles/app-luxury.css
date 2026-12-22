@@ -1,0 +1,240 @@
+/* ==========================================================================
+   APP DA PROFISSIONAL — TEMA LUXURY (etapa 1, 2026-12-22)
+   ==========================================================================
+   As cores do app (rose-*, cream, surface, linen, ink) são variáveis desde
+   2026-12-22 (`tailwind.config.js`; valores do Rosé em `globals.css`). Aqui
+   o Luxury só redefine essas variáveis — a paleta do tema Luxury do
+   catálogo: quase preto quente, marfim e champanhe/bronze.
+
+   Vale em dois lugares:
+   - no app, quando o <html> tem `data-app-theme="luxury"` (script no
+     layout de /app/[slug]; por enquanto `?tema=luxury`);
+   - na página de venda em Luxury, dentro do celular do tour do app
+     (`.lpv2-tour-screen`), que usa as mesmas peças do app.
+
+   Escala "rose" no Luxury: 50–200 viram fundos e bordas escuros, 500–600 o
+   bronze dos botões (texto branco continua legível) e 700–950 o champanhe
+   claro dos textos de destaque. Onde 700+ aparece como FUNDO (hover,
+   degradês), as regras do fim devolvem o bronze. */
+
+html[data-app-theme='luxury'],
+html[data-lp-theme='luxury'] .lpv2-tour-screen {
+  --app-rose-50: 30 24 21;
+  --app-rose-100: 38 31 26;
+  --app-rose-200: 62 49 40;
+  --app-rose-300: 96 76 60;
+  --app-rose-400: 140 110 86;
+  --app-rose-500: 176 138 104;
+  --app-rose-600: 168 125 86;
+  --app-rose-700: 217 184 150;
+  --app-rose-800: 230 203 173;
+  --app-rose-900: 239 220 198;
+  --app-rose-950: 246 236 224;
+  --app-cream: 15 12 11;
+  --app-surface: 26 21 18;
+  --app-linen: 46 38 33;
+  --app-ink: 243 239 233;
+  --app-ink-soft: 185 173 163;
+  --app-ink-faint: 138 126 117;
+}
+
+html[data-app-theme='luxury'],
+html[data-app-theme='luxury'] body {
+  background: #0f0c0b;
+  color: #f3efe9;
+  color-scheme: dark;
+}
+
+/* Prefixo das regras abaixo (os dois lugares onde o Luxury vale). */
+
+/* ---------- Branco, cinza e neutros ---------- */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-white {
+  background-color: rgb(26 21 18);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.hover\:bg-white:hover, .active\:bg-white:active) {
+  background-color: rgb(38 31 26);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .border-white {
+  border-color: rgb(46 38 33);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.bg-gray-100, .bg-gray-200, .bg-neutral-100) {
+  background-color: rgb(42 34 29);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.hover\:bg-gray-200:hover, .hover\:bg-gray-300:hover) {
+  background-color: rgb(52 42 36);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-gray-400, .text-gray-600, .text-gray-700, .text-neutral-500, .text-neutral-600) {
+  color: rgb(185 173 163);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.border-gray-200, .border-l-gray-400) {
+  border-color: rgb(46 38 33);
+}
+
+/* ---------- Bronze onde a escala 700+ aparece como fundo ---------- */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.bg-rose-700, .bg-rose-950, .hover\:bg-rose-700:hover, .hover\:bg-rose-800:hover) {
+  background-color: rgb(140 104 72);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .from-rose-700 {
+  /* Só a cor inicial: o resto do degradê (to-*) continua valendo. */
+  --tw-gradient-from: rgb(140 104 72) var(--tw-gradient-from-position);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .to-rose-700 {
+  --tw-gradient-to: rgb(120 88 60) var(--tw-gradient-to-position);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .accent-rose-600 {
+  accent-color: #c9a389;
+}
+
+/* ---------- Cores com significado (mesmo sentido, tom para fundo escuro) ---------- */
+/* Verde: confirmado, concluído, pago */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.bg-emerald-50, .bg-green-50, .bg-green-100, .hover\:bg-green-100:hover) {
+  background-color: rgb(16 185 129 / 0.14);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-green-200 {
+  background-color: rgb(16 185 129 / 0.26);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-emerald-600, .text-emerald-700, .text-green-600) {
+  color: rgb(110 231 183);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-emerald-800, .text-emerald-900, .text-green-800, .text-green-900) {
+  color: rgb(167 243 208);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.border-emerald-200, .border-green-200, .border-green-300) {
+  border-color: rgb(52 211 153 / 0.35);
+}
+/* Âmbar: pendente, aguardando */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.bg-amber-50, .bg-amber-100, .hover\:bg-amber-50:hover, .hover\:bg-amber-100:hover) {
+  background-color: rgb(245 158 11 / 0.14);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-amber-200 {
+  background-color: rgb(245 158 11 / 0.26);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-amber-600, .text-amber-700) {
+  color: rgb(252 211 77);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-amber-800, .text-amber-900) {
+  color: rgb(253 230 138);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.border-amber-200, .border-amber-300, .border-amber-400) {
+  border-color: rgb(245 158 11 / 0.4);
+}
+/* Vermelho: cancelado, falta, recusar */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.bg-red-50, .hover\:bg-red-50:hover, .hover\:bg-red-100:hover) {
+  background-color: rgb(239 68 68 / 0.14);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-red-200 {
+  background-color: rgb(239 68 68 / 0.26);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-red-600, .text-red-800, .text-red-900) {
+  color: rgb(252 165 165);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.border-red-200, .border-red-300, .border-red-400) {
+  border-color: rgb(248 113 113 / 0.4);
+}
+/* Azul: informação */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.bg-blue-50, .hover\:bg-blue-100:hover) {
+  background-color: rgb(59 130 246 / 0.14);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-blue-200 {
+  background-color: rgb(59 130 246 / 0.26);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-blue-600, .text-blue-800, .text-blue-950) {
+  color: rgb(147 197 253);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.border-blue-100, .border-blue-200, .border-blue-300) {
+  border-color: rgb(96 165 250 / 0.35);
+}
+/* Dourado do Pro / fidelidade (cores fixas nos componentes) */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-\[\#FFF8EC\] {
+  background-color: rgb(215 154 43 / 0.12);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.text-\[\#8A6410\], .text-\[\#6B5528\]) {
+  color: rgb(240 208 138);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .border-\[\#F3E6CE\] {
+  border-color: rgb(215 154 43 / 0.35);
+}
+
+/* ---------- Celular do tour na página de venda ---------- */
+html[data-lp-theme='luxury'] .lpv2 .lpv2-tour-screen {
+  background: #0f0c0b;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-statusbar {
+  color: #f3efe9;
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-sb-battery {
+  border-color: rgba(243, 239, 233, 0.5);
+}
+html[data-lp-theme='luxury'] .lpv2 .lpv2-sb-battery::after {
+  background: rgba(243, 239, 233, 0.5);
+}
+
+/* ---------- Cartão "Aguardando você" (tom âmbar do StatCard) ----------
+   No escuro o amarelo gritava (pedido da dona): vira o destaque champanhe. */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.stat-card--amber, .bg-surface.border-amber-200) {
+  border-color: rgb(201 163 137 / 0.55);
+  background: linear-gradient(160deg, rgb(46 36 29) 0%, rgb(26 21 18) 100%);
+  box-shadow: 0 0 18px rgb(201 163 137 / 0.12);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.stat-card--amber, .bg-surface.border-amber-200) .text-amber-200 {
+  color: rgb(201 163 137 / 0.28);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.stat-card--amber, .bg-surface.border-amber-200) .text-amber-600 {
+  color: rgb(201 163 137);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) :is(.stat-card--amber, .bg-surface.border-amber-200) .text-amber-700 {
+  color: rgb(232 201 168);
+}
+
+/* ==========================================================================
+   ETAPA 2 — resto do app (Configurações, ficha, fidelidade, sinal, plano,
+   avisos, tutoriais). Quase tudo já segue as variáveis acima; aqui só as
+   cores fixas que sobraram nessas telas.
+   ========================================================================== */
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-white\/70 {
+  background-color: rgb(26 21 18 / 0.7);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-emerald-100 {
+  background-color: rgb(16 185 129 / 0.2);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .text-amber-900\/80 {
+  color: rgb(253 230 138 / 0.8);
+}
+:is(html[data-app-theme='luxury'], html[data-lp-theme='luxury'] .lpv2-tour-screen) .bg-\[\#FBF3E3\] {
+  background-color: rgb(215 154 43 / 0.12);
+}
+
+/* ---------- Tutoriais animados (o celular desenhado e as legendas) ---------- */
+html[data-app-theme='luxury'] :is(.tut-screen, .tut-app, .tut-statusbar) {
+  background: #0f0c0b;
+}
+html[data-app-theme='luxury'] .tut-statusbar {
+  color: #f3efe9;
+}
+html[data-app-theme='luxury'] .tut-step-dot.is-current {
+  background: #dfa87a;
+}
+html[data-app-theme='luxury'] .tut-caption {
+  background: #1a1512;
+  box-shadow: 0 0 0 1px rgb(201 163 137 / 0.25), 0 2px 8px rgb(0 0 0 / 0.4);
+  color: #f3efe9;
+}
+html[data-app-theme='luxury'] .tut-caption-num {
+  background: linear-gradient(135deg, #c9a389 0%, #dfa87a 100%);
+  color: #1a120e;
+}
+html[data-app-theme='luxury'] .tut-caption.is-new {
+  animation-name: tut-lux-cap-pulse;
+}
+@keyframes tut-lux-cap-pulse {
+  0% { transform: scale(1); border-color: transparent; }
+  30% { transform: scale(1.05); border-color: #dfa87a; box-shadow: 0 0 0 4px rgb(223 168 122 / 0.35); }
+  100% { transform: scale(1); border-color: transparent; box-shadow: 0 0 0 1px rgb(201 163 137 / 0.25), 0 2px 8px rgb(0 0 0 / 0.4); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-app-theme='luxury'] .tut-caption.is-new { animation-name: tut-lux-cap-color; }
+}
+@keyframes tut-lux-cap-color {
+  0%, 40% { border-color: #dfa87a; }
+  100% { border-color: transparent; }
+}

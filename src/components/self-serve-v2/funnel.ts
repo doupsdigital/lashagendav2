@@ -121,7 +121,9 @@ export function trackPixel(event: string, params?: Record<string, unknown>) {
 }
 
 export function trackFunnel(event: string, properties?: Record<string, unknown>) {
-  capture(event, { funnel: 'lash_self_serve', variant: landingVersion, ...properties });
+  // Tema da página (teste Rosé × Luxury, 2026-12-22) vai em todo evento do funil.
+  const landingTheme = typeof document !== 'undefined' && document.documentElement.getAttribute('data-lp-theme') === 'luxury' ? 'luxury' : 'rose';
+  capture(event, { funnel: 'lash_self_serve', variant: landingVersion, landing_theme: landingTheme, ...properties });
 }
 
 /** Tempo restante até `expiresAt`, atualizado a cada `intervalMs`. */
