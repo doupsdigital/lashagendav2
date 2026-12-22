@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-22 — teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões.** (Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
+> Última atualização: **2026-12-22 — tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** (Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.)
 
 ---
 
@@ -427,6 +427,26 @@ Web Push.
         InitiateCheckout na Cakto e compras, por prévia criada. O Mensal sozinho mede se o
         preço baixo por mês destrava a compra; o próximo passo pode ser `plano-anual` ou
         voltar a `dois-planos`, decisão da dona.
+- [x] **Teste do tema Luxury (no ar desde 2026-12-22, merge dos commits `9937a23` +
+      `f6b30f1`)**. Ideia da dona: no StudioMenu a versão mais usada pelas clientes era a
+      Luxury (escura com dourado). **Landing** (`/lash`, `/lashc`, `/`): abre sempre no
+      **Rosé**; um medalhão no canto do topo (rosa ↔ coroa, gira 360° ao tocar; mãozinha
+      pulsando, com "Clique" só no computador) troca a página inteira, mockups incluídos,
+      para Luxury. A escolha fica no aparelho (`localStorage` `lp_theme`; `?tema=luxury`
+      abre já no Luxury) e a **prévia gerada sai no tema escolhido**. A faixa diagonal do
+      canto ficou escondida (teste da dona; voltar é tirar a regra no fim de
+      `src/styles/landing-luxury.css`). **App:** tema Luxury em todas as telas e tutoriais;
+      cada profissional escolhe em Configurações → "Aparência do app" (`studios.app_theme`,
+      padrão `rose`, migração `20261222_app_theme.sql` rodada em dev e prod); o catálogo
+      continua com o tema próprio (`theme_variant`). Código: `LandingThemeToggle.tsx`,
+      `src/styles/landing-luxury.css`, `src/styles/app-luxury.css` (cores do app viraram
+      variáveis CSS no `tailwind.config.js`/`globals.css`), `src/lib/app-theme.ts`.
+      **Como medir (PostHog):** todo evento do funil leva `landing_theme` (`rose`/`luxury`)
+      e cada toque no medalhão gera `landing_theme_switch`. Comparar, por tema: quantas
+      trocam para Luxury, prévias criadas e cliques em "Ativar". **Atenção:** roda junto com
+      o teste "só o Mensal" (mesmo dia) — na análise, separar por `landing_theme` em vez de
+      comparar com o dia 1. Falhas pequenas conhecidas no Luxury do app: listras dos
+      horários bloqueados na linha do dia ficam fracas; bolinha dos interruptores escurece.
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
