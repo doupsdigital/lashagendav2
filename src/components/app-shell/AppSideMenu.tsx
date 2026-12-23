@@ -26,6 +26,7 @@ import {
   X,
   PlayCircle,
 } from 'lucide-react';
+import { FOR_YOU_AVAILABLE } from '@/lib/for-you-products';
 
 /** Menu lateral do app (parte 2 — "menu sanduíche", como no LashAgenda v1).
  *  O layout do app (`app/[slug]/layout.tsx`) liga o menu com os dados do
@@ -118,11 +119,10 @@ function buildGroups(info: AppMenuInfo): { title: string; items: Item[] }[] {
         },
       ],
     },
-    {
-      // Vitrine "Para você" (parte 2, seção 6): outros produtos da dona.
-      title: 'Mais para você',
-      items: [{ label: 'Para você', href: `${base}/para-voce`, icon: Sparkles }],
-    },
+    // Vitrine "Para você" (parte 2, seção 6): outros produtos da dona, só com algum no ar.
+    ...(FOR_YOU_AVAILABLE.length
+      ? [{ title: 'Mais para você', items: [{ label: 'Para você', href: `${base}/para-voce`, icon: Sparkles }] }]
+      : []),
     ...(plan.length ? [{ title: 'Plano', items: plan }] : []),
     {
       title: 'Ajuda',

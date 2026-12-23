@@ -33,6 +33,7 @@ export const RESERVED_SLUGS = [
   'clientes',
   'splash',
   'landing',
+  'para-voce', // imagens do cartão "Para você" (2026-12-23)
   // Ambientes
   'dev',
   'desenv',

@@ -492,13 +492,19 @@ Web Push.
         /admin/numeros, "Em teste grátis" e "Teste virou assinatura". Avaliar só depois que as
         primeiras turmas completarem os 7 dias. **Descontar dos números:** `testecakto` (teste da dona).
       - **Testes:** `scripts/test-trial-rules.mjs` e `scripts/e2e/12-teste-gratis.mjs` (46 casos).
+- [ ] **"Para você": cartão no Início pronto, mas DESLIGADO junto com o menu (2026-12-23).** Conferência dos 3 produtos: páginas e
+      checkouts no ar, mas o endereço do Supabase dos três não existe mais (pausado ou excluído), então quem compra não recebe acesso.
+      Chave por produto: `available` em `src/lib/for-you-products.ts` (com os três em `false`, somem menu, tela e cartão).
+      Regras do cartão em `src/lib/for-you-pick.ts`; fora de produção, `?paravoce=lashbox` no Início mostra mesmo desligado.
+      Preços conferidos: Manual R$ 19,99 (R$ 19 + R$ 0,99 da Cakto), Agenda Lotada R$ 37 e LashBox R$ 19,90/mês (Kiwify).
+      - **Falta:** a dona achar os projetos nas contas do Supabase (restaurar ou recriar) e ver se alguém pagou sem receber;
+        testar compra, acesso e login de cada um; só então ligar a chave dele. No app do Manual, o LashBox ainda aparece a R$ 22,90.
 - [x] **Lembretes do teste grátis (no ar desde 2026-12-23 10:21, PR #66, commit `589767f`)**. Rotina `/api/cron/trial-reminders`, todo dia
       entre 10h e 11h: dia 2 (ajuda a usar), dia 5 e último dia (direto ao checkout). Para quando ela
       assina. Migração `20261223_teste_gratis_lembretes.sql` (`trial_reminder_sent`), rodada em dev e prod.
       Rotina ativa na Vercel (3 no total). **A conferir em 24/12, 10h–11h:** primeiro lembrete real, no
       e-mail do `testecakto`. A Vercel marca Cron Jobs como "legacy" (troca automática para Schedules
       depois de 30/06/2027): nada a fazer agora. Testes: `test-trial-rules`, `test-access-email` e `scripts/e2e/13-lembretes-teste.mjs`.
-      - **Ainda por fazer:** cartão "Para você" no Início (a dona vai pedir uma coisa antes).
 - [x] **Limpeza dos testes não assinados (no ar desde 2026-12-23 10:39, PR #67, commit `bb56da9`)**.
       O que ela montou fica guardado 30 dias depois do fim. No 23º dia sai o aviso por e-mail (rotina das
       10h, que grava `trial_delete_at`); no 30º, a rotina `cleanup-previews` apaga estúdio, fotos e

@@ -118,6 +118,10 @@ O resto de Clientes (cadastro, busca, perfil, histórico, faltas, botão de What
 
 ## 6. Vitrine "Para você" (outros produtos da dona)
 
+> **Atualização 2026-12-23:** além do menu, um cartão no fim do Início oferece um produto por vez, depois dos primeiros
+> passos, e abre um painel com telas reais. Menu, tela e cartão só mostram produto com `available: true`; os três
+> estão desligados até voltarem a funcionar. Manual da Lash: R$ 19,99.
+
 - Tela dentro do app (no menu ou em Configurações — **não** na barra de baixo) com cards dos outros
   produtos: **Manual da Lash** (R$ 27), **Agenda Lotada** (R$ 37), **LashBox** (R$ 19,90/mês) e o
   **LashAgenda Pro** em destaque, quando existir.
