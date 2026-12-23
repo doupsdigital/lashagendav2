@@ -47,6 +47,31 @@ export function saleMessage(input: {
   return lines.filter((l) => l !== null).join('\n');
 }
 
+/** E-mail que não chegou, avisado pelo Resend (2026-12-23). */
+export function emailProblemMessage(input: {
+  problem: 'bounced' | 'delayed' | 'failed' | 'suppressed';
+  subject: string | null;
+  name: string | null;
+  slug: string | null;
+  at: Date;
+}): string {
+  const title = {
+    bounced: '📭 E-mail recusado: não chegou',
+    delayed: '⏳ E-mail atrasado: ainda não chegou',
+    failed: '📭 E-mail falhou: não saiu',
+    suppressed: '📭 E-mail bloqueado: não saiu',
+  }[input.problem];
+  return [
+    title,
+    '',
+    input.slug ? studioLine(input.name, input.slug) : '👤 Estúdio não identificado: conferir no painel do Resend',
+    input.subject ? `✉️ ${input.subject}` : null,
+    `🕒 ${brDateTime(input.at)}`,
+  ]
+    .filter((l) => l !== null)
+    .join('\n');
+}
+
 export function canceledMessage(input: { name: string | null; slug: string; paidUntil: string | null }): string {
   return `🔕 Assinatura cancelada\n\n${studioLine(input.name, input.slug)}\n📅 Acesso até ${brDate(input.paidUntil)}`;
 }
