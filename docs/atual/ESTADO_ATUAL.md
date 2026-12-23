@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-23 — teste grátis de 7 dias, lembretes por e-mail e limpeza dos testes não assinados no ar; ver item "Teste grátis de 7 dias" nas pendências.** (Antes, no mesmo dia: **entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
+> Última atualização: **2026-12-23 — teste grátis de 7 dias, lembretes por e-mail e limpeza dos testes não assinados no ar; ver item "Teste grátis de 7 dias" nas pendências. "Para você" na barra, com os três produtos, também no ar.** (Antes, no mesmo dia: **entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
 
 ---
 
@@ -492,7 +492,7 @@ Web Push.
         /admin/numeros, "Em teste grátis" e "Teste virou assinatura". Avaliar só depois que as
         primeiras turmas completarem os 7 dias. **Descontar dos números:** `testecakto` (teste da dona).
       - **Testes:** `scripts/test-trial-rules.mjs` e `scripts/e2e/12-teste-gratis.mjs` (46 casos).
-- [ ] **"Para você" na barra e Clientes no Início (2026-12-23; na `desenv`, falta o merge).** Barra: Início, Catálogo, (Agenda),
+- [x] **"Para você" na barra e Clientes no Início (no ar desde 2026-12-23, PRs #68, #69 e #70).** Barra: Início, Catálogo, (Agenda),
       Para você, Config. No Início, o cartão "Clientes" (total) ficou no lugar de "Faturado hoje". A tela "Para você" e o cartão no fim do
       Início abrem o mesmo painel animado (`src/components/for-you/`); regras do cartão em `src/lib/for-you-pick.ts`. Fora de produção,
       `?paravoce=lashbox` no Início mostra o cartão sem as regras. Demonstração da página de venda e tutoriais no novo formato.
@@ -504,8 +504,8 @@ Web Push.
         `bbrzvlgqgmnjqocavgrd`, Supabase da conta lashhubapp (org Lash Hub); e-mail pelo Resend da conta donidevrs. Conferidos: código por e-mail,
         entrada, progresso salvo e aviso de teste da Kiwify com o token certo. Compra real não testada. O banco antigo
         (`bybnteosizgqaglxcnkn`, pausado na conta do LashAgenda) não é mais usado.
-      - **Repositório `agendalotada` desatualizado:** o CLAUDE.md e os guias citam o banco antigo, e a função `request-login` publicada tem uma
-        conferência a mais (só a compra do produto principal dá acesso).
+      - **Repositório `agendalotada`:** atualizado em 23/12 (commit `8b93097`): banco novo na documentação, função de login e permissões.
+      - **Supabase grátis pausa projeto com pouco uso** (avisa por e-mail antes): pausado, quem compra fica sem acesso. Vale para os três.
       - **Falta conferir:** vendas feitas enquanto os bancos estavam pausados (a Cakto não reenvia avisos). No app do Manual, o LashBox ainda
         aparece a R$ 22,90.
 - [x] **Lembretes do teste grátis (no ar desde 2026-12-23 10:21, PR #66, commit `589767f`)**. Rotina `/api/cron/trial-reminders`, todo dia
