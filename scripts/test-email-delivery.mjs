@@ -1,0 +1,51 @@
+// Entrega do acesso (2026-12-23) — `node scripts/test-email-delivery.mjs`.
+import { createHmac } from 'node:crypto';
+import { buildAccessWhatsappMessage, whatsappSendUrl } from '../src/lib/access-whatsapp.ts';
+import { emailProblemFromEvent, isValidResendSignature } from '../src/lib/resend-webhook.ts';
+import { emailProblemMessage } from '../src/lib/telegram-messages.ts';
+
+let failures = 0;
+function check(name, ok) {
+  console.log(`${ok ? 'OK  ' : 'FAIL'} ${name}`);
+  if (!ok) failures += 1;
+}
+const HEALTH = /anamnese|sa[úu]de|alergi|gestant|gravid|medicament|doen[çc]a|cl[íi]nic|prontu[áa]rio/i;
+
+// Mensagem do WhatsApp
+const base = { name: 'fernanda Lima', slug: 'fernanda-lima', shortCode: 'Ab3xYz9', productionDomain: 'lashagenda.com' };
+const msg = buildAccessWhatsappMessage({ ...base, origin: 'https://lashagenda.com' });
+check('mensagem: primeiro nome com maiúscula', msg.startsWith('Oi, Fernanda! '));
+check('mensagem: link do app e do catálogo', msg.includes('https://lashagenda.com/a/Ab3xYz9') && msg.includes('https://fernanda-lima.lashagenda.com'));
+check('mensagem: no teste o catálogo é /c/<slug>', buildAccessWhatsappMessage({ ...base, origin: 'https://x.vercel.app/' }).includes('https://x.vercel.app/c/fernanda-lima'));
+check('mensagem: sem nome não sobra vírgula', buildAccessWhatsappMessage({ ...base, name: ' ', origin: 'https://lashagenda.com' }).startsWith('Oi! '));
+check('mensagem: sem termos de saúde', !HEALTH.test(msg));
+check('link do WhatsApp: número e texto inteiros', new URL(whatsappSendUrl('5562999998888', msg)).searchParams.get('text') === msg);
+
+// Eventos do Resend
+check('eventos de problema reconhecidos', ['bounced', 'delivery_delayed', 'failed', 'suppressed'].every((t) => emailProblemFromEvent(`email.${t}`)));
+check('eventos normais ignorados', ['email.sent', 'email.delivered', 'email.opened', undefined].every((t) => emailProblemFromEvent(t) === null));
+
+// Assinatura
+const secret = `whsec_${Buffer.from('segredo-de-teste-123').toString('base64')}`;
+const nowMs = 1_800_000_000_000;
+const timestamp = String(nowMs / 1000);
+const body = '{"type":"email.bounced"}';
+const sig = (b, t = timestamp) => `v1,${createHmac('sha256', Buffer.from('segredo-de-teste-123')).update(`msg_1.${t}.${b}`).digest('base64')}`;
+const ok = { secret, id: 'msg_1', timestamp, signature: sig(body), body, nowMs };
+check('assinatura certa passa', isValidResendSignature(ok));
+check('duas assinaturas: basta uma certa', isValidResendSignature({ ...ok, signature: `v1,AAAA ${sig(body)}` }));
+check('corpo alterado é recusado', !isValidResendSignature({ ...ok, body: body + ' ' }));
+check('sem segredo configurado é recusado', !isValidResendSignature({ ...ok, secret: undefined }));
+check('sem cabeçalho é recusado', !isValidResendSignature({ ...ok, signature: null }));
+const old = String(nowMs / 1000 - 3600);
+check('aviso antigo é recusado', !isValidResendSignature({ ...ok, timestamp: old, signature: sig(body, old) }));
+
+// Aviso no Telegram
+const AT = new Date('2026-11-27T15:30:00Z');
+const known = emailProblemMessage({ problem: 'bounced', subject: 'Seu acesso', name: 'Ana', slug: 'ana', at: AT });
+check('aviso: nome, link, assunto e hora', ['👤 Ana', 'https://ana.lashagenda.com', 'Seu acesso', '27/11/2026, 12:30'].every((t) => known.includes(t)));
+check('aviso: sem estúdio manda conferir no Resend', emailProblemMessage({ problem: 'failed', subject: null, name: null, slug: null, at: AT }).includes('Resend'));
+check('aviso: sem termos de saúde', !HEALTH.test(known));
+
+console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
+process.exit(failures ? 1 : 0);

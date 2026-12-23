@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { sendTelegramMessage } from '@/lib/telegram';
+import { accessDeliveryUrl, sendTelegramMessage } from '@/lib/telegram';
 import {
   basicEventWithProMessage,
   canceledMessage,
@@ -119,6 +119,10 @@ async function findOrderByPastEvent(caktoOrderId: string | null): Promise<Studio
   return data?.slug ? findOrder('slug', data.slug as string) : null;
 }
 
+/** Botão do aviso de venda: abre a mensagem de acesso pronta no WhatsApp
+ *  (2026-12-23, reserva para quando o e-mail não chega). */
+const deliveryButton = (slug: string) => ({ text: '💬 Enviar acesso no WhatsApp', url: accessDeliveryUrl(slug) });
+
 type Done = (result: LogResult, message: string, slug?: string | null) => Promise<NextResponse>;
 
 /** LashAgenda Pro (parte 2, P3). Vendido só dentro do app, com o `sck` do
@@ -210,7 +214,8 @@ async function handlePro(input: {
         basicPlan: order.plan_status === 'preview' ? null : order.cakto_plan,
         basicPaidUntil: order.paid_until,
         at: new Date(),
-      })
+      }),
+      order.plan_status === 'preview' ? deliveryButton(order.slug) : undefined
     );
   }
   return done('processed', `Pro ${isNewPro ? 'ativado' : 'renovado'} até ${dates.pro_until}${emailNote}`, order.slug);
@@ -406,7 +411,8 @@ export async function POST(request: Request) {
           withoutPreview: createdWithoutPreview,
           emailNote: emailNote.replace(/^ · /, ''),
           at: new Date(),
-        })
+        }),
+        deliveryButton(order.slug)
       );
     }
 
