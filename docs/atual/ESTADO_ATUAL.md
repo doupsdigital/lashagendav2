@@ -500,8 +500,12 @@ Web Push.
       - **Manual da Lash (R$ 19,99) e LashBox (R$ 19,90/mês): ligados.** Os bancos estavam só pausados; reativados pela dona, com código por
         e-mail e entrada no app conferidos por ela em 23/12. A venda automática não foi testada de novo (a dona confirmou que já funcionava).
         Compras de teste no banco dos dois: `kiwify_order_id` / `kiwify_subscription_id` = `teste-dona`.
-      - **Agenda Lotada: desligada.** Banco pausado (o plano grátis só permite 2 ativos por conta). **Falta:** criar o projeto em outra conta
-        do Supabase, configurar, testar e ligar a chave.
+      - **Agenda Lotada (R$ 37): ligada.** Banco refeito do zero em 23/12 (não tinha clientes): projeto `agendalotada`, ref
+        `bbrzvlgqgmnjqocavgrd`, Supabase da conta lashhubapp (org Lash Hub); e-mail pelo Resend da conta donidevrs. Conferidos: código por e-mail,
+        entrada, progresso salvo e aviso de teste da Kiwify com o token certo. Compra real não testada. O banco antigo
+        (`bybnteosizgqaglxcnkn`, pausado na conta do LashAgenda) não é mais usado.
+      - **Repositório `agendalotada` desatualizado:** o CLAUDE.md e os guias citam o banco antigo, e a função `request-login` publicada tem uma
+        conferência a mais (só a compra do produto principal dá acesso).
       - **Falta conferir:** vendas feitas enquanto os bancos estavam pausados (a Cakto não reenvia avisos). No app do Manual, o LashBox ainda
         aparece a R$ 22,90.
 - [x] **Lembretes do teste grátis (no ar desde 2026-12-23 10:21, PR #66, commit `589767f`)**. Rotina `/api/cron/trial-reminders`, todo dia
