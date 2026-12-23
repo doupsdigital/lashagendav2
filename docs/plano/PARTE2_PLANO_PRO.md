@@ -120,8 +120,8 @@ O resto de Clientes (cadastro, busca, perfil, histórico, faltas, botão de What
 
 > **Atualização 2026-12-23:** além do menu, um cartão no fim do Início oferece um produto por vez, depois dos primeiros
 > passos, e abre um painel com telas reais. "Para você" também entrou na barra de baixo (Clientes virou cartão no
-> Início). Menu, tela e cartão só mostram produto com `available: true`: Manual da Lash (R$ 19,99) e LashBox ligados,
-> Agenda Lotada desligada até ir para a conta nova do Supabase.
+> Início). Menu, tela e cartão só mostram produto com `available: true`: os três ligados desde
+> 2026-12-23 (Manual da Lash a R$ 19,99).
 
 - Tela dentro do app (no menu ou em Configurações — **não** na barra de baixo) com cards dos outros
   produtos: **Manual da Lash** (R$ 27), **Agenda Lotada** (R$ 37), **LashBox** (R$ 19,90/mês) e o

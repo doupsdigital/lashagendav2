@@ -12,8 +12,8 @@ export interface ForYouProduct {
   description: string;
   price: string;
   /** Funcionando (compra, acesso e login)? `false` esconde o produto do menu,
-   *  da tela e do cartão. A Agenda Lotada saiu em 2026-12-23: banco
-   *  pausado, vai para outra conta do Supabase. */
+   *  da tela e do cartão. Os três no ar
+   *  desde 2026-12-23. */
   available: boolean;
   /** Página de vendas (sem o `utm`, que `forYouUrl` acrescenta). */
   url: string;
@@ -53,7 +53,7 @@ export const FOR_YOU_PRODUCTS: ForYouProduct[] = [
   },
   {
     key: 'agenda-lotada',
-    available: false,
+    available: true,
     name: 'Agenda Lotada',
     description: '21 missões para conquistar clientes e encher a sua agenda.',
     price: 'R$ 37',
