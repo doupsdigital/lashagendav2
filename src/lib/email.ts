@@ -1,9 +1,11 @@
 import 'server-only';
 import { PRODUCTION_DOMAIN } from './public-url';
+import { CAKTO_MENSAL_PRICE, priceLabel } from './pricing';
 import { SUPPORT_WHATSAPP } from './support';
-import { buildAccessEmailContent, buildPasswordResetEmailContent } from './access-email';
+import { buildAccessEmailContent, buildPasswordResetEmailContent, buildTrialReminderContent } from './access-email';
 
 /** E-mails transacionais via Resend, por `fetch`, sem dependência nova.
+ *  `RESEND_API_BASE` só existe nos testes (servidor falso).
  *  Nunca lança erro: um e-mail que falhou não pode derrubar o webhook da
  *  Cakto, que não reenvia evento.
  *
@@ -23,7 +25,7 @@ export async function sendEmail(input: { to: string; subject: string; html: stri
     return { ok: false, error: 'RESEND_API_KEY ausente' };
   }
   try {
-    const res = await fetch('https://api.resend.com/emails', {
+    const res = await fetch(`${process.env.RESEND_API_BASE || 'https://api.resend.com'}/emails`, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ from: emailFrom(), to: [input.to], subject: input.subject, html: input.html, text: input.text }),
@@ -59,6 +61,16 @@ export function buildAccessEmail(params: { name: string; slug: string; shortCode
     ...params,
     origin: appOrigin(),
     productionDomain: PRODUCTION_DOMAIN,
+    supportWhatsapp: SUPPORT_WHATSAPP,
+  });
+}
+
+/** Lembrete do teste grátis (`trialReminderDue` decide qual e quando). */
+export function buildTrialReminderEmail(params: { step: 1 | 2 | 3; name: string; slug: string; shortCode: string; endsAt: string; checkoutUrl: string }) {
+  return buildTrialReminderContent({
+    ...params,
+    origin: appOrigin(),
+    monthlyPrice: priceLabel(CAKTO_MENSAL_PRICE),
     supportWhatsapp: SUPPORT_WHATSAPP,
   });
 }

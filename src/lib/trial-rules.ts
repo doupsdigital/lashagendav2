@@ -40,3 +40,21 @@ export function cleanTrialPhone(raw: unknown): string | null {
   if (digits.length === 13 && digits.startsWith('55')) digits = digits.slice(2);
   return /^[1-9][1-9]9\d{8}$/.test(digits) ? `55${digits}` : null;
 }
+
+/** Folga do horário da rotina diária (a Vercel roda em qualquer minuto da hora). */
+const CRON_SLACK_MS = 60 * 60 * 1000;
+
+/** Qual lembrete mandar agora: 1 (dia 2, para ela usar), 2 (dia 5), 3 (último
+ *  dia) ou 0 (nenhum). Se um dia falhou, manda só o mais recente. O último sai
+ *  com até 25h de sobra: é a última rodada que ainda pega o teste valendo. */
+export function trialReminderDue(
+  t: { startedAt: string | null; endsAt: string | null; lastSent: number },
+  nowMs = Date.now()
+): 0 | 1 | 2 | 3 {
+  const start = t.startedAt ? new Date(t.startedAt).getTime() : NaN;
+  const end = t.endsAt ? new Date(t.endsAt).getTime() : NaN;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || end <= nowMs) return 0;
+  const left = end - nowMs;
+  const step = left <= DAY_MS + CRON_SLACK_MS ? 3 : left <= 3 * DAY_MS + CRON_SLACK_MS ? 2 : nowMs - start >= DAY_MS - CRON_SLACK_MS ? 1 : 0;
+  return step > t.lastSent ? step : 0;
+}

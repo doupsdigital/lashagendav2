@@ -1,5 +1,5 @@
 // Testes do teste grátis (2026-12-23) — `node scripts/test-trial-rules.mjs`.
-import { TRIAL_DAYS, cleanTrialPhone, trialDaysLeft, trialDaysLeftLabel, trialEndsAt, trialSaleNote } from '../src/lib/trial-rules.ts';
+import { TRIAL_DAYS, cleanTrialPhone, trialDaysLeft, trialDaysLeftLabel, trialEndsAt, trialReminderDue, trialSaleNote } from '../src/lib/trial-rules.ts';
 import { computePaidUntil, proApprovedDates } from '../src/lib/cakto-rules.ts';
 
 let failures = 0;
@@ -36,6 +36,27 @@ check('venda: depois do fim e sem teste', [trialSaleNote(iso(NOW - 9 * DAY), NOW
 check('celular: formatos aceitos dão o mesmo número', ['(62) 99999-8888', '62999998888', '+55 62 99999-8888'].map(cleanTrialPhone), Array(3).fill('5562999998888'));
 check('DDD 55 não vira código do país', cleanTrialPhone('55 99999-8888'), '5555999998888');
 check('recusa fixo, curto, vazio, DDD com zero', ['(62) 3333-4444', '99999-8888', '', '(10) 99999-8888', null, 62999998888].map(cleanTrialPhone), Array(6).fill(null));
+
+// Lembretes: simula a rotina diária às 10h (em qualquer minuto da hora) para testes começados em toda hora do dia.
+const H = 3600e3;
+let wrong = [];
+for (let startH = 0; startH < 24; startH += 0.25) for (const jitter of [0, 0.5, 0.98]) for (const odd of [false, true]) {
+  const start = NOW + startH * H;
+  const got = [];
+  let last = 0;
+  for (let d = 0; d < 10; d++) {
+    const run = NOW - 5 * H + d * DAY + (odd && d % 2 ? 0 : jitter) * H;
+    if (run < start) continue;
+    const s = trialReminderDue({ startedAt: iso(start), endsAt: trialEndsAt(start), lastSent: last }, run);
+    if (s) { got.push([s, (start + 7 * DAY - run) / H]); last = s; }
+  }
+  const ok = got.map((g) => g[0]).join() === '1,2,3' && got[2][1] > 0 && got[2][1] <= 25 && got[1][1] > 48 && got[0][1] > 96;
+  if (!ok) wrong.push([startH, jitter, odd, got]);
+}
+check('lembretes: sempre os 3, uma vez cada, o último com o teste ainda valendo', wrong.slice(0, 3), []);
+const at = (elapsed, lastSent) => trialReminderDue({ startedAt: iso(NOW - elapsed * DAY), endsAt: iso(NOW - elapsed * DAY + 7 * DAY), lastSent }, NOW);
+check('lembretes: não repete; rotina que falhou manda só o mais recente; acabou não manda', [at(2, 1), at(4.5, 2), at(6.5, 0), at(7.1, 2), at(0.2, 0)], [0, 0, 3, 0, 0]);
+check('lembretes: sem data não manda', trialReminderDue({ startedAt: null, endsAt: null, lastSent: 0 }, NOW), 0);
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

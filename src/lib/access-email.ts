@@ -164,3 +164,99 @@ Dúvidas? Fale com a gente no WhatsApp: ${whatsUrl}`;
 
   return { subject, html, text };
 }
+
+export interface TrialReminderInput {
+  /** 1 = dia 2, 2 = dia 5, 3 = último dia. */
+  step: 1 | 2 | 3;
+  name: string;
+  slug: string;
+  shortCode: string;
+  origin: string;
+  /** Fim do teste (ISO). */
+  endsAt: string;
+  /** Checkout do Mensal com o código do estúdio. */
+  checkoutUrl: string;
+  monthlyPrice: string;
+  supportWhatsapp: string;
+}
+
+/** Lembretes do teste grátis (2026-12-23). O 1º ajuda a usar; o 2º e o 3º
+ *  levam direto ao checkout. */
+export function buildTrialReminderContent(p: TrialReminderInput) {
+  const firstName = p.name.trim().split(/\s+/)[0] || 'Lash';
+  const appUrl = `${p.origin.replace(/\/+$/, '')}/a/${encodeURIComponent(p.shortCode)}`;
+  const whatsUrl = `https://wa.me/${p.supportWhatsapp}?text=${encodeURIComponent(`Oi! Estou testando o LashAgenda (${p.slug}) e tenho uma dúvida.`)}`;
+  const part = (o: Intl.DateTimeFormatOptions) => new Date(p.endsAt).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', ...o });
+  const when = `${part({ day: '2-digit', month: '2-digit' })} às ${part({ hour: '2-digit', minute: '2-digit' })}`;
+  const keep = `Assinando antes, os dias que faltam são somados ao seu plano e você garante o preço de lançamento: ${p.monthlyPrice} por mês.`;
+
+  const c = {
+    1: {
+      subject: `${firstName}, falta pouco para receber agendamentos`,
+      title: `${firstName}, deixe seu catálogo com a sua cara`,
+      lines: [
+        'Seu catálogo já está no ar. Com três ajustes rápidos, suas clientes já podem agendar sozinhas:',
+        '1. Troque os serviços e preços de exemplo pelos seus.',
+        '2. Coloque os dias e horários em que você atende.',
+        '3. Cole o link do catálogo na bio do Instagram.',
+        `Seu teste grátis vai até ${when}.`,
+      ],
+      button: 'Abrir meu app',
+      url: appUrl,
+    },
+    2: {
+      subject: `${firstName}, seu teste grátis acaba em ${when.slice(0, 5)}`,
+      title: 'Está gostando do seu LashAgenda?',
+      lines: [`Seu teste grátis vai até ${when}. Depois disso, sua agenda online fecha até você assinar.`, keep],
+      button: 'Gostei, quero ativar',
+      url: p.checkoutUrl,
+    },
+    3: {
+      subject: `${firstName}, seu teste grátis está acabando`,
+      title: 'Seu teste está acabando',
+      lines: [
+        `Ele termina em ${when}. Depois disso, suas clientes não conseguem mais agendar pelo seu link.`,
+        keep,
+        'Nada é cobrado sozinho e nada do que você montou é apagado na hora.',
+      ],
+      button: 'Continuar com meu LashAgenda',
+      url: p.checkoutUrl,
+    },
+  }[p.step];
+
+  const url = escapeHtml(c.url);
+  const appLine = p.step === 1 ? '' : `<p style="margin:16px 0 0;font-size:14px;color:${C.soft};text-align:center">Ou <a href="${appUrl}" style="color:${C.r600};font-weight:700">abra seu app</a> para ver como está.</p>`;
+  const why = 'Você recebe este e-mail porque começou o teste grátis do LashAgenda. São no máximo 3 lembretes.';
+
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.subject)}</title></head>
+<body style="margin:0;padding:0;background:${C.bg};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${C.bg};padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.card};border-radius:20px;border:1px solid ${C.line};overflow:hidden">
+  <tr><td style="padding:28px">
+    <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:${C.r600};font-weight:700">LashAgenda</div>
+    <div style="font-size:22px;line-height:1.3;color:${C.ink};font-weight:700;margin:8px 0 14px">${escapeHtml(c.title)}</div>
+    ${c.lines.map((l) => `<p style="margin:0 0 12px;font-size:15px;color:${C.ink};line-height:1.6">${escapeHtml(l)}</p>`).join('\n    ')}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px"><tr><td align="center">
+      <a href="${url}" style="display:inline-block;background:${C.r600};color:#ffffff;text-decoration:none;font-size:17px;font-weight:700;padding:16px 32px;border-radius:14px">${c.button}</a>
+    </td></tr></table>
+    ${appLine}
+  </td></tr>
+  <tr><td style="padding:16px 28px 22px;border-top:1px solid ${C.line};font-size:13px;color:${C.soft};line-height:1.6;text-align:center">
+    Ficou com dúvida? <a href="${whatsUrl}" style="color:${C.r600};font-weight:700">Fale com a gente no WhatsApp</a><br>
+    ${why}
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+
+  const text = `${c.title}
+
+${c.lines.join('\n\n')}
+
+${c.button}: ${c.url}
+${p.step === 1 ? '' : `Abrir o app: ${appUrl}\n`}
+Dúvidas? Fale com a gente no WhatsApp: ${whatsUrl}
+${why}`;
+
+  return { subject: c.subject, html, text };
+}

@@ -110,6 +110,7 @@ CREATE TABLE public.studios (
     -- Teste grátis (docs/migrations/20261223_teste_gratis.sql)
     trial_started_at           TIMESTAMPTZ,            -- continua preenchido depois que ela paga
     trial_phone                TEXT,                   -- um teste por WhatsApp (índice único)
+    trial_reminder_sent        SMALLINT NOT NULL DEFAULT 0, -- último lembrete do teste: 1 = dia 2, 2 = dia 5, 3 = último dia
     manual_plan                BOOLEAN NOT NULL DEFAULT false, -- liberado à mão pelo admin
     -- Plano Pro (parte 2, docs/migrations/20261217_plano_pro.sql): data própria, separada do básico
     pro_until                  TIMESTAMPTZ,            -- Pro vale até (+ folga de 3 dias)
