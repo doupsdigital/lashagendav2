@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, ChevronDown, ExternalLink, RefreshCw, Search, Smartphone, Pencil, MessageCircle, Trash2, Webhook } from 'lucide-react';
 import { usesSubdomainRouting, PRODUCTION_DOMAIN } from '@/lib/public-url';
 import { normalizeWhatsappBR } from '@/lib/format';
-import { hasPaidAccess, hasProAccess, isAccessLapsed, isPreviewExpired } from '@/lib/studio-access';
+import { hasPaidAccess, hasProAccess, isAccessLapsed, isPreviewExpired, isTrialStudio } from '@/lib/studio-access';
+import { trialDaysLeft, trialDaysLeftLabel } from '@/lib/trial-rules';
 import type { PlanStatus } from '@/types/studio';
 
 /** Lista de estúdios do admin — versão enxuta para o modelo v2 (F2.2). O
@@ -36,9 +37,9 @@ interface AdminStudio {
   account_email: string | null;
 }
 
-type ListFilter = 'pagantes' | 'vencidos' | 'previas' | 'todos';
+type ListFilter = 'pagantes' | 'testes' | 'vencidos' | 'previas' | 'todos';
 
-const FILTER_LABEL: Record<ListFilter, string> = { pagantes: 'Clientes', vencidos: 'Vencidos', previas: 'Prévias', todos: 'Todos' };
+const FILTER_LABEL: Record<ListFilter, string> = { pagantes: 'Clientes', testes: 'Em teste', vencidos: 'Vencidos', previas: 'Prévias', todos: 'Todos' };
 
 const SOURCE_LABEL: Record<string, string> = {
   lp_preview: 'Prévia da página de venda',
@@ -46,11 +47,15 @@ const SOURCE_LABEL: Record<string, string> = {
   cakto_previa_nao_encontrada: 'Compra com prévia não encontrada',
 };
 
+/** Teste grátis, rodando ou acabado sem assinar. */
+const isTrial = (s: AdminStudio) => isTrialStudio(s) && !s.manual_plan;
+
 /** Pagou e venceu (sem liberação manual). */
-const isLapsedPayer = (s: AdminStudio) => s.plan_status !== 'preview' && !s.manual_plan && isAccessLapsed(s);
+const isLapsedPayer = (s: AdminStudio) => s.plan_status !== 'preview' && !isTrial(s) && !s.manual_plan && isAccessLapsed(s);
 
 const STATUS_LABEL: Record<PlanStatus, string> = {
   preview: 'Prévia',
+  trial: 'Teste grátis',
   active: 'Ativa',
   suspended: 'Renovação recusada',
   canceled: 'Cancelada',
@@ -88,6 +93,10 @@ function statusBadge(item: AdminStudio): { text: string; className: string } {
       : { text: 'Prévia', className: 'bg-sky-500/15 text-sky-300' };
   }
   if (item.manual_plan) return { text: 'Liberada à mão', className: 'bg-amber-500/15 text-amber-300' };
+  if (isTrial(item)) {
+    const days = trialDaysLeft(item.paid_until);
+    return { text: `Teste: ${trialDaysLeftLabel(days)}`, className: days > 0 ? 'bg-violet-500/15 text-violet-300' : 'bg-slate-700 text-slate-300' };
+  }
   if (isAccessLapsed(item)) return { text: 'Fora do ar', className: 'bg-red-500/15 text-red-300' };
   return { text: STATUS_LABEL[item.plan_status], className: 'bg-emerald-500/15 text-emerald-300' };
 }
@@ -189,7 +198,8 @@ export default function AdminCatalogosPage() {
 
   const counts = useMemo(
     () => ({
-      pagantes: studios.filter((s) => s.plan_status !== 'preview' || s.manual_plan).length,
+      pagantes: studios.filter((s) => (s.plan_status !== 'preview' && !isTrial(s)) || s.manual_plan).length,
+      testes: studios.filter(isTrial).length,
       vencidos: studios.filter(isLapsedPayer).length,
       previas: studios.filter((s) => s.plan_status === 'preview' && !s.manual_plan).length,
       todos: studios.length,
@@ -199,7 +209,8 @@ export default function AdminCatalogosPage() {
 
   const visible = studios.filter((s) => {
     const isPreview = s.plan_status === 'preview' && !s.manual_plan;
-    if (filter === 'pagantes' && isPreview) return false;
+    if (filter === 'pagantes' && (isPreview || isTrial(s))) return false;
+    if (filter === 'testes' && !isTrial(s)) return false;
     if (filter === 'previas' && !isPreview) return false;
     if (filter === 'vencidos' && !isLapsedPayer(s)) return false;
     const q = query.trim().toLowerCase();
@@ -234,7 +245,7 @@ export default function AdminCatalogosPage() {
         <h1 className="font-serif text-2xl font-bold mb-4">Estúdios</h1>
 
         <div className="flex flex-wrap gap-2 mb-3">
-          {(['pagantes', 'vencidos', 'previas', 'todos'] as ListFilter[]).map((f) => (
+          {(['pagantes', 'testes', 'vencidos', 'previas', 'todos'] as ListFilter[]).map((f) => (
             <button
               key={f}
               type="button"
@@ -290,7 +301,9 @@ export default function AdminCatalogosPage() {
                   <p className="text-xs text-slate-400 mt-2">
                     {item.plan_status === 'preview'
                       ? `Prévia até ${formatDate(item.preview_expires_at)}`
-                      : `${item.cakto_plan === 'anual' ? 'Anual' : item.cakto_plan === 'mensal' ? 'Mensal' : 'Sem plano'} · pago até ${formatDate(item.paid_until)}`}
+                      : isTrial(item)
+                        ? `Teste grátis até ${formatDate(item.paid_until)}`
+                        : `${item.cakto_plan === 'anual' ? 'Anual' : item.cakto_plan === 'mensal' ? 'Mensal' : 'Sem plano'} · pago até ${formatDate(item.paid_until)}`}
                     {hasPaidAccess(item) && item.agenda_paused ? ' · agenda pausada' : ''}
                   </p>
 

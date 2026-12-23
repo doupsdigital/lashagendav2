@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from './supabase-admin';
-import { isAccessLapsed, studioHasFeature, type StudioAccessFields, type StudioFeature } from './studio-access';
+import { isAccessLapsed, isTrialStudio, studioHasFeature, type StudioAccessFields, type StudioFeature } from './studio-access';
 
 /** Acesso vencido = app só leitura (F11.7, decisão da dona em 2026-11-27).
  *  Ela continua vendo agenda, clientes e fichas (os dados são dela), mas
@@ -10,11 +10,13 @@ import { isAccessLapsed, studioHasFeature, type StudioAccessFields, type StudioF
  *  atender — apagar uma cliente e retirar a autorização da ficha de saúde. */
 export const ACCESS_LAPSED_MESSAGE = 'Seu acesso venceu. Renove no Início para voltar a editar. Nada foi apagado.';
 
+export const TRIAL_ENDED_MESSAGE = 'Seu teste acabou. Assine no Início para voltar a editar. Nada foi apagado.';
+
 type AccessFields = Pick<StudioAccessFields, 'plan_status' | 'paid_until' | 'manual_plan'>;
 
 export function lapsedResponse(studio: AccessFields | null | undefined): NextResponse | null {
   if (!studio || !isAccessLapsed(studio)) return null;
-  return NextResponse.json({ success: false, code: 'access_lapsed', message: ACCESS_LAPSED_MESSAGE }, { status: 403 });
+  return NextResponse.json({ success: false, code: 'access_lapsed', message: isTrialStudio(studio) ? TRIAL_ENDED_MESSAGE : ACCESS_LAPSED_MESSAGE }, { status: 403 });
 }
 
 /** Recurso do plano Pro (parte 2): sem Pro, a rota recusa com `pro_required`.

@@ -3,6 +3,7 @@ import { BarChart3, ClipboardList, Crown, Gift, Lock, Wallet } from 'lucide-reac
 import { CAKTO_PRO_CHECKOUT_URL } from '@/lib/cakto-checkout';
 import { CAKTO_PRO_MENSAL_PRICE } from '@/lib/pricing';
 import { supportWhatsappUrl } from '@/lib/support';
+import { trialDaysLeft } from '@/lib/trial-rules';
 
 /** Checkout do Pro com o `sck` do estúdio (a compra cai neste estúdio). Sem
  *  o link configurado, cai no WhatsApp do suporte — o botão nunca fica morto
@@ -21,6 +22,8 @@ interface ProUpgradeProps {
   checkoutRef: string | null;
   /** Qual recurso trouxe ela até aqui — muda só o título. */
   from?: 'ficha' | 'relatorios';
+  /** Fim do teste grátis; ausente para quem não está no teste. */
+  trialEndsAt?: string | null;
 }
 
 const TITLE: Record<NonNullable<ProUpgradeProps['from']> | 'pro', string> = {
@@ -32,7 +35,7 @@ const TITLE: Record<NonNullable<ProUpgradeProps['from']> | 'pro', string> = {
 /** Tela do Pro (parte 2, P2 — docs/plano/PARTE2_PLANO_PRO.md). Aparece no
  *  lugar de tudo que é só do Pro. Fica só dentro do app (sem pixel): aqui
  *  pode citar a ficha da cliente, mas nunca "anamnese" (regra de saúde). */
-export const ProUpgrade: React.FC<ProUpgradeProps> = ({ checkoutRef, from }) => (
+export const ProUpgrade: React.FC<ProUpgradeProps> = ({ checkoutRef, from, trialEndsAt }) => (
   <section className="rounded-2xl bg-surface border border-linen p-5 flex flex-col gap-4">
     <div className="flex items-center gap-3">
       <span className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
@@ -84,7 +87,11 @@ export const ProUpgrade: React.FC<ProUpgradeProps> = ({ checkoutRef, from }) => 
       <Crown className="w-5 h-5" /> Quero o Pro · R$ {brl(CAKTO_PRO_MENSAL_PRICE)}/mês
     </a>
     <p className="text-sm text-ink-soft text-center">Cancele quando quiser. Tudo do seu plano atual continua igual.</p>
-    <p className="text-sm text-ink-soft text-center">Já paga o Mensal? A gente cancela ele pra você: você não paga os dois.</p>
+    {trialEndsAt === undefined ? (
+      <p className="text-sm text-ink-soft text-center">Já paga o Mensal? A gente cancela ele pra você: você não paga os dois.</p>
+    ) : (
+      trialDaysLeft(trialEndsAt) > 0 && <p className="text-sm text-ink-soft text-center">Os dias que faltam do seu teste são somados.</p>
+    )}
     {from === 'ficha' && (
       <p className="text-sm text-ink-soft flex items-start gap-2">
         <Lock className="w-4 h-4 shrink-0 mt-0.5" />

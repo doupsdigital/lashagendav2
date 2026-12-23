@@ -1045,3 +1045,16 @@ html[data-lp-theme='luxury'] .lpv2 .lpv2-solo + .lpv2-tech {
   border-top: 0;
   background: linear-gradient(to bottom, var(--lux-bg) 0%, #1d1713 28%, var(--lux-bg) 100%);
 }
+
+/* Teste grátis (2026-12-23) */
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-btn { border-color: #c9a389; color: #e8c9a8; }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-btn:hover { background: rgba(201, 163, 137, 0.12); }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-hint,
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-sub,
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-note { color: #b9ada3; }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-overlay { background: rgba(0, 0, 0, 0.74); }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-card { background: #1a1512; color: #f3efe9; border: 1px solid #3e3128; }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-field input { background: #0f0c0b; border-color: #4a3b30; color: #f3efe9; }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-field input:focus { outline-color: #dfa87a; }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-field input[aria-invalid='true'] { border-color: #f0958c; }
+html[data-lp-theme='luxury'] .lpv2 .lp-trial-error { color: #f0958c; }

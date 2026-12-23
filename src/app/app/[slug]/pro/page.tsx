@@ -74,7 +74,7 @@ export default async function ProPage({ params, searchParams }: ProPageProps) {
         ) : ativado === '1' ? (
           <ProActivationWaiter />
         ) : (
-          <ProUpgrade checkoutRef={order.cakto_checkout_ref} />
+          <ProUpgrade checkoutRef={order.cakto_checkout_ref} trialEndsAt={order.plan_status === 'trial' ? order.paid_until : undefined} />
         )}
       </main>
     </>

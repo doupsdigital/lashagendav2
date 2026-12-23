@@ -47,7 +47,7 @@ export async function POST(request: Request) {
 
     const { data: order, error } = await supabaseAdmin
       .from('studios')
-      .select('id, slug, paid_until, pro_until, app_short_code')
+      .select('id, slug, plan_status, paid_until, pro_until, app_short_code')
       .eq('id', id)
       .maybeSingle();
     if (error || !order) return NextResponse.json({ success: false, message: 'Estúdio não encontrado.' }, { status: 404 });

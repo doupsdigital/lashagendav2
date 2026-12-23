@@ -24,6 +24,9 @@ const studios = [
   { ...base, manual_plan: true, cakto_plan: null },
   { ...base, plan_status: 'preview', cakto_plan: null, paid: false, preview_live: true, created_at: ago(0.2) },
   { ...base, plan_status: 'preview', cakto_plan: null, paid: false, preview_live: false, created_at: ago(2) },
+  { ...base, plan_status: 'trial', cakto_plan: null, trial_started: true },
+  { ...base, plan_status: 'trial', cakto_plan: null, trial_started: true },
+  { ...base, plan_status: 'trial', cakto_plan: null, trial_started: true, paid: false, lapsed: true },
 ];
 const ev = (event, days, result = 'processed') => ({ event, result, received_at: ago(days) });
 const events = [ev('purchase_approved', 1), ev('purchase_approved', 10), ev('purchase_approved', 3, 'ignored'), ev('subscription_renewed', 5), ev('subscription_canceled', 20), ev('refund', 2), ev('purchase_approved', 45)];
@@ -33,6 +36,8 @@ const m = computeAdminMetrics({ studios, events, previewLog, nowMs: NOW, mensalP
 check('pagantes: 2 mensal + 1 anual + 2 Pro (sem vencido, sem liberado à mão, sem prévia)', [m.payingMensal, m.payingAnual, m.payingPro], [2, 1, 2]);
 check('receita mensal estimada = 2 × 24,90 + 197/12 + 2 × 39,90', m.mrr, Math.round((2 * 24.9 + 197 / 12 + 2 * 39.9) * 100) / 100);
 check('vencidos e liberados à mão', [m.lapsed, m.manual], [1, 2]);
+check('teste grátis: 2 rodando, 1 acabou, fora de pagantes, receita e vencidos', [m.trialsLive, m.trialsEnded, m.trialsConverted], [2, 1, 0]);
+check('teste que pagou: vira assinatura', computeAdminMetrics({ studios: [{ ...base, trial_started: true }], events: [], previewLog: [], nowMs: NOW, mensalPrice: 1, anualPrice: 1, proPrice: 1 }).trialsConverted, 1);
 check('prévias no ar (só as dentro das 24h)', m.previewsLive, 1);
 check('7 dias: prévias, compras (só processadas), renovações, cancelamentos, reembolsos', m.d7, { previews: 4, approved: 1, renewals: 1, cancels: 0, refunds: 1 });
 check('30 dias', m.d30, { previews: 6, approved: 2, renewals: 1, cancels: 1, refunds: 1 });

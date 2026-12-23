@@ -3,7 +3,8 @@
  *  `lib/scheduling/*`) lê e grava nesses formatos e traduz para os formatos
  *  que as telas usam (`types/catalog.ts`, `AgendaAppointment`…). */
 
-export type PlanStatus = 'preview' | 'active' | 'suspended' | 'canceled';
+/** `trial`: teste grátis de 7 dias (2026-12-23); `paid_until` é o fim dele. */
+export type PlanStatus = 'preview' | 'trial' | 'active' | 'suspended' | 'canceled';
 export type BookingMode = 'auto' | 'approval';
 export type CaktoPlan = 'mensal' | 'anual';
 export type LayoutModelValue = 'mosaico' | 'classico';

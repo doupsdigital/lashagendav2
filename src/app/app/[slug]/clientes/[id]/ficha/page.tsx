@@ -32,7 +32,7 @@ export default async function FichaPage({ params }: FichaPageProps) {
       <>
         <PageTitleBar title="Clientes" icon={<Users className="w-5 h-5 text-ink-soft" />} slug={slug} />
         <main className="max-w-md mx-auto px-5 pt-6 pb-6 flex flex-col gap-4">
-          <ProUpgrade checkoutRef={studio.cakto_checkout_ref} from="ficha" />
+          <ProUpgrade checkoutRef={studio.cakto_checkout_ref} from="ficha" trialEndsAt={studio.plan_status === 'trial' ? studio.paid_until : undefined} />
           <ConsentWithdrawOnly slug={slug} clientId={client.id} consentAt={record.consent_at} />
         </main>
       </>

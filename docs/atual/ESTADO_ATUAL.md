@@ -481,6 +481,20 @@ Web Push.
       atende sozinha", com título letra a letra (`SoloStatement.tsx`) e a foto do Mega
       Volume desfocada atrás do texto (`public/landing/olho-fundo.webp`). Sem o leque de
       cílios: a dona não gosta dele.
+- [ ] **Teste grátis de 7 dias, junto com "Assinar agora" (Entrega 1 pronta em 2026-12-23; falta o
+      teste da dona, a migração em prod e o merge)**. Regras em `docs/plano/DECISOES_DE_PRODUTO.md` (seção 4).
+      - **Banco:** `docs/migrations/20261223_teste_gratis.sql` (rodada em dev; **em prod, rodar ANTES do
+        merge**, porque webhook da Cakto, `/ativando` e admin já leem as colunas novas).
+      - **Como funciona:** `plan_status = 'trial'` com `paid_until` = fim do teste, sem folga.
+        `hasPaidAccess` inclui o teste; onde teste ≠ pagante, usar `isTrialStudio`. Começa em
+        `POST /api/preview/start-trial` (prévia deste navegador + e-mail + WhatsApp). Limite de 40 fotos.
+      - **Liga/desliga:** `src/lib/teste-gratis.ts` (quem já começou continua).
+      - **Medição:** PostHog `trial_open`, `trial_error`, `trial_started`; pixel `StartTrial`; em
+        /admin/numeros, "Em teste grátis" e "Teste virou assinatura". Avaliar só depois que as
+        primeiras turmas completarem os 7 dias.
+      - **Testes:** `scripts/test-trial-rules.mjs` e `scripts/e2e/12-teste-gratis.mjs` (46 casos).
+      - **Entrega 2, antes do primeiro teste vencer:** lembretes por e-mail (dias 2, 5 e 7), apagar
+        testes 30 dias depois do fim (avisando antes, nunca quem já pagou) e cartão "Para você" no Início.
 - [x] **Entrega do acesso: WhatsApp e e-mail que não chegou (no ar desde 2026-12-23, PR #64,
       commit `d5360cd`)**. Motivo: na primeira venda dos anúncios, a caixa da cliente recusou o
       e-mail da Cakto e ela precisou chamar no WhatsApp. O "e-mail enviado" do nosso aviso só

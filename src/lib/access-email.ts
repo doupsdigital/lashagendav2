@@ -17,6 +17,8 @@ export interface AccessEmailInput {
    *  `origin` é o domínio oficial; fora dele o catálogo é `<origin>/c/<slug>`. */
   productionDomain: string;
   supportWhatsapp: string;
+  /** Fim do teste grátis (ISO): muda o texto de "pagamento" para "teste". */
+  trialEndsAt?: string;
 }
 
 export function escapeHtml(s: string): string {
@@ -41,10 +43,21 @@ export function buildAccessEmailContent(p: AccessEmailInput) {
   const appUrl = `${origin}/a/${encodeURIComponent(p.shortCode)}`;
   const catalogUrl = official ? `https://${p.slug}.${p.productionDomain}` : `${origin}/c/${p.slug}`;
   const catalogLabel = official ? `${p.slug}.${p.productionDomain}` : catalogUrl.replace(/^https?:\/\//, '');
-  const whatsUrl = `https://wa.me/${p.supportWhatsapp}?text=${encodeURIComponent(`Oi! Comprei o LashAgenda (${p.slug}) e preciso de ajuda pra entrar.`)}`;
+  const whatsUrl = `https://wa.me/${p.supportWhatsapp}?text=${encodeURIComponent(`Oi! ${p.trialEndsAt ? 'Estou testando' : 'Comprei'} o LashAgenda (${p.slug}) e preciso de ajuda pra entrar.`)}`;
   const n = escapeHtml(firstName);
 
-  const subject = `${firstName}, seu LashAgenda está ativo! Aqui está seu acesso`;
+  const trialEnd = p.trialEndsAt
+    ? new Date(p.trialEndsAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })
+    : '';
+  const headline = trialEnd ? 'Seu teste grátis começou' : 'Pagamento confirmado';
+  const status = trialEnd ? `Use à vontade até ${trialEnd}.` : 'Seu LashAgenda está ativo.';
+  const trialNote = trialEnd
+    ? 'Sem cartão e sem cobrança automática. Gostou antes do fim? No app, toque em "Gostei, quero ativar": os dias que sobrarem são somados ao plano e você garante o preço de lançamento.'
+    : '';
+
+  const subject = trialEnd
+    ? `${firstName}, seu teste grátis começou! Aqui está seu acesso`
+    : `${firstName}, seu LashAgenda está ativo! Aqui está seu acesso`;
 
   const step = (num: number, text: string) => `
     <tr><td style="padding:6px 0;vertical-align:top;width:30px">
@@ -57,8 +70,8 @@ export function buildAccessEmailContent(p: AccessEmailInput) {
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${C.card};border-radius:20px;border:1px solid ${C.line};overflow:hidden">
   <tr><td style="background:linear-gradient(135deg,${C.r200},${C.r100});background-color:${C.r200};padding:28px 28px 24px;text-align:center">
     <div style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:${C.r600};font-weight:700">LashAgenda</div>
-    <div style="font-size:26px;line-height:1.25;color:${C.ink};font-weight:700;margin-top:8px">Pagamento confirmado, ${n}! 🎉</div>
-    <div style="font-size:15px;color:${C.r800};margin-top:6px">Seu LashAgenda está ativo.</div>
+    <div style="font-size:26px;line-height:1.25;color:${C.ink};font-weight:700;margin-top:8px">${headline}, ${n}! 🎉</div>
+    <div style="font-size:15px;color:${C.r800};margin-top:6px">${status}</div>
   </td></tr>
   <tr><td style="padding:28px">
     <p style="margin:0 0 18px;font-size:15px;color:${C.ink};line-height:1.6">Toque no botão abaixo para entrar no seu app. É por lá que você cuida da sua agenda, das suas clientes e do seu catálogo.</p>
@@ -78,6 +91,7 @@ export function buildAccessEmailContent(p: AccessEmailInput) {
       ${ACCESS_EMAIL_STEPS.map((t, i) => step(i + 1, t)).join('')}
     </table>
     <p style="margin:18px 0 0;font-size:14px;color:${C.ink};line-height:1.6">O app te guia em cada passo. 💗</p>
+    ${trialNote ? `<p style="margin:14px 0 0;font-size:14px;color:${C.soft};line-height:1.6">${escapeHtml(trialNote)}</p>` : ''}
   </td></tr>
   <tr><td style="padding:18px 28px 26px;border-top:1px solid ${C.line};font-size:13px;color:${C.soft};line-height:1.6;text-align:center">
     Guarde este e-mail: o botão acima sempre te leva para o seu app.<br>
@@ -87,7 +101,7 @@ export function buildAccessEmailContent(p: AccessEmailInput) {
 </td></tr></table>
 </body></html>`;
 
-  const text = `Pagamento confirmado, ${firstName}! Seu LashAgenda está ativo.
+  const text = `${headline}, ${firstName}! ${status}
 
 Entre no seu app (abra no Chrome ou Safari):
 ${appUrl}
@@ -96,7 +110,7 @@ O link do seu catálogo: ${catalogUrl}
 
 Seus primeiros passos:
 ${ACCESS_EMAIL_STEPS.map((t, i) => `${i + 1}. ${t}`).join('\n')}
-
+${trialNote ? `\n${trialNote}\n` : ''}
 Guarde este e-mail: o link acima sempre te leva para o seu app.
 Dúvidas? Fale com a gente no WhatsApp: ${whatsUrl}`;
 

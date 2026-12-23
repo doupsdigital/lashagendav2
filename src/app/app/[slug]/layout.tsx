@@ -10,6 +10,7 @@ import { OrientationLock } from '@/components/app-shell/OrientationLock';
 import { WelcomeOnboarding } from '@/components/app-shell/WelcomeOnboarding';
 import { AppPostHogTracker } from '@/components/app-shell/AppPostHogTracker';
 import { LapsedBanner } from '@/components/billing/LapsedBanner';
+import { TrialBanner } from '@/components/billing/TrialBanner';
 import { AppMenuProvider } from '@/components/app-shell/AppSideMenu';
 import { ProfessionalLoginForm } from '@/components/auth/ProfessionalLoginForm';
 import { AppThemeSync } from '@/components/app-shell/AppThemeSync';
@@ -96,7 +97,9 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
   const studio = await getStudioForProfessionalApp(slug);
   const showNav = Boolean(studio) && studio?.plan_status !== 'preview';
   // Acesso vencido (F11.7): app só para consulta, aviso em todas as telas.
-  const lapsed = Boolean(studio) && studio?.plan_status !== 'preview' && !studio?.has_paid_access;
+  // Teste grátis (2026-12-23): faixa própria, rodando ou acabado.
+  const trial = studio?.plan_status === 'trial' && !studio.manual_plan;
+  const lapsed = !trial && Boolean(studio) && studio?.plan_status !== 'preview' && !studio?.has_paid_access;
 
   return (
     <div className={`pro-app-shell min-h-screen bg-cream text-ink font-body-pro ${showNav ? 'pb-20' : ''}`}>
@@ -119,6 +122,7 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
       {/* Boas-vindas só para quem já tem o app completo (pagante). */}
       {studio?.has_paid_access && <WelcomeOnboarding slug={slug} />}
       {lapsed && <LapsedBanner slug={slug} />}
+      {trial && studio && <TrialBanner checkoutRef={studio.cakto_checkout_ref} endsAt={studio.paid_until} />}
       {/* Menu lateral (☰ no topo): mesma regra da barra de baixo. */}
       <AppMenuProvider
         value={

@@ -35,7 +35,7 @@ export default async function RelatoriosPage({ params, searchParams }: Relatorio
       <PageTitleBar title="Relatórios" icon={<BarChart3 className="w-5 h-5 text-ink-soft" />} slug={slug} />
       <main className="max-w-md mx-auto px-5 pt-6 pb-6 flex flex-col gap-4">
         {order.has_paid_access && !order.has_pro ? (
-          <ProUpgrade checkoutRef={order.cakto_checkout_ref} from="relatorios" />
+          <ProUpgrade checkoutRef={order.cakto_checkout_ref} from="relatorios" trialEndsAt={order.plan_status === 'trial' ? order.paid_until : undefined} />
         ) : report ? (
           <ReportView
             slug={slug}

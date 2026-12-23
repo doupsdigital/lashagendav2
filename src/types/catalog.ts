@@ -115,7 +115,7 @@ export interface CatalogOrderData {
   /** Já pagou e o período pago (com folga) acabou — catálogo fora do ar. */
   catalog_payment_lapsed?: boolean;
   /** Situação da assinatura (`studios.plan_status`); `preview` = prévia de 24h. */
-  plan_status?: 'preview' | 'active' | 'suspended' | 'canceled';
+  plan_status?: 'preview' | 'trial' | 'active' | 'suspended' | 'canceled';
   preview_expires_at?: string | null;
   categories?: string[];
   procedures: ProcedureItem[];

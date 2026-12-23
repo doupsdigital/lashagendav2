@@ -1,3 +1,5 @@
+import { SUPPORT_WHATSAPP } from '@/lib/support';
+
 /** Links de checkout da Cakto do funil de autosserviço Lash.
  *  Arquivo SEM `server-only` de propósito — é lido pela página `/lash` e pelo
  *  card "Meu plano" no navegador. Os IDs dos produtos NÃO ficam aqui: vão na
@@ -30,3 +32,15 @@ export const CAKTO_CHECKOUT_URLS: Record<'mensal' | 'anual', string | null> = {
   mensal: validUrl(process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL),
   anual: validUrl(process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_ANUAL),
 };
+
+/** Checkout da Cakto com o `sck` do estúdio. Sem o link configurado no
+ *  ambiente, cai no WhatsApp do suporte (o botão nunca fica morto). */
+export function checkoutUrl(plan: 'mensal' | 'anual', ref: string | null): string {
+  const base = CAKTO_CHECKOUT_URLS[plan];
+  if (!base) {
+    return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`Oi! Quero ativar o plano ${plan} do meu LashAgenda.`)}`;
+  }
+  const url = new URL(base);
+  if (ref) url.searchParams.set('sck', ref);
+  return url.toString();
+}

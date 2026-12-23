@@ -17,6 +17,8 @@ import { CreatingOverlay } from './CreatingOverlay';
 import { PreviewRevealModal } from './PreviewRevealModal';
 import { EditTour } from './EditTour';
 import { SelfServeOffer } from './SelfServeOffer';
+import { TrialModal } from './TrialModal';
+import { TESTE_GRATIS_ATIVO } from '@/lib/teste-gratis';
 import { LANDING_THEME_EVENT, LandingThemeToggle, getLandingTheme, type LandingTheme } from './LandingThemeToggle';
 
 /** Guarda o tema (Rosé/Luxury) na prévia — a mesma rota do catálogo, que só
@@ -291,6 +293,16 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
     [preview]
   );
 
+  // Teste grátis (2026-12-23): o teste é da prévia dela, então sem prévia o
+  // botão leva ao gerador.
+  const [trialOpen, setTrialOpen] = useState(false);
+  const closeTrial = useCallback(() => setTrialOpen(false), []);
+  const handleTrial = useCallback(() => {
+    trackFunnel('trial_open', { has_preview: Boolean(preview), edited: editedRef.current });
+    if (preview) setTrialOpen(true);
+    else focusGenerator();
+  }, [preview, focusGenerator]);
+
   const handleStartOver = useCallback(() => {
     clearPreview();
     setPreview(null);
@@ -428,7 +440,12 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         <EditTour />
 
         {/* 4. OFERTA */}
-        <SelfServeOffer preview={preview} onCheckout={handleCheckout} onOpenPreview={() => openReveal('offer_link')} />
+        <SelfServeOffer
+          preview={preview}
+          onCheckout={handleCheckout}
+          onTrial={TESTE_GRATIS_ATIVO ? handleTrial : undefined}
+          onOpenPreview={() => openReveal('offer_link')}
+        />
 
         {/* 5. DÚVIDAS (só na versão longa) */}
         {long && <SelfServeFaq />}
@@ -483,6 +500,8 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         onLoaded={() => preview && setLoadedSlug(preview.slug)}
         frameKey={frameKey}
       />
+
+      <TrialModal preview={preview} open={trialOpen} onClose={closeTrial} />
     </div>
   );
 }

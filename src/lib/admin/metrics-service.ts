@@ -13,7 +13,7 @@ export async function getAdminMetrics(nowMs = Date.now()): Promise<AdminMetrics>
   const [studiosRes, eventsRes, logRes] = await Promise.all([
     supabaseAdmin
       .from('studios')
-      .select('plan_status, cakto_plan, paid_until, manual_plan, created_at, acquisition_source, preview_expires_at, pro_until'),
+      .select('plan_status, cakto_plan, paid_until, manual_plan, created_at, acquisition_source, preview_expires_at, pro_until, trial_started_at'),
     supabaseAdmin.from('cakto_events').select('event, result, received_at').gte('received_at', since).limit(5000),
     supabaseAdmin.from('preview_log').select('created_at').gte('created_at', since).limit(20000),
   ]);
@@ -30,6 +30,7 @@ export async function getAdminMetrics(nowMs = Date.now()): Promise<AdminMetrics>
     paid: hasPaidAccess(s, nowMs),
     pro: hasPaidPro(s, nowMs),
     lapsed: isAccessLapsed(s, nowMs),
+    trial_started: Boolean(s.trial_started_at),
     preview_live: s.plan_status === 'preview' && !isPreviewExpired(s, nowMs),
   }));
 

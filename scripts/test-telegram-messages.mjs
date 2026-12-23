@@ -13,6 +13,7 @@ import {
   proRenewalRefusedMessage,
   proRevokedMessage,
   basicEventWithProMessage,
+  trialStartedMessage,
 } from '../src/lib/telegram-messages.ts';
 
 let failures = 0;
@@ -59,7 +60,12 @@ check('reembolso do Pro: corta só o Pro e mostra até quando vai o básico', pr
 const basicWithPro = basicEventWithProMessage({ what: 'canceled', name: 'A', slug: 'a', proUntil: null });
 check('básico cancelado com Pro: avisa que segue no Pro', basicWithPro.includes('cancelado') && basicWithPro.includes('segue no Pro'), basicWithPro);
 
-const all = [proFromMensal, proFromAnual, proNew, proRev, basicWithPro, prev, sale, saleNoPrev, canceledMessage({ name: 'A', slug: 'a', paidUntil: null }), renewalRefusedMessage({ name: 'A', slug: 'a', paidUntil: null }), revokedMessage({ kind: 'refund', name: 'A', slug: 'a', at: AT }), err, webhookRejectedMessage(AT)];
+const trial = trialStartedMessage({ name: 'Ana', slug: 'ana', endsAt: '2026-12-04T15:30:00Z', emailNote: 'e-mail de acesso enviado', at: AT });
+check('teste grátis: nome, link, data do fim e e-mail', trial.includes('teste grátis') && trial.includes('👤 Ana') && trial.includes('Teste até 04/12/2026') && trial.includes('📧'), trial);
+const saleTrial = saleMessage({ plan: 'mensal', priceLabel: 'R$ 24,90', buyerName: 'Ana', slug: 'ana', withoutPreview: false, trialNote: 'veio do teste, dia 3', emailNote: '', at: AT });
+check('venda do teste: diz o dia; venda comum não fala de teste', saleTrial.includes('veio do teste, dia 3') && !sale.includes('teste,') && !sale.includes('🧪'), saleTrial);
+
+const all = [trial, saleTrial, proFromMensal, proFromAnual, proNew, proRev, basicWithPro, prev, sale, saleNoPrev, canceledMessage({ name: 'A', slug: 'a', paidUntil: null }), renewalRefusedMessage({ name: 'A', slug: 'a', paidUntil: null }), revokedMessage({ kind: 'refund', name: 'A', slug: 'a', at: AT }), err, webhookRejectedMessage(AT)];
 check('nenhum aviso fala de saúde', all.every((m) => !HEALTH.test(m)));
 check('todos cabem no limite do Telegram (4096)', all.every((m) => m.length < 4096));
 

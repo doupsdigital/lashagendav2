@@ -15,6 +15,7 @@ import {
   webhookRejectedMessage,
 } from '@/lib/telegram-messages';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { trialSaleNote } from '@/lib/trial-rules';
 import { assignAppShortCode } from '@/lib/short-link';
 import { normalizeWhatsappBR } from '@/lib/format';
 import { createSelfServeLashCatalog } from '@/lib/self-serve-catalog';
@@ -59,9 +60,15 @@ interface StudioRow {
   app_short_code: string | null;
   cakto_plan: CaktoPlan | null;
   pro_until: string | null;
+  trial_started_at: string | null;
 }
 
-const STUDIO_COLUMNS = 'id, slug, owner_name, plan_status, paid_until, whatsapp, app_short_code, cakto_plan, pro_until';
+const STUDIO_COLUMNS =
+  'id, slug, owner_name, plan_status, paid_until, whatsapp, app_short_code, cakto_plan, pro_until, trial_started_at';
+
+/** Nunca pagou: veio da prévia ou do teste grátis. A compra dela é venda nova
+ *  (avisa a dona e manda o acesso), não renovação. */
+const neverPaid = (order: StudioRow) => order.plan_status === 'preview' || order.plan_status === 'trial';
 
 async function logEvent(row: {
   event: string | null;
@@ -193,9 +200,9 @@ async function handlePro(input: {
   }
   const shortCode = order.app_short_code || (await assignAppShortCode(order.id));
 
-  // Comprou o Pro direto de uma prévia: primeira ativação, manda o acesso.
+  // Comprou o Pro direto de uma prévia ou do teste: primeira ativação, manda o acesso.
   let emailNote = '';
-  if (order.plan_status === 'preview') {
+  if (neverPaid(order)) {
     if (buyerEmail && shortCode) {
       const mail = buildAccessEmail({ name: order.owner_name || pick(data, ['customer', 'name']) || 'Lash Designer', slug: order.slug, shortCode });
       const sent = await sendEmail({ to: buyerEmail, ...mail });
@@ -211,11 +218,12 @@ async function handlePro(input: {
         priceLabel: priceLabel(CAKTO_PRO_MENSAL_PRICE),
         name: order.owner_name || pick(data, ['customer', 'name']),
         slug: order.slug,
-        basicPlan: order.plan_status === 'preview' ? null : order.cakto_plan,
+        basicPlan: neverPaid(order) ? null : order.cakto_plan,
         basicPaidUntil: order.paid_until,
+        trialNote: neverPaid(order) ? trialSaleNote(order.trial_started_at) : '',
         at: new Date(),
       }),
-      order.plan_status === 'preview' ? deliveryButton(order.slug) : undefined
+      neverPaid(order) ? deliveryButton(order.slug) : undefined
     );
   }
   return done('processed', `Pro ${isNewPro ? 'ativado' : 'renovado'} até ${dates.pro_until}${emailNote}`, order.slug);
@@ -295,6 +303,12 @@ export async function POST(request: Request) {
       (await findOrder(product === 'pro_mensal' ? 'pro_subscription_ref' : 'cakto_subscription_ref', subscriptionRef)) ||
       (await findOrder('cakto_order_id', caktoOrderId));
 
+    // Teste grátis: ela ainda não pagou nada, então cancelar ou recusar uma
+    // cobrança não pode encerrar o teste.
+    if (!isApproved && order?.plan_status === 'trial') {
+      return done('ignored', `evento ${event} durante o teste grátis (nada pago ainda)`, order.slug);
+    }
+
     if (product === 'pro_mensal') {
       return await handlePro({ order, event, isApproved, isCanceled, isRevoke, caktoOrderId, subscriptionRef, previewCode, data, done });
     }
@@ -368,7 +382,7 @@ export async function POST(request: Request) {
       createdWithoutPreview = true;
     }
 
-    const isFirstActivation = createdWithoutPreview || order.plan_status === 'preview';
+    const isFirstActivation = createdWithoutPreview || neverPaid(order);
     const updates: Record<string, unknown> = {
       plan_status: 'active',
       preview_expires_at: null,
@@ -409,6 +423,7 @@ export async function POST(request: Request) {
           buyerName,
           slug: order.slug,
           withoutPreview: createdWithoutPreview,
+          trialNote: trialSaleNote(order.trial_started_at),
           emailNote: emailNote.replace(/^ · /, ''),
           at: new Date(),
         }),

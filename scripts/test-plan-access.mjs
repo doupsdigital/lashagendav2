@@ -1,5 +1,5 @@
 // Testes do plano Pro (parte 2, P1) — `node scripts/test-plan-access.mjs`.
-import { ACCESS_GRACE_MS, hasProAccess, isProFeature, studioHasFeature } from '../src/lib/studio-access.ts';
+import { ACCESS_GRACE_MS, hasPaidAccess, hasProAccess, isAccessLapsed, isPreviewStudio, isProFeature, isTrialStudio, studioHasFeature } from '../src/lib/studio-access.ts';
 
 let failures = 0;
 function check(name, actual, expected) {
@@ -42,6 +42,16 @@ check('básico: com agendamento', studioHasFeature(basico, 'booking', NOW), true
 check('básico: com clientes', studioHasFeature(basico, 'clients', NOW), true);
 check('Pro: com ficha', studioHasFeature(pro, 'client_records', NOW), true);
 check('Pro: com relatórios', studioHasFeature(pro, 'reports', NOW), true);
+
+// Teste grátis (2026-12-23): app completo até a data, sem a folga do pagante.
+const teste = (ms) => ({ plan_status: 'trial', paid_until: iso(NOW + ms), manual_plan: false });
+check('teste rodando: app liberado', [hasPaidAccess(teste(DAY), NOW), isAccessLapsed(teste(DAY), NOW)], [true, false]);
+check('teste acabou há 1 segundo: bloqueia, sem folga', [hasPaidAccess(teste(-1000), NOW), isAccessLapsed(teste(-1000), NOW)], [false, true]);
+check('pagante vencido há 1 segundo: ainda na folga', isAccessLapsed({ ...teste(-1000), plan_status: 'active' }, NOW), false);
+check('teste sem data: bloqueia', isAccessLapsed({ plan_status: 'trial', paid_until: null, manual_plan: false }, NOW), true);
+check('teste acabado, mas liberado à mão: acesso', hasPaidAccess({ ...teste(-DAY), manual_plan: true }, NOW), true);
+check('teste não é prévia, e só ele é teste', [isPreviewStudio(teste(DAY)), isTrialStudio(teste(DAY)), isTrialStudio({ plan_status: 'active' }), isTrialStudio(null)], [false, true, false, false]);
+check('teste: sem recursos do Pro', [studioHasFeature(teste(DAY), 'client_records', NOW), studioHasFeature(teste(DAY), 'deposit', NOW), studioHasFeature(teste(DAY), 'booking', NOW)], [false, false, true]);
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

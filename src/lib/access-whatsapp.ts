@@ -9,6 +9,8 @@ export interface AccessWhatsappInput {
   /** `https://lashagenda.com` em produção, ou o endereço de teste. */
   origin: string;
   productionDomain: string;
+  /** Fim do teste grátis (ISO); sem ele, a mensagem é de assinatura. */
+  trialEndsAt?: string | null;
 }
 
 export function buildAccessWhatsappMessage(p: AccessWhatsappInput): string {
@@ -19,10 +21,14 @@ export function buildAccessWhatsappMessage(p: AccessWhatsappInput): string {
   const appUrl = `${origin}/a/${encodeURIComponent(p.shortCode)}`;
   const catalogUrl = official ? `https://${p.slug}.${p.productionDomain}` : `${origin}/c/${p.slug}`;
 
+  const opening = p.trialEndsAt
+    ? `Seu teste grátis começou e seu catálogo já está no ar! Você pode usar até ${new Date(p.trialEndsAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' })}.`
+    : 'Sua assinatura foi confirmada e seu catálogo já está no ar!';
+
   return [
     `Oi${firstName ? `, ${firstName}` : ''}! Tudo bem? Aqui é do LashAgenda 💕`,
     '',
-    'Sua assinatura foi confirmada e seu catálogo já está no ar! Também mandamos o acesso no seu e-mail, mas por aqui fica mais fácil de achar:',
+    `${opening} Também mandamos o acesso no seu e-mail, mas por aqui fica mais fácil de achar:`,
     '',
     '📱 Seu app (onde você edita tudo e vê sua agenda):',
     appUrl,

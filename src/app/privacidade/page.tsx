@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: 'Como o LashAgenda cuida dos dados das profissionais e das clientes delas.',
 };
 
-const UPDATED_AT = '20 de dezembro de 2026';
+const UPDATED_AT = '23 de dezembro de 2026';
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -63,6 +63,10 @@ export default function PrivacidadePage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>Nome, nome do estúdio, e-mail, WhatsApp, Instagram e endereço que ela informar.</li>
             <li>Fotos, serviços, preços e horários de atendimento que ela colocar no catálogo.</li>
+            <li>
+              Teste grátis: o e-mail e o WhatsApp informados para começar, usados para mandar o acesso, falar
+              sobre o teste e evitar testes repetidos.
+            </li>
             <li>
               Login: e-mail e senha (a senha fica guardada de forma protegida, nunca em texto aberto), ou a
               conta Google. Com o Google, recebemos apenas o nome, o e-mail e a foto do perfil; nunca a
@@ -118,8 +122,8 @@ export default function PrivacidadePage() {
             <li>Ferramentas de medição de uso, quando ativas, para entender como o site é usado e melhorá-lo.</li>
             <li>
               Meta (Facebook e Instagram): pixel de anúncios, só nas páginas de venda do LashAgenda e no
-              pagamento pela Cakto, para medir os anúncios (visitas, prévias geradas, cliques para ativar e
-              compras).
+              pagamento pela Cakto, para medir os anúncios (visitas, prévias geradas, cliques para ativar,
+              início do teste grátis e compras).
             </li>
           </ul>
           <p>

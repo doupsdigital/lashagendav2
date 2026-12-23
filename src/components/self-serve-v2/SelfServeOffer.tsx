@@ -11,6 +11,8 @@ import { firstName, formatHoursMinutes, useRemaining, type CaktoPlanKey, type Fu
 interface SelfServeOfferProps {
   preview: FunnelPreview | null;
   onCheckout: (plan: CaktoPlanKey) => void;
+  /** Teste grátis; ausente = desligado. */
+  onTrial?: () => void;
   /** Toque no link do catálogo: abre a prévia na janela do celular. */
   onOpenPreview: () => void;
 }
@@ -21,7 +23,7 @@ interface SelfServeOfferProps {
  *  esquerda no computador) e o Anual logo abaixo — pedido da dona. Personalizada quando já existe prévia (nome + tempo restante).
  *  Desde 2026-12-22 os cartões saem de `planos/`, conforme a chave
  *  `PLANOS_NA_PAGINA` (teste de plano da campanha). */
-export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout, onOpenPreview }) => {
+export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheckout, onTrial, onOpenPreview }) => {
   const remaining = useRemaining(preview?.expiresAt, 30_000);
   // Os planos que se abriam com a rolagem saíram em 2026-12-21 (pedido da
   // dona: não ficou bom no celular). Os cartões ficam parados no lugar.
@@ -48,11 +50,11 @@ export const SelfServeOffer: React.FC<SelfServeOfferProps> = ({ preview, onCheck
         </div>
 
         {PLANOS_NA_PAGINA === 'plano-mensal' ? (
-          <PlanoMensal onCheckout={onCheckout} />
+          <PlanoMensal onCheckout={onCheckout} onTrial={onTrial} />
         ) : PLANOS_NA_PAGINA === 'plano-anual' ? (
-          <PlanoAnual onCheckout={onCheckout} />
+          <PlanoAnual onCheckout={onCheckout} onTrial={onTrial} />
         ) : (
-          <DoisPlanos onCheckout={onCheckout} />
+          <DoisPlanos onCheckout={onCheckout} onTrial={onTrial} />
         )}
       </div>
     </section>

@@ -30,5 +30,12 @@ const evil = buildAccessEmailContent({ ...base, name: '<script>x</script> Ana', 
 check('nome escapado no HTML', evil.html.includes('<script>x'), false);
 check('sem nome: "Lash"', buildAccessEmailContent({ ...base, name: '  ', origin: 'https://lashagenda.com' }).subject.startsWith('Lash,'), true);
 
+const trial = buildAccessEmailContent({ ...base, origin: 'https://lashagenda.com', trialEndsAt: '2026-12-31T01:00:00Z' });
+check('teste: assunto próprio', trial.subject, 'Fernanda, seu teste grátis começou! Aqui está seu acesso');
+check('teste: não fala em pagamento confirmado', /pagamento confirmado|está ativo/i.test(trial.text + trial.html + trial.subject), false);
+check('teste: data do fim (São Paulo) e link do app', trial.text.includes('até 30/12') && trial.html.includes('até 30/12') && trial.html.includes('/a/Ab3xYz9'), true);
+check('compra: não fala em teste', /teste/i.test(prod.text + prod.html + prod.subject), false);
+check('teste: sem termos de saúde', /anamnese|saúde|alergi|gestante|gravidez|medicament|doença|clínic|prontuário/i.test(trial.text + trial.html + trial.subject), false);
+
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

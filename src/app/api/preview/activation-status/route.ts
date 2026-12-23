@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { supabaseAdmin } from '@/lib/supabase-admin';
-import { hasPaidAccess } from '@/lib/studio-access';
+import { hasPaidAccess, isTrialStudio } from '@/lib/studio-access';
 import { PREVIEW_SESSION_COOKIE, readPreviewSession } from '@/lib/preview-session';
-import { createProfessionalSessionValue, PROFESSIONAL_SESSION_COOKIE } from '@/lib/professional-session';
+import { createProfessionalSessionValue, getProfessionalSessionSlug, PROFESSIONAL_SESSION_COOKIE } from '@/lib/professional-session';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,27 +20,38 @@ function appEntryPath(slug: string): string {
  *  pedido já está pago na Cakto, grava a sessão da profissional — ela cai
  *  direto no app, sem link mágico nem senha.
  *
+ *  Teste grátis (2026-12-23): quem assina durante ou depois do teste pode já
+ *  não ter o `sm_preview` (3 dias), então vale a sessão do app dela.
+ *
  *  Status: `no_session` (outro aparelho / sem prévia), `not_found`,
  *  `pending` (ainda sem confirmação) ou `active`. */
 export async function GET() {
   try {
     const cookieStore = await cookies();
     const session = readPreviewSession(cookieStore.get(PREVIEW_SESSION_COOKIE)?.value);
-    if (!session) return NextResponse.json({ status: 'no_session' });
+    const load = async (slug: string) => {
+      const { data, error } = await supabaseAdmin
+        .from('studios')
+        .select('slug, owner_name, studio_name, plan_status, preview_code, paid_until, manual_plan, trial_started_at')
+        .eq('slug', slug)
+        .maybeSingle();
+      if (error) throw error;
+      return data;
+    };
 
-    const { data: order, error } = await supabaseAdmin
-      .from('studios')
-      .select('slug, owner_name, studio_name, plan_status, preview_code, paid_until, manual_plan')
-      .eq('slug', session.slug)
-      .maybeSingle();
-
-    if (error) throw error;
+    let order = session ? await load(session.slug) : null;
     // Código diferente = o slug foi liberado e reaproveitado por outra pessoa.
-    if (!order || order.preview_code !== session.previewCode) {
-      return NextResponse.json({ status: 'not_found' });
+    if (order && order.preview_code !== session?.previewCode) order = null;
+    if (!order) {
+      // Sem prévia que sirva (cookie venceu, ou ela trocou o link no teste).
+      const appSlug = await getProfessionalSessionSlug();
+      const own = appSlug ? await load(appSlug) : null;
+      if (own?.trial_started_at) order = own;
     }
+    if (!order) return NextResponse.json({ status: session ? 'not_found' : 'no_session' });
 
-    const isActive = hasPaidAccess(order);
+    // No teste o app já funciona, mas aqui a pergunta é se o PAGAMENTO caiu.
+    const isActive = hasPaidAccess(order) && !isTrialStudio(order);
     // Nome da PESSOA, não do studio: `studio_name` nasce "Studio <nome>" e a
     // tela mostra só a 1ª palavra — saía "Studio" (achado real, 2026-11-18).
     const name = order.owner_name || order.studio_name || '';

@@ -26,7 +26,7 @@
 Existem três fontes que parecem "verdade" e não são:
 
 - **`legacy/lashagenda-v1/`** — o v1. É referência de funcionalidade e regra de negócio, **não**
-  descrição do v2. Preço, plano, Asaas, trial de 7 dias, login de cliente: tudo isso morreu.
+  descrição do v2. Preço, plano, Asaas, trial com cadastro, login de cliente: tudo isso morreu.
 - **O repositório do StudioMenu** (`doupsdigital/studiomenu`) — é a base técnica copiada na
   Fase 1, mas é **outro produto**, com outro banco, outro domínio e outros preços.
 - **Conversas anteriores** — sempre confira contra o código e contra `docs/atual/`.

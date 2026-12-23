@@ -27,12 +27,26 @@ export function previewCreatedMessage(input: { name: string; slug: string }): st
   return `✨ Nova prévia: ${input.name}\n🔗 https://${input.slug}.${DOMAIN}`;
 }
 
+/** Começou o teste grátis (2026-12-23). */
+export function trialStartedMessage(input: { name: string | null; slug: string; endsAt: string; emailNote: string; at: Date }): string {
+  return [
+    '🧪 Começou o teste grátis',
+    '',
+    studioLine(input.name, input.slug),
+    `📅 Teste até ${brDate(input.endsAt)}`,
+    `🕒 ${brDateTime(input.at)}`,
+    `📧 ${input.emailNote}`,
+  ].join('\n');
+}
+
 export function saleMessage(input: {
   plan: 'mensal' | 'anual';
   priceLabel: string;
   buyerName: string;
   slug: string;
   withoutPreview: boolean;
+  /** "veio do teste, dia 3"; vazio se ela não testou. */
+  trialNote?: string;
   emailNote: string;
   at: Date;
 }): string {
@@ -41,6 +55,7 @@ export function saleMessage(input: {
     input.withoutPreview ? '⚠️ Sem prévia: catálogo criado pelo nome da compra, conferir.' : null,
     '',
     studioLine(input.buyerName, input.slug),
+    input.trialNote ? `🧪 ${input.trialNote}` : null,
     `🕒 ${brDateTime(input.at)}`,
     input.emailNote ? `📧 ${input.emailNote}` : null,
   ];
@@ -95,6 +110,7 @@ export function proSaleMessage(input: {
   /** Plano básico que ela tinha antes (`cakto_plan`), se tinha. */
   basicPlan: 'mensal' | 'anual' | null;
   basicPaidUntil: string | null;
+  trialNote?: string;
   at: Date;
 }): string {
   const basicNote =
@@ -103,7 +119,7 @@ export function proSaleMessage(input: {
       : input.basicPlan === 'anual'
         ? `ℹ️ Ela tem o Anual pago até ${brDate(input.basicPaidUntil)}. Combinar com ela se quer reembolso proporcional.`
         : null;
-  return [`👑 Nova assinatura Pro — ${input.priceLabel}/mês`, '', studioLine(input.name, input.slug), `🕒 ${brDateTime(input.at)}`, basicNote]
+  return [`👑 Nova assinatura Pro — ${input.priceLabel}/mês`, '', studioLine(input.name, input.slug), input.trialNote ? `🧪 ${input.trialNote}` : null, `🕒 ${brDateTime(input.at)}`, basicNote]
     .filter((l) => l !== null)
     .join('\n');
 }
