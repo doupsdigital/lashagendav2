@@ -38,6 +38,7 @@ check('receita mensal estimada = 2 × 24,90 + 197/12 + 2 × 39,90', m.mrr, Math.
 check('vencidos e liberados à mão', [m.lapsed, m.manual], [1, 2]);
 check('teste grátis: 2 rodando, 1 acabou, fora de pagantes, receita e vencidos', [m.trialsLive, m.trialsEnded, m.trialsConverted], [2, 1, 0]);
 check('teste que pagou: vira assinatura', computeAdminMetrics({ studios: [{ ...base, trial_started: true }], events: [], previewLog: [], nowMs: NOW, mensalPrice: 1, anualPrice: 1, proPrice: 1 }).trialsConverted, 1);
+check('testes já apagados continuam contando como acabados', computeAdminMetrics({ studios, events: [], previewLog: [], trialsDeleted: 4, nowMs: NOW, mensalPrice: 1, anualPrice: 1, proPrice: 1 }).trialsEnded, 5);
 check('prévias no ar (só as dentro das 24h)', m.previewsLive, 1);
 check('7 dias: prévias, compras (só processadas), renovações, cancelamentos, reembolsos', m.d7, { previews: 4, approved: 1, renewals: 1, cancels: 0, refunds: 1 });
 check('30 dias', m.d30, { previews: 6, approved: 2, renewals: 1, cancels: 1, refunds: 1 });

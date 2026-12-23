@@ -58,3 +58,15 @@ export function trialReminderDue(
   const step = left <= DAY_MS + CRON_SLACK_MS ? 3 : left <= 3 * DAY_MS + CRON_SLACK_MS ? 2 : nowMs - start >= DAY_MS - CRON_SLACK_MS ? 1 : 0;
   return step > t.lastSent ? step : 0;
 }
+
+/** Depois do fim, o que ela montou fica guardado por 30 dias. */
+export const TRIAL_KEEP_DAYS = 30;
+/** O aviso sai pelo menos 7 dias antes de apagar. */
+export const TRIAL_DELETE_WARNING_DAYS = 7;
+
+/** Dia de apagar: 30 dias depois do fim, e nunca menos de 7 depois do aviso
+ *  (se a rotina ficou parada e o aviso atrasou). */
+export function trialDeleteAt(endsAt: string, warnedAtMs = Date.now()): string {
+  const keep = new Date(endsAt).getTime() + TRIAL_KEEP_DAYS * DAY_MS;
+  return new Date(Math.max(keep, warnedAtMs + TRIAL_DELETE_WARNING_DAYS * DAY_MS)).toISOString();
+}

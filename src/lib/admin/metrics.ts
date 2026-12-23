@@ -78,6 +78,8 @@ export function computeAdminMetrics(input: {
   events: MetricsEvent[];
   /** Instantes do `preview_log`; null se a tabela ainda não existe. */
   previewLog: string[] | null;
+  /** Testes não assinados já apagados pela rotina (só a contagem). */
+  trialsDeleted?: number;
   nowMs: number;
   mensalPrice: number;
   anualPrice: number;
@@ -128,7 +130,7 @@ export function computeAdminMetrics(input: {
     lapsed: studios.filter((s) => s.lapsed && !s.manual_plan && s.plan_status !== 'preview' && s.plan_status !== 'trial').length,
     previewsLive: studios.filter((s) => s.plan_status === 'preview' && s.preview_live).length,
     trialsLive: studios.filter((s) => s.plan_status === 'trial' && !s.manual_plan && s.paid).length,
-    trialsEnded: studios.filter((s) => s.plan_status === 'trial' && !s.manual_plan && !s.paid).length,
+    trialsEnded: studios.filter((s) => s.plan_status === 'trial' && !s.manual_plan && !s.paid).length + (input.trialsDeleted ?? 0),
     trialsConverted: studios.filter((s) => s.trial_started && s.plan_status !== 'trial').length,
     mrr: Math.round((payingMensal * input.mensalPrice + (payingAnual * input.anualPrice) / 12 + payingPro * input.proPrice) * 100) / 100,
     d7,

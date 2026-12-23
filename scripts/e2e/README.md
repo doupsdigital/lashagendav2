@@ -55,6 +55,7 @@ Resultado: resumo no terminal e detalhes em `scripts/e2e/out/resultados.json` (f
 | 11-paginas | todas as páginas com e sem login, upload de imagem |
 | 12-teste-gratis | teste grátis de 7 dias: começar, limites, acabar, assinar durante e depois (precisa de `TESTE_GRATIS_ATIVO`) |
 | 13-lembretes-teste | lembretes por e-mail do teste grátis: dia 2, dia 5 e último dia, sem repetir, para quem não assinou |
+| 14-limpeza-teste | aviso e exclusão dos testes não assinados: fotos, login, e as travas (quem pagou, foto de outra pessoa) |
 
 ## Limpar e olhar
 

@@ -1,5 +1,6 @@
 // Testes do teste grátis (2026-12-23) — `node scripts/test-trial-rules.mjs`.
-import { TRIAL_DAYS, cleanTrialPhone, trialDaysLeft, trialDaysLeftLabel, trialEndsAt, trialReminderDue, trialSaleNote } from '../src/lib/trial-rules.ts';
+import { TRIAL_DAYS, cleanTrialPhone, trialDeleteAt, trialDaysLeft, trialDaysLeftLabel, trialEndsAt, trialReminderDue, trialSaleNote } from '../src/lib/trial-rules.ts';
+import { photoPathsIn, planPhotoCleanup } from '../src/lib/trial-photos.ts';
 import { computePaidUntil, proApprovedDates } from '../src/lib/cakto-rules.ts';
 
 let failures = 0;
@@ -57,6 +58,15 @@ check('lembretes: sempre os 3, uma vez cada, o último com o teste ainda valendo
 const at = (elapsed, lastSent) => trialReminderDue({ startedAt: iso(NOW - elapsed * DAY), endsAt: iso(NOW - elapsed * DAY + 7 * DAY), lastSent }, NOW);
 check('lembretes: não repete; rotina que falhou manda só o mais recente; acabou não manda', [at(2, 1), at(4.5, 2), at(6.5, 0), at(7.1, 2), at(0.2, 0)], [0, 0, 3, 0, 0]);
 check('lembretes: sem data não manda', trialReminderDue({ startedAt: null, endsAt: null, lastSent: 0 }, NOW), 0);
+
+// Limpeza
+check('apagar: 30 dias depois do fim', trialDeleteAt(iso(NOW - 23 * DAY), NOW), iso(NOW + 7 * DAY));
+check('apagar: aviso atrasado ainda dá 7 dias', trialDeleteAt(iso(NOW - 60 * DAY), NOW), iso(NOW + 7 * DAY));
+const U = 'https://x.supabase.co/storage/v1/object/public/catalog-assets/';
+check('fotos: acha em qualquer campo, sem repetir', photoPathsIn([{ avatar_url: U + 'ana/1.webp', cover_media_url: null }, [{ image_url: U + 'ana/2.webp?v=1', extra_photos: [U + 'ana/1.webp', 'https://outro.com/z.png'] }]]), ['ana/1.webp', 'ana/2.webp']);
+check('fotos: usadas e soltas da pasta', planPhotoCleanup({ slug: 'ana', own: ['antigo/9.webp', 'ana/1.webp'], folder: ['ana/1.webp', 'ana/solta.webp'], others: new Set(['anabela/5.webp']) }), ['antigo/9.webp', 'ana/1.webp', 'ana/solta.webp']);
+check('fotos: pasta com foto de outra pessoa: só as dela', planPhotoCleanup({ slug: 'ana', own: ['ana/1.webp'], folder: ['ana/1.webp', 'ana/dela.webp', 'ana/duvida.webp'], others: new Set(['ana/dela.webp']) }), ['ana/1.webp']);
+check('fotos: aponta para a foto de outra pessoa: não apaga', planPhotoCleanup({ slug: 'ana', own: ['bia/1.webp'], folder: [], others: new Set(['bia/1.webp']) }), []);
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

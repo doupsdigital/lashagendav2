@@ -97,7 +97,7 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
         </p>
         <p className="text-[15px] text-rose-800/80 mt-1.5 leading-relaxed">
           {ended
-            ? 'Seu catálogo saiu do ar e o app ficou só para consulta. Assine e tudo volta na hora, do jeito que você deixou.'
+            ? 'Seu catálogo saiu do ar e o app ficou só para consulta. Assine e tudo volta na hora, do jeito que você deixou. Guardamos tudo por 30 dias depois do fim.'
             : 'Já gostou? Assine agora: os dias que faltam do teste são somados ao seu plano e você garante o preço de lançamento.'}
         </p>
         <a

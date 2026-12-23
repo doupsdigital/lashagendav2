@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { checkoutUrl } from '@/lib/cakto-checkout';
 import { buildTrialReminderEmail, sendEmail } from '@/lib/email';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { warnTrialDeletions } from '@/lib/trial-cleanup';
 import { trialReminderDue } from '@/lib/trial-rules';
 
 export const maxDuration = 60;
 
 /** Por rodada: cabe com folga no tempo da função e no limite de envios do
  *  Resend. Quem acaba antes vai primeiro; o resto fica para o dia seguinte. */
-const MAX_PER_RUN = 60;
+const MAX_PER_RUN = 40;
 const PAUSE_MS = 500;
 
 /** GET /api/cron/trial-reminders (2026-12-23)
@@ -18,7 +19,10 @@ const PAUSE_MS = 500;
  *  Só quem ainda está em `trial` e dentro do prazo: pagou, acabou, foi
  *  desligada ou liberada à mão, para de receber. `trial_reminder_sent` é
  *  marcado ANTES do envio, então duas rodadas juntas não mandam em dobro; se
- *  o envio falha, volta atrás e a rodada seguinte tenta de novo. */
+ *  o envio falha, volta atrás e a rodada seguinte tenta de novo.
+ *
+ *  Também avisa quem terá o teste apagado (`trial-cleanup.ts`); quem apaga é
+ *  a rotina da madrugada, `cleanup-previews`. */
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization');
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -86,7 +90,9 @@ export async function GET(request: Request) {
       }
       await new Promise((r) => setTimeout(r, PAUSE_MS));
     }
-    return NextResponse.json({ success: true, sent, failed });
+    // Fora do limite dos lembretes de propósito: poucos por dia bastam.
+    const deletionWarnings = await warnTrialDeletions(20);
+    return NextResponse.json({ success: true, sent, failed, deletionWarnings });
   } catch (error) {
     console.error('[Cron Trial Reminders Exception]:', error);
     return NextResponse.json({ success: false, message: 'Erro interno.' }, { status: 500 });
