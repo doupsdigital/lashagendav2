@@ -45,5 +45,9 @@ check('lembretes: assuntos diferentes', new Set(rem.map((r) => r.subject)).size,
 check('lembretes: sem termos de saúde', rem.some((r) => /anamnese|saúde|alergi|gestante|gravidez|medicament|doença|clínic|prontuário/i.test(r.text + r.html + r.subject)), false);
 check('lembretes: nome escapado', buildTrialReminderContent({ step: 1, name: '<script>x</script>', slug: 'x', shortCode: 'x', origin: 'https://x', endsAt: '2026-12-31T01:30:00Z', checkoutUrl: 'https://x', monthlyPrice: '', supportWhatsapp: '1' }).html.includes('<script>'), false);
 
+const del = buildTrialReminderContent({ step: 4, name: 'Fernanda Lima', slug: 'fernanda-lima', shortCode: 'Ab3xYz9', origin: 'https://lashagenda.com', endsAt: '2027-01-29T13:00:00Z', checkoutUrl: 'https://pay.exemplo.com/x?sck=abc', monthlyPrice: 'R$ 24,90', supportWhatsapp: '5562991083435' });
+check('aviso de exclusão: data, catálogo e checkout', [del.subject, del.text.includes('"fernanda-lima" será apagado em 29/01'), del.html.includes('sck=abc'), /3 lembretes/.test(del.text)], ['Fernanda, seu catálogo será apagado em 29/01', true, true, false]);
+check('aviso de exclusão: sem termos de saúde', /anamnese|saúde|alergi|gestante|gravidez|medicament|doença|clínic|prontuário|ficha/i.test(del.text + del.html), false);
+
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

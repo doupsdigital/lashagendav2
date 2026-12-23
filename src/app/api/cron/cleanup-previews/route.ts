@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { CAKTO_GRACE_MS } from '@/lib/cakto';
+import { deleteExpiredTrials } from '@/lib/trial-cleanup';
+
+export const maxDuration = 60;
 
 /** GET /api/cron/cleanup-previews
  *  Chamada 1x/dia por um Vercel Cron Job (`vercel.json`), mesma proteção por
@@ -11,7 +14,9 @@ import { CAKTO_GRACE_MS } from '@/lib/cakto';
  *     mostra "prévia expirada" sozinho quando vence; isso aqui é só faxina.
  *  2. Marca como `suspended` os estúdios `active` com `paid_until` vencido
  *     (fora da folga) — só para o status ficar coerente no admin/app; quem
- *     tira o catálogo do ar é `paid_until`. Liberação manual nunca vence. */
+ *     tira o catálogo do ar é `paid_until`. Liberação manual nunca vence.
+ *  3. Apaga os testes grátis não assinados, 30 dias depois do fim e só depois
+ *     do aviso por e-mail (`trial-cleanup.ts`). Nunca quem já pagou. */
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization');
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
@@ -46,7 +51,8 @@ export async function GET(request: Request) {
       return NextResponse.json({ success: false, message: 'Erro ao suspender vencidos.' }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true, deletedPreviews: deleted, suspended });
+    const deletedTrials = await deleteExpiredTrials(20);
+    return NextResponse.json({ success: true, deletedPreviews: deleted, suspended, deletedTrials });
   } catch (error) {
     console.error('[Cron Cleanup Previews Exception]:', error);
     return NextResponse.json({ success: false, message: 'Erro interno.' }, { status: 500 });

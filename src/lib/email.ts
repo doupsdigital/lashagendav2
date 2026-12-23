@@ -75,6 +75,19 @@ export function buildTrialReminderEmail(params: { step: 1 | 2 | 3; name: string;
   });
 }
 
+/** Aviso de que o teste não assinado será apagado (`trial-cleanup.ts`). */
+export function buildTrialDeletionEmail(params: { name: string; slug: string; shortCode: string; deleteAt: string; checkoutUrl: string }) {
+  const { deleteAt, ...rest } = params;
+  return buildTrialReminderContent({
+    ...rest,
+    step: 4,
+    endsAt: deleteAt,
+    origin: appOrigin(),
+    monthlyPrice: priceLabel(CAKTO_MENSAL_PRICE),
+    supportWhatsapp: SUPPORT_WHATSAPP,
+  });
+}
+
 /** E-mail do "esqueci a senha" (F11.6). O link leva o `token_hash` do
  *  Supabase para `/entrar/nova-senha`, que confirma na tela (assim um leitor
  *  de e-mail que abre links sozinho não gasta o link). */

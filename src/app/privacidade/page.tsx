@@ -149,6 +149,10 @@ export default function PrivacidadePage() {
             <li>Dados da conta e do estúdio: enquanto a conta existir.</li>
             <li>Prévia do catálogo que não foi ativada: apagada automaticamente depois que vence.</li>
             <li>
+              Teste grátis sem assinatura: apagado 30 dias depois do fim, com aviso por e-mail pelo menos 7 dias
+              antes.
+            </li>
+            <li>
               Ao excluir a conta, apagamos o estúdio, as clientes, os agendamentos, as fichas e o login.
               Registros de pagamento podem ser mantidos pelo prazo exigido por lei.
             </li>

@@ -498,8 +498,15 @@ Web Push.
       Rotina ativa na Vercel (3 no total). **A conferir em 24/12, 10h–11h:** primeiro lembrete real, no
       e-mail do `testecakto`. A Vercel marca Cron Jobs como "legacy" (troca automática para Schedules
       depois de 30/06/2027): nada a fazer agora. Testes: `test-trial-rules`, `test-access-email` e `scripts/e2e/13-lembretes-teste.mjs`.
-      - **Ainda por fazer:** apagar testes 30 dias depois do fim (avisando antes, nunca quem já pagou;
-        o primeiro caso só em 29/01/2027) e cartão "Para você" no Início.
+      - **Ainda por fazer:** cartão "Para você" no Início (a dona vai pedir uma coisa antes).
+- [ ] **Limpeza dos testes não assinados (pronta em 2026-12-23; falta a migração em prod e o merge)**.
+      O que ela montou fica guardado 30 dias depois do fim. No 23º dia sai o aviso por e-mail (rotina das
+      10h, que grava `trial_delete_at`); no 30º, a rotina `cleanup-previews` apaga estúdio, fotos e
+      login (`src/lib/trial-cleanup.ts`). Sem aviso, nada é apagado; quem pagou ou foi liberada à mão
+      nunca é. Fotos citadas por outro estúdio ficam (a pasta tem o nome do link, que pode mudar de dona).
+      Cada exclusão vira um evento `trial_deleted` sem dados, para os Números continuarem certos.
+      Migração `20261223_teste_gratis_limpeza.sql`, **em prod ANTES do merge** (as duas rotinas leem a
+      coluna). Primeiro aviso real: por volta de 22/01/2027. Teste: `scripts/e2e/14-limpeza-teste.mjs`.
 - [x] **Entrega do acesso: WhatsApp e e-mail que não chegou (no ar desde 2026-12-23, PR #64,
       commit `d5360cd`)**. Motivo: na primeira venda dos anúncios, a caixa da cliente recusou o
       e-mail da Cakto e ela precisou chamar no WhatsApp. O "e-mail enviado" do nosso aviso só

@@ -181,8 +181,9 @@ export interface TrialReminderInput {
 }
 
 /** Lembretes do teste grátis (2026-12-23). O 1º ajuda a usar; o 2º e o 3º
- *  levam direto ao checkout. */
-export function buildTrialReminderContent(p: TrialReminderInput) {
+ *  levam direto ao checkout. O 4 é o aviso de que o teste não assinado vai ser
+ *  apagado: nele, `endsAt` é o dia de apagar. */
+export function buildTrialReminderContent(p: Omit<TrialReminderInput, 'step'> & { step: 1 | 2 | 3 | 4 }) {
   const firstName = p.name.trim().split(/\s+/)[0] || 'Lash';
   const appUrl = `${p.origin.replace(/\/+$/, '')}/a/${encodeURIComponent(p.shortCode)}`;
   const whatsUrl = `https://wa.me/${p.supportWhatsapp}?text=${encodeURIComponent(`Oi! Estou testando o LashAgenda (${p.slug}) e tenho uma dúvida.`)}`;
@@ -217,16 +218,30 @@ export function buildTrialReminderContent(p: TrialReminderInput) {
       lines: [
         `Ele termina em ${when}. Depois disso, suas clientes não conseguem mais agendar pelo seu link.`,
         keep,
-        'Nada é cobrado sozinho e nada do que você montou é apagado na hora.',
+        'Nada é cobrado sozinho, e o que você montou fica guardado por 30 dias.',
       ],
       button: 'Continuar com meu LashAgenda',
+      url: p.checkoutUrl,
+    },
+    4: {
+      subject: `${firstName}, seu catálogo será apagado em ${when.slice(0, 5)}`,
+      title: 'Quer guardar o que você montou?',
+      lines: [
+        `Seu teste grátis do LashAgenda acabou, e o catálogo "${p.slug}" será apagado em ${when.slice(0, 5)}, com os serviços, as fotos, as clientes e os agendamentos.`,
+        `Assinando antes disso, tudo volta na hora, do jeito que você deixou, por ${p.monthlyPrice} por mês.`,
+        'Se não quiser continuar, não precisa fazer nada.',
+      ],
+      button: 'Quero manter meu catálogo',
       url: p.checkoutUrl,
     },
   }[p.step];
 
   const url = escapeHtml(c.url);
-  const appLine = p.step === 1 ? '' : `<p style="margin:16px 0 0;font-size:14px;color:${C.soft};text-align:center">Ou <a href="${appUrl}" style="color:${C.r600};font-weight:700">abra seu app</a> para ver como está.</p>`;
-  const why = 'Você recebe este e-mail porque começou o teste grátis do LashAgenda. São no máximo 3 lembretes.';
+  const appLine = p.step === 1 || p.step === 4 ? '' : `<p style="margin:16px 0 0;font-size:14px;color:${C.soft};text-align:center">Ou <a href="${appUrl}" style="color:${C.r600};font-weight:700">abra seu app</a> para ver como está.</p>`;
+  const why =
+    p.step === 4
+      ? 'Você recebe este e-mail porque fez o teste grátis do LashAgenda. É o último sobre ele.'
+      : 'Você recebe este e-mail porque começou o teste grátis do LashAgenda. São no máximo 3 lembretes.';
 
   const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escapeHtml(c.subject)}</title></head>
 <body style="margin:0;padding:0;background:${C.bg};font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
@@ -254,7 +269,7 @@ export function buildTrialReminderContent(p: TrialReminderInput) {
 ${c.lines.join('\n\n')}
 
 ${c.button}: ${c.url}
-${p.step === 1 ? '' : `Abrir o app: ${appUrl}\n`}
+${p.step === 1 || p.step === 4 ? '' : `Abrir o app: ${appUrl}\n`}
 Dúvidas? Fale com a gente no WhatsApp: ${whatsUrl}
 ${why}`;
 
