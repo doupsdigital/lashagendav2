@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-23 — primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
+> Última atualização: **2026-12-23 — entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
 
 ---
 
@@ -310,7 +310,7 @@
 | **Banco dev** | Supabase `lashagendav2-dev` (ref `psixalpmgcuydqfxlrto`), **schema v2** (`docs/schema.sql`, aplicado em 2026-11-24). |
 | **Banco prod** | Supabase `lashagendav2-prod` (ref `hqwiqdvbnbvzvebshkmv`, São Paulo, plano Free), `docs/schema.sql` aplicado em 2026-11-27; conferido por fora: 13 tabelas fechadas para a chave pública, RPC e envio de fotos barrados, bucket `catalog-assets` certo. A chave `service_role` apareceu num print no chat; **a dona decidiu não trocar (2026-11-27)**. |
 | **Local** | `.env.development.local` (3 chaves do Supabase dev) + `.env.local` (segredos de sessão, senha do admin, VAPID, Telegram, Resend de teste). `.env.prod` (só na máquina da dona): as 17 variáveis de produção. Todos fora do Git. |
-| **Vercel** | Projeto `lashagendav2` (time "doupsdigital's projects", Hobby), Node 22.x, Vercel Authentication ligado. **Preview:** variáveis do dev + Telegram, VAPID de dev, `RESEND_API_KEY`, Cakto de teste, `APP_ORIGIN`. **Production:** as 17 do `.env.prod` (banco prod, segredos novos, `ADMIN_PASSWORD` forte, `CRON_SECRET`, VAPID novas, Resend prod, Cakto real). **Produção no ar desde 2026-11-27** (PR #1, merge da dona): `www.lashagenda.com` (raiz → 308 → `www`), curinga `*.lashagenda.com` e `lashagendav2.vercel.app`, todos no projeto `lashagendav2`. Conferido por fora: páginas, cabeçalhos, admin com a senha de produção, robôs diários com `CRON_SECRET`, links reais da Cakto, prévia no banco de produção, subdomínio de catálogo (`/app` e `/entrar` → `www`, `/admin` 404). |
+| **Vercel** | Projeto `lashagendav2` (time "doupsdigital's projects", Hobby), Node 22.x, Vercel Authentication ligado. **Preview:** variáveis do dev + Telegram, VAPID de dev, `RESEND_API_KEY`, Cakto de teste, `APP_ORIGIN`. **Production:** as 17 do `.env.prod` (banco prod, segredos novos, `ADMIN_PASSWORD` forte, `CRON_SECRET`, VAPID novas, Resend prod, Cakto real). **Produção no ar desde 2026-11-27** (PR #1, merge da dona): `www.lashagenda.com` (raiz → 308 → `www`), curinga `*.lashagenda.com` e `lashagendav2.vercel.app`, todos no projeto `lashagendav2`. Conferido por fora: páginas, cabeçalhos, admin com a senha de produção, robôs diários com `CRON_SECRET`, links reais da Cakto, prévia no banco de produção, subdomínio de catálogo (`/app` e `/entrar` → `www`, `/admin` 404). `RESEND_WEBHOOK_SECRET` só em Production (2026-12-23). |
 | **DNS** | `lashagenda.com` com nameservers da Vercel desde 2026-11-27 (antes: Hostinger; a propagação pode levar até 1–2 dias). O projeto `lashagenda-v0` (v1) ficou sem domínio. Registros manuais: os 4 do Resend (`send` e `rsend` já em `RESERVED_SLUGS`); CAA automáticos. |
 | **Preview fixo da `desenv`** | `https://lashagendav2-git-desenv-doupsdigital-s-projects.vercel.app` — catálogo em `/c/teste-lash`; app pelo link mágico `/api/professional/login?slug=teste-lash&token=…` (token impresso pelo script). No celular, logar na Vercel **antes** de abrir o link mágico (o redirect do login perde os parâmetros). |
 
@@ -481,6 +481,23 @@ Web Push.
       atende sozinha", com título letra a letra (`SoloStatement.tsx`) e a foto do Mega
       Volume desfocada atrás do texto (`public/landing/olho-fundo.webp`). Sem o leque de
       cílios: a dona não gosta dele.
+- [x] **Entrega do acesso: WhatsApp e e-mail que não chegou (no ar desde 2026-12-23, PR #64,
+      commit `d5360cd`)**. Motivo: na primeira venda dos anúncios, a caixa da cliente recusou o
+      e-mail da Cakto e ela precisou chamar no WhatsApp. O "e-mail enviado" do nosso aviso só
+      diz que o Resend aceitou, não que chegou.
+      - **Botão no aviso de venda do Telegram** ("Enviar acesso no WhatsApp", só na primeira
+        ativação): abre `/admin/entregar/<slug>`, atrás da senha do admin, com o celular da
+        compra e a mensagem pronta (`src/lib/access-whatsapp.ts`). O link de acesso funciona
+        como chave: **nunca** vai no texto do Telegram. O envio é um toque da dona.
+      - **Aviso de e-mail que não chegou:** o Resend chama `/api/email/resend-webhook`
+        (`bounced`, `delivery_delayed`, `failed`, `suppressed`) e vira aviso no Telegram com o
+        mesmo botão. Assinatura conferida com `RESEND_WEBHOOK_SECRET` (Vercel, só Production);
+        sem ela responde 401. O endereço no Resend tem que ter `www` (sem `www` dá 308).
+        Testado em produção com `bounced@resend.dev`: o aviso chegou.
+      - Testes: `scripts/test-email-delivery.mjs` (no `npm test`).
+      - **Adiado pela dona:** envio automático pelo WhatsApp oficial da Meta (sem depender do
+        toque, útil de madrugada). Precisa de um número separado do suporte, que ela não tem
+        agora; retomar só se for necessário. Não usar API não oficial (risco de bloqueio).
 
 - [x] Criar o projeto Supabase `lashagendav2-dev` (usuária) — atenção ao limite de 2 projetos
       ativos no plano grátis.
