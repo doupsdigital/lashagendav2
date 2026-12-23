@@ -506,8 +506,8 @@ Web Push.
         (`bybnteosizgqaglxcnkn`, pausado na conta do LashAgenda) não é mais usado.
       - **Repositório `agendalotada`:** atualizado em 23/12 (commit `8b93097`): banco novo na documentação, função de login e permissões.
       - **Supabase grátis pausa projeto com pouco uso** (avisa por e-mail antes): pausado, quem compra fica sem acesso. Vale para os três.
-      - **Falta conferir:** vendas feitas enquanto os bancos estavam pausados (a Cakto não reenvia avisos). No app do Manual, o LashBox ainda
-        aparece a R$ 22,90.
+      - Nenhuma venda aconteceu enquanto os bancos estavam pausados (conferido pela dona em 23/12).
+      - **Pequeno, em aberto:** no app do Manual, o LashBox ainda aparece a R$ 22,90 (o certo é R$ 19,90).
 - [x] **Lembretes do teste grátis (no ar desde 2026-12-23 10:21, PR #66, commit `589767f`)**. Rotina `/api/cron/trial-reminders`, todo dia
       entre 10h e 11h: dia 2 (ajuda a usar), dia 5 e último dia (direto ao checkout). Para quando ela
       assina. Migração `20261223_teste_gratis_lembretes.sql` (`trial_reminder_sent`), rodada em dev e prod.
