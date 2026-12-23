@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-23 — teste grátis de 7 dias e lembretes por e-mail no ar; ver item "Teste grátis de 7 dias" nas pendências.** (Antes, no mesmo dia: **entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
+> Última atualização: **2026-12-23 — teste grátis de 7 dias, lembretes por e-mail e limpeza dos testes não assinados no ar; ver item "Teste grátis de 7 dias" nas pendências.** (Antes, no mesmo dia: **entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
 
 ---
 
@@ -499,14 +499,13 @@ Web Push.
       e-mail do `testecakto`. A Vercel marca Cron Jobs como "legacy" (troca automática para Schedules
       depois de 30/06/2027): nada a fazer agora. Testes: `test-trial-rules`, `test-access-email` e `scripts/e2e/13-lembretes-teste.mjs`.
       - **Ainda por fazer:** cartão "Para você" no Início (a dona vai pedir uma coisa antes).
-- [ ] **Limpeza dos testes não assinados (pronta em 2026-12-23; falta a migração em prod e o merge)**.
+- [x] **Limpeza dos testes não assinados (no ar desde 2026-12-23 10:39, PR #67, commit `bb56da9`)**.
       O que ela montou fica guardado 30 dias depois do fim. No 23º dia sai o aviso por e-mail (rotina das
       10h, que grava `trial_delete_at`); no 30º, a rotina `cleanup-previews` apaga estúdio, fotos e
       login (`src/lib/trial-cleanup.ts`). Sem aviso, nada é apagado; quem pagou ou foi liberada à mão
       nunca é. Fotos citadas por outro estúdio ficam (a pasta tem o nome do link, que pode mudar de dona).
       Cada exclusão vira um evento `trial_deleted` sem dados, para os Números continuarem certos.
-      Migração `20261223_teste_gratis_limpeza.sql`, **em prod ANTES do merge** (as duas rotinas leem a
-      coluna). Primeiro aviso real: por volta de 22/01/2027. Teste: `scripts/e2e/14-limpeza-teste.mjs`.
+      Migração `20261223_teste_gratis_limpeza.sql`, rodada em dev e prod. Primeiro aviso real: por volta de 22/01/2027. Teste: `scripts/e2e/14-limpeza-teste.mjs`.
 - [x] **Entrega do acesso: WhatsApp e e-mail que não chegou (no ar desde 2026-12-23, PR #64,
       commit `d5360cd`)**. Motivo: na primeira venda dos anúncios, a caixa da cliente recusou o
       e-mail da Cakto e ela precisou chamar no WhatsApp. O "e-mail enviado" do nosso aviso só
