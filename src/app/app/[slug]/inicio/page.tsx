@@ -2,7 +2,7 @@ import React from 'react';
 import { notFound } from 'next/navigation';
 import { getStudioForProfessionalApp } from '@/lib/studio-service';
 import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
-import { getInicioNumbers } from '@/lib/dashboard/inicio-service';
+import { getInicioNumbers, hasClientBookings } from '@/lib/dashboard/inicio-service';
 import { formatBRL } from '@/lib/service-format';
 import { TodayAgendaCard } from '@/components/inicio/InicioCards';
 import { getAppointmentsForDay, getPendingAppointments, getRecentClientActivity } from '@/lib/scheduling/agenda-service';
@@ -17,6 +17,9 @@ import { ShareLinkButton } from '@/components/app-shell/ShareLinkButton';
 import { ShareCatalogCard } from '@/components/app-shell/ShareCatalogCard';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
 import { OnboardingCardStack } from '@/components/app-shell/OnboardingCardStack';
+import { ForYouCard } from '@/components/for-you/ForYouCard';
+import { forYouOrder } from '@/lib/for-you-pick';
+import { FOR_YOU_AVAILABLE, FOR_YOU_PRODUCTS } from '@/lib/for-you-products';
 import { InicioTour } from '@/components/tour/InicioTour';
 import { countSelfServeStepsDone, SELF_SERVE_STEP_ORDER } from '@/lib/self-serve-onboarding';
 import { getSelfServeFacts } from '@/lib/self-serve-progress';
@@ -26,6 +29,7 @@ import { Clock, Home, ListChecks, ChevronRight, Wallet, TrendingUp, BarChart3, L
 
 interface InicioPageProps {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ paravoce?: string }>;
 }
 
 /** Saudação baseada na hora em America/Sao_Paulo (não o fuso do servidor). */
@@ -45,8 +49,8 @@ function todayInSaoPaulo(): string {
   return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 }
 
-export default async function InicioPage({ params }: InicioPageProps) {
-  const { slug } = await params;
+export default async function InicioPage({ params, searchParams }: InicioPageProps) {
+  const [{ slug }, { paravoce: asked }] = await Promise.all([params, searchParams]);
   // A tela agora lista nomes de clientes (agenda de hoje, pendentes): sem
   // sessão não lê nada (mesma regra da Agenda e de Clientes).
   if (!(await isProfessionalRequestAuthorized(slug))) return null;
@@ -59,7 +63,7 @@ export default async function InicioPage({ params }: InicioPageProps) {
   const schedulingLive = order.booking_live;
   const todayStr = todayInSaoPaulo();
   const isSelfServe = order.plan_status !== 'preview';
-  const [todayAppointments, pendingAppointments, businessHours, clientActivity, numbers, selfServeFacts] = await Promise.all([
+  const [todayAppointments, pendingAppointments, businessHours, clientActivity, numbers, selfServeFacts, hasBookings] = await Promise.all([
     getAppointmentsForDay(order.id, todayStr),
     // Quadrado "Aguardando você" (só a quantidade).
     hasPaidAccess ? getPendingAppointments(order.id) : Promise.resolve([]),
@@ -72,6 +76,8 @@ export default async function InicioPage({ params }: InicioPageProps) {
     hasPaidAccess ? getInicioNumbers(order.id, todayStr) : Promise.resolve(null),
     // Checklist "Primeiros passos" (F11.5): o que já foi feito, pelo banco.
     isSelfServe ? getSelfServeFacts(order) : Promise.resolve(null),
+    // Cartão "Para você": já recebe agendamentos das clientes?
+    hasPaidAccess ? hasClientBookings(order.id) : Promise.resolve(false),
   ]);
   const hoursDone = businessHours.length > 0;
 
@@ -80,6 +86,19 @@ export default async function InicioPage({ params }: InicioPageProps) {
   const selfServeTotal = SELF_SERVE_STEP_ORDER.length;
   const selfServeDone = selfServeFacts ? countSelfServeStepsDone(order.onboarding_steps, selfServeFacts) : 0;
   const showSelfServeContinue = isSelfServe && selfServeDone < selfServeTotal;
+
+  // Cartão "Para você" (2026-12-23), no fim da tela. Fora de produção,
+  // `?paravoce=lashbox` mostra um produto sem esperar as regras
+  // (mesmo com `available: false`).
+  const forYou = forYouOrder({
+    hasAccess: hasPaidAccess && isSelfServe,
+    stepsDone: selfServeDone >= selfServeTotal,
+    hasBookings,
+    trialEndsAt: order.plan_status === 'trial' && !order.manual_plan ? order.paid_until : null,
+    since: order.created_at,
+  }).filter((key) => FOR_YOU_AVAILABLE.some((p) => p.key === key));
+  const forYouForced =
+    process.env.VERCEL_ENV === 'production' ? undefined : FOR_YOU_PRODUCTS.find((p) => p.key === asked)?.key;
 
   // Card "Meu plano" (assinatura Cakto; não aparece para liberação manual do
   // admin): no topo quando precisa de ação (fora do ar, renovação recusada,
@@ -198,6 +217,8 @@ export default async function InicioPage({ params }: InicioPageProps) {
       <ShareCatalogCard schedulingLive={schedulingLive}>
         <ShareLinkButton slug={order.slug} />
       </ShareCatalogCard>
+
+      {(forYou.length > 0 || forYouForced) && <ForYouCard slug={slug} order={forYou} forced={forYouForced} />}
 
       {isCakto && !caktoNeedsAttention && caktoPlanCard}
 

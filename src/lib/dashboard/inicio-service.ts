@@ -53,3 +53,17 @@ export async function getInicioNumbers(studioId: string, today: string): Promise
   const revenue = sumRevenue(rows, today);
   return { revenueToday: revenue.today, revenueMonth: revenue.month, newClientsMonth: count ?? 0 };
 }
+
+/** Alguma cliente já agendou pelo catálogo (e não foi cancelado)? Escolhe o
+ *  produto do cartão "Para você"; na dúvida (erro), responde que não. */
+export async function hasClientBookings(studioId: string): Promise<boolean> {
+  const { data, error } = await supabaseAdmin
+    .from('appointments')
+    .select('id')
+    .eq('studio_id', studioId)
+    .eq('origin', 'catalog')
+    .neq('status', 'canceled')
+    .limit(1);
+  if (error) console.error('[inicio-service] agendamentos do catálogo:', error.message);
+  return Boolean(data?.length);
+}

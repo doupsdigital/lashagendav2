@@ -1,10 +1,10 @@
 import React from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import { BookOpen, CalendarHeart, ExternalLink, Sparkles } from 'lucide-react';
 import { getStudioForProfessionalApp } from '@/lib/studio-service';
 import { isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { PageTitleBar } from '@/components/app-shell/PageTitleBar';
-import { FOR_YOU_PRODUCTS, forYouUrl, type ForYouProduct } from '@/lib/for-you-products';
+import { FOR_YOU_AVAILABLE, forYouUrl, type ForYouProduct } from '@/lib/for-you-products';
 
 interface ParaVocePageProps {
   params: Promise<{ slug: string }>;
@@ -23,6 +23,7 @@ export default async function ParaVocePage({ params }: ParaVocePageProps) {
   if (!(await isProfessionalRequestAuthorized(slug))) return null;
   const order = await getStudioForProfessionalApp(slug);
   if (!order) notFound();
+  if (FOR_YOU_AVAILABLE.length === 0) redirect(`/app/${slug}/inicio`);
 
   return (
     <>
@@ -33,7 +34,7 @@ export default async function ParaVocePage({ params }: ParaVocePageProps) {
           <p className="text-[15px] text-ink-soft mt-1">Outros produtos feitos para lash designers.</p>
         </div>
 
-        {FOR_YOU_PRODUCTS.map((p) => {
+        {FOR_YOU_AVAILABLE.map((p) => {
           const Icon = ICONS[p.key];
           return (
             <section key={p.key} className="overflow-hidden rounded-3xl bg-surface border border-linen">
