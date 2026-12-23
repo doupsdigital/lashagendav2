@@ -102,11 +102,14 @@ CREATE TABLE public.studios (
 
     -- Cobrança (Cakto)
     plan_status                TEXT NOT NULL DEFAULT 'preview'
-                               CHECK (plan_status IN ('preview', 'active', 'suspended', 'canceled')),
+                               CHECK (plan_status IN ('preview', 'trial', 'active', 'suspended', 'canceled')),
     cakto_plan                 TEXT CHECK (cakto_plan IS NULL OR cakto_plan IN ('mensal', 'anual')),
     cakto_order_id             TEXT,
     cakto_subscription_ref     TEXT,
-    paid_until                 TIMESTAMPTZ,
+    paid_until                 TIMESTAMPTZ,            -- no teste grátis ('trial'), é o fim do teste
+    -- Teste grátis (docs/migrations/20261223_teste_gratis.sql)
+    trial_started_at           TIMESTAMPTZ,            -- continua preenchido depois que ela paga
+    trial_phone                TEXT,                   -- um teste por WhatsApp (índice único)
     manual_plan                BOOLEAN NOT NULL DEFAULT false, -- liberado à mão pelo admin
     -- Plano Pro (parte 2, docs/migrations/20261217_plano_pro.sql): data própria, separada do básico
     pro_until                  TIMESTAMPTZ,            -- Pro vale até (+ folga de 3 dias)
@@ -126,6 +129,7 @@ CREATE TABLE public.studios (
 );
 
 CREATE UNIQUE INDEX studios_preview_code_key ON public.studios(preview_code) WHERE preview_code IS NOT NULL;
+CREATE UNIQUE INDEX studios_trial_phone_key ON public.studios(trial_phone) WHERE trial_phone IS NOT NULL;
 CREATE INDEX studios_cakto_subscription_ref_idx ON public.studios(cakto_subscription_ref) WHERE cakto_subscription_ref IS NOT NULL;
 CREATE INDEX studios_cakto_order_id_idx ON public.studios(cakto_order_id) WHERE cakto_order_id IS NOT NULL;
 CREATE TRIGGER studios_updated_at BEFORE UPDATE ON public.studios

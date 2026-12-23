@@ -60,6 +60,12 @@ export function isPreviewStudio(studio: PreviewFields | null | undefined): boole
   return studio?.plan_status === 'preview';
 }
 
+/** Teste grátis (rodando ou já acabado), ainda sem pagar. O acesso dele sai de
+ *  `hasPaidAccess`; use isto onde teste ≠ pagante (números, avisos, telas). */
+export function isTrialStudio(studio: Pick<PreviewFields, 'plan_status'> | null | undefined): boolean {
+  return studio?.plan_status === 'trial';
+}
+
 export function isPreviewExpired(
   studio: PreviewFields | null | undefined,
   nowMs = Date.now()
@@ -73,7 +79,8 @@ export function isPreviewExpired(
 /** Já pagou alguma vez e o período pago (com folga) acabou. Decide pela
  *  data, não pelo status: cancelar mantém tudo no ar até `paid_until`, e um
  *  evento perdido do webhook não derruba ninguém. Liberação manual do admin
- *  nunca vence. Prévia não entra aqui (tem regra própria). */
+ *  nunca vence. Prévia não entra aqui (tem regra própria). O teste grátis
+ *  acaba na data, sem a folga (que é para renovação atrasada). */
 export function isAccessLapsed(
   studio: Pick<StudioAccessFields, 'plan_status' | 'paid_until' | 'manual_plan'>,
   nowMs = Date.now()
@@ -82,10 +89,12 @@ export function isAccessLapsed(
   if (studio.plan_status === 'preview') return false;
   if (!studio.paid_until) return true;
   const t = new Date(studio.paid_until).getTime();
-  return !Number.isFinite(t) || t + ACCESS_GRACE_MS < nowMs;
+  const grace = studio.plan_status === 'trial' ? 0 : ACCESS_GRACE_MS;
+  return !Number.isFinite(t) || t + grace < nowMs;
 }
 
-/** Pagante com acesso em dia (ou liberado à mão pelo admin). */
+/** App completo agora: pagante em dia, teste grátis rodando ou liberado à mão
+ *  pelo admin. Para separar o teste, `isTrialStudio`. */
 export function hasPaidAccess(studio: Pick<StudioAccessFields, 'plan_status' | 'paid_until' | 'manual_plan'>, nowMs = Date.now()): boolean {
   if (studio.manual_plan) return true;
   return studio.plan_status !== 'preview' && !isAccessLapsed(studio, nowMs);

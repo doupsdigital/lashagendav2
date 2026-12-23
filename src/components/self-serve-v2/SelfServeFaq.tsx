@@ -2,6 +2,7 @@
 
 import React, { useState, type CSSProperties } from 'react';
 import { PLANOS_NA_PAGINA } from '@/lib/planos-na-pagina';
+import { TESTE_GRATIS_ATIVO } from '@/lib/teste-gratis';
 
 /** Enxugadas para 5 em 2026-12-21 (pedido da dona: estava cheio). Saíram
  *  as que a própria página já responde: como editar (dobra de edição), como
@@ -21,9 +22,17 @@ const ALL_ITEMS = [
     q: 'A cliente consegue desmarcar sozinha?',
     a: 'Consegue. Ela recebe o link do agendamento e pode cancelar por ali, até o prazo que você definir (por exemplo, 24 horas antes). Depois do prazo, ela precisa falar com você.',
   },
+  ...(TESTE_GRATIS_ATIVO
+    ? [
+        {
+          q: 'Como funciona o teste grátis?',
+          a: 'Você usa por 7 dias, sem cartão: seu catálogo fica no ar e suas clientes já agendam. No fim, nada é cobrado sozinho. Se gostar, é só assinar pelo app, e se assinar antes do fim os dias que faltam são somados.',
+        },
+      ]
+    : []),
   {
     q: 'E a prévia que eu criei?',
-    a: 'Ela fica guardada por 24 horas. Se você ativar nesse tempo, ela vira o seu catálogo de verdade, com o mesmo link (seunome.lashagenda.com). Se não ativar, ela é apagada, e você pode criar outra de graça quando quiser.',
+    a: 'Ela fica guardada por 24 horas. Se você ' + (TESTE_GRATIS_ATIVO ? 'assinar ou começar o teste' : 'ativar') + ' nesse tempo, ela vira o seu catálogo de verdade, com o mesmo link (seunome.lashagenda.com). Depois disso ela é apagada, e você pode criar outra de graça quando quiser.',
   },
   {
     q: 'E se eu não gostar?',

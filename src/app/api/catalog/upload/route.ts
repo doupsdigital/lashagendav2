@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { lapsedResponse } from '@/lib/access-guard';
-import { isPreviewStudio } from '@/lib/studio-access';
+import { isPreviewStudio, isTrialStudio } from '@/lib/studio-access';
+import { TRIAL_MAX_PHOTOS } from '@/lib/trial-rules';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { isAllowedImageType } from '@/lib/file-validation';
 import { optimizeImage } from '@/lib/image-optimize';
@@ -43,6 +44,16 @@ export async function POST(request: Request) {
     }
     const lapsed = lapsedResponse(studio);
     if (lapsed) return lapsed;
+    // Teste grátis: limite de fotos guardadas (o plano pago não tem).
+    if (isTrialStudio(studio)) {
+      const { data: files } = await supabaseAdmin.storage.from('catalog-assets').list(slug, { limit: TRIAL_MAX_PHOTOS });
+      if ((files?.length ?? 0) >= TRIAL_MAX_PHOTOS) {
+        return NextResponse.json(
+          { success: false, message: `No teste grátis cabem ${TRIAL_MAX_PHOTOS} fotos. Assine para enviar mais.` },
+          { status: 403 }
+        );
+      }
+    }
 
     const rawBuffer = Buffer.from(await file.arrayBuffer());
     const { buffer, contentType, ext } = await optimizeImage(rawBuffer, file.type);

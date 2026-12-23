@@ -3,8 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight, CreditCard, QrCode, AlertTriangle, Crown } from 'lucide-react';
-import { CAKTO_CHECKOUT_URLS } from '@/lib/cakto-checkout';
+import { checkoutUrl } from '@/lib/cakto-checkout';
 import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, CAKTO_PRO_MENSAL_PRICE } from '@/lib/pricing';
+import { trialDaysLeft } from '@/lib/trial-rules';
 import { proCheckoutUrl } from './ProUpgrade';
 import { SUPPORT_WHATSAPP } from '@/lib/support';
 import type { PlanStatus } from '@/types/studio';
@@ -41,18 +42,6 @@ function formatDate(iso: string, withYear: boolean) {
     month: '2-digit',
     ...(withYear ? { year: 'numeric' } : {}),
   });
-}
-
-/** Checkout da Cakto com o `sck` do estúdio. Sem o link configurado no
- *  ambiente, cai no WhatsApp do suporte (o botão nunca fica morto). */
-function checkoutUrl(plan: 'mensal' | 'anual', ref: string | null): string {
-  const base = CAKTO_CHECKOUT_URLS[plan];
-  if (!base) {
-    return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`Oi! Quero ativar o plano ${plan} do meu LashAgenda.`)}`;
-  }
-  const url = new URL(base);
-  if (ref) url.searchParams.set('sck', ref);
-  return url.toString();
 }
 
 /** Card "Meu plano" do Início (assinatura Cakto): plano, situação e "como
@@ -96,6 +85,38 @@ export const CaktoPlanCard: React.FC<CaktoPlanCardProps> = ({ plan, status, paid
       </a>
     </div>
   );
+
+  // Teste grátis (2026-12-23): rodando ou acabado, com o caminho para assinar.
+  if (status === 'trial') {
+    const days = trialDaysLeft(paidUntil, now);
+    const ended = days <= 0;
+    return (
+      <div className="rounded-2xl p-5 bg-rose-50 border-2 border-rose-300">
+        <p className="font-bold text-[17px] text-rose-800">
+          {ended ? 'Seu teste acabou' : days === 1 ? 'Último dia do seu teste grátis' : `Seu teste grátis: faltam ${days} dias`}
+        </p>
+        <p className="text-[15px] text-rose-800/80 mt-1.5 leading-relaxed">
+          {ended
+            ? 'Seu catálogo saiu do ar e o app ficou só para consulta. Assine e tudo volta na hora, do jeito que você deixou.'
+            : 'Já gostou? Assine agora: os dias que faltam do teste são somados ao seu plano e você garante o preço de lançamento.'}
+        </p>
+        <a
+          href={checkoutUrl('mensal', checkoutRef)}
+          className="mt-4 min-h-12 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-[15px] font-bold flex items-center justify-center gap-2 text-center transition-colors"
+        >
+          <CreditCard className="w-4 h-4 shrink-0" />
+          {ended ? 'Assinar' : 'Gostei, quero ativar'} · R$ {brl(CAKTO_MENSAL_PRICE)}/mês
+        </a>
+        <a
+          href={checkoutUrl('anual', checkoutRef)}
+          className="mt-2 h-12 rounded-xl border-2 border-rose-600 text-rose-600 text-[15px] font-bold flex items-center justify-center gap-2"
+        >
+          <QrCode className="w-4 h-4" />
+          Anual no Pix · R$ {brl(CAKTO_ANUAL_PRICE)}
+        </a>
+      </div>
+    );
+  }
 
   // Fora do ar (venceu, reembolso, renovação recusada há mais de 3 dias).
   if (lapsed) {

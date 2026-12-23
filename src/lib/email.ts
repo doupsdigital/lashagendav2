@@ -50,10 +50,11 @@ export function appOrigin(): string {
   return `https://${PRODUCTION_DOMAIN}`;
 }
 
-/** E-mail de acesso enviado na primeira aprovação da Cakto (conteúdo em
+/** E-mail de acesso enviado na primeira aprovação da Cakto ou no começo do
+ *  teste grátis, com `trialEndsAt` (conteúdo em
  *  `access-email.ts`). Os links usam `APP_ORIGIN` quando definido (ambiente
  *  de teste na Vercel); sem ele, o domínio oficial. */
-export function buildAccessEmail(params: { name: string; slug: string; shortCode: string }) {
+export function buildAccessEmail(params: { name: string; slug: string; shortCode: string; trialEndsAt?: string }) {
   return buildAccessEmailContent({
     ...params,
     origin: appOrigin(),

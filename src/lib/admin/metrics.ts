@@ -4,7 +4,7 @@
  *  pelas regras de `studio-access.ts`. */
 
 export interface MetricsStudio {
-  plan_status: 'preview' | 'active' | 'suspended' | 'canceled';
+  plan_status: 'preview' | 'trial' | 'active' | 'suspended' | 'canceled';
   cakto_plan: 'mensal' | 'anual' | null;
   manual_plan: boolean;
   created_at: string;
@@ -18,6 +18,8 @@ export interface MetricsStudio {
   lapsed: boolean;
   /** Prévia ainda dentro das 24h. */
   preview_live: boolean;
+  /** Começou o teste grátis (continua true depois que paga). */
+  trial_started?: boolean;
 }
 
 export interface MetricsEvent {
@@ -42,6 +44,11 @@ export interface AdminMetrics {
   manual: number;
   lapsed: number;
   previewsLive: number;
+  /** Teste grátis (2026-12-23): rodando, acabados sem assinar e os que viraram
+   *  assinatura. Teste nunca conta como pagante, receita ou vencido. */
+  trialsLive: number;
+  trialsEnded: number;
+  trialsConverted: number;
   /** Receita mensal estimada: mensal × preço + anual × preço / 12 + Pro × preço. */
   mrr: number;
   d7: WindowNumbers;
@@ -77,7 +84,7 @@ export function computeAdminMetrics(input: {
   proPrice: number;
 }): AdminMetrics {
   const { studios, events, previewLog, nowMs } = input;
-  const paying = studios.filter((s) => s.paid && !s.manual_plan && s.plan_status !== 'preview');
+  const paying = studios.filter((s) => s.paid && !s.manual_plan && s.plan_status !== 'preview' && s.plan_status !== 'trial');
   const payingPro = paying.filter((s) => s.pro).length;
   const payingMensal = paying.filter((s) => !s.pro && s.cakto_plan !== 'anual').length;
   const payingAnual = paying.filter((s) => !s.pro && s.cakto_plan === 'anual').length;
@@ -118,8 +125,11 @@ export function computeAdminMetrics(input: {
     payingAnual,
     payingPro,
     manual: studios.filter((s) => s.manual_plan).length,
-    lapsed: studios.filter((s) => s.lapsed && !s.manual_plan && s.plan_status !== 'preview').length,
+    lapsed: studios.filter((s) => s.lapsed && !s.manual_plan && s.plan_status !== 'preview' && s.plan_status !== 'trial').length,
     previewsLive: studios.filter((s) => s.plan_status === 'preview' && s.preview_live).length,
+    trialsLive: studios.filter((s) => s.plan_status === 'trial' && !s.manual_plan && s.paid).length,
+    trialsEnded: studios.filter((s) => s.plan_status === 'trial' && !s.manual_plan && !s.paid).length,
+    trialsConverted: studios.filter((s) => s.trial_started && s.plan_status !== 'trial').length,
     mrr: Math.round((payingMensal * input.mensalPrice + (payingAnual * input.anualPrice) / 12 + payingPro * input.proPrice) * 100) / 100,
     d7,
     d30,

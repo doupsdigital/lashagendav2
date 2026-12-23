@@ -69,7 +69,8 @@ StudioMenu e com o modelo de dados do LashAgenda.
 | Ordem dos planos na landing (2026-12-15) | **Mensal primeiro, Anual logo abaixo** (no computador: Mensal à esquerda, Anual à direita) — decisão da dona. O Anual continua com o selo "MAIS VANTAJOSO" e o "Economize R$ X no ano". Na animação dos planos, o Mensal fica por cima e o Anual sai de trás dele. |
 | Gateway | **Cakto** (substitui o Asaas; não há clientes antigos a migrar) |
 | Venda | Autosserviço, **sem X1**: anúncio → página → prévia pelo nome → Cakto → ativação automática → e-mail de acesso (Resend). Prévia pede **só o nome** (sem e-mail/telefone, para não travar a geração) e prévia não paga **não é recuperada no X1** — reconfirmado em 2026-12-21, no dia 1 da campanha |
-| Teste grátis | O **trial de 7 dias do v1 morre**; a **prévia de 24h** pelo nome substitui — desde 2026-12-22 ela edita os serviços e preços na prévia |
+| Prévia | **24h**, só pelo nome (substituiu o trial do v1); desde 2026-12-22 ela edita os serviços e preços na prévia |
+| Teste grátis (2026-12-23) | **7 dias, sem cartão, junto com "Assinar agora"** no cartão de pagamento (depois da prévia; não aparece no anúncio nem no topo). Dá só o **básico**; o Pro continua bloqueado. Pede **e-mail e WhatsApp** (um teste por número). Quem assina durante os 7 dias garante o preço de lançamento e os dias que sobram somam. Acaba na data, sem folga: catálogo fora do ar, app só para consulta, nada apagado na hora. **Sem order bump** no checkout: outros produtos só dentro do app. Liga/desliga em `src/lib/teste-gratis.ts` |
 | Landing (F15.1, 2026-12-15) | **Duas versões para teste A/B pelos anúncios** (a página não sorteia nada): **longa** em `/` e `/lash`, que conta a história inteira e deixa o gerador da prévia **no fim, como clímax**, logo antes dos planos (diferente do plano original, que punha a prévia no topo — decisão da dona: primeiro ela vê o produto, depois testa com o nome dela); **curta** em `/lashc` (topo → gerador → planos), fora dos buscadores. Comparação no PostHog pelo campo `variant` (`longa`/`curta`). |
 
 ---
@@ -107,7 +108,7 @@ superior no futuro; no lançamento está no plano único) · ❌ sai.
 |---|---|---|---|
 | 1 | Cadastro (e-mail, senha, negócio, slug) | 🔁 Compra Cakto + prévia pelo nome + login automático | F11 |
 | 2 | Login (e-mail/senha, Google, recuperar senha) | 🔁 "Criar acesso" do StudioMenu (Google ou senha, depois da compra) | F11 |
-| 3 | Trial de 7 dias | ❌ Substituído pela prévia de 24h | F11 |
+| 3 | Trial de 7 dias | 🔁 Prévia de 24h (F11) e, desde 2026-12-23, teste grátis de 7 dias que começa da prévia | F11/F15 |
 | 4 | Painel "Meu Estúdio" (hoje, aguardando, faturado, receita 7 dias, novas clientes, ações rápidas) | ✅ Mais enxuto, no estilo do Início do StudioMenu | F9 |
 | 5 | Agenda (dia/mês — **sem semana**, decidido em 2026-11-25 na F6.2, manual, confirmar/recusar, concluir com valor recebido, falta, trancar horário) | ✅ Coração do produto · 🔁 visual do StudioMenu | F6 |
 | 6 | Meus horários + bloqueios | 🔁 Editor do StudioMenu + **pausa de almoço / mais de um intervalo por dia** (nenhum dos dois tem hoje) | F4 |

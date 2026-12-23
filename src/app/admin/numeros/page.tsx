@@ -51,6 +51,8 @@ export default async function AdminNumerosPage() {
           />
           <Stat label="Receita mensal (estim.)" value={brl(m.mrr)} hint="anual dividido por 12" />
           <Stat label="Prévias no ar" value={m.previewsLive} hint="dentro das 24h" />
+          <Stat label="Em teste grátis" value={m.trialsLive} hint={`${m.trialsEnded} acabaram sem assinar`} />
+          <Stat label="Teste virou assinatura" value={m.trialsConverted} hint="desde o começo do teste" />
           <Stat label="Vencidos" value={m.lapsed} hint="pagaram e não renovaram" />
           <Stat label="Liberados à mão" value={m.manual} />
           <Stat

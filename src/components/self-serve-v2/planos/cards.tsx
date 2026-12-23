@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE } from '@/lib/pricing';
+import { TRIAL_DAYS } from '@/lib/trial-rules';
 import type { CaktoPlanKey } from '../funnel';
 
 /** Peças dos cartões de plano, usadas pelos três modos (`dois-planos`,
@@ -9,7 +10,20 @@ import type { CaktoPlanKey } from '../funnel';
 
 export interface PlanosProps {
   onCheckout: (plan: CaktoPlanKey) => void;
+  /** Teste grátis; ausente = teste desligado (`lib/teste-gratis.ts`). */
+  onTrial?: () => void;
 }
+
+/** Segundo caminho do cartão (2026-12-23): só contorno, para "Assinar agora"
+ *  continuar sendo o principal. */
+const TrialButton: React.FC<{ onTrial: () => void }> = ({ onTrial }) => (
+  <>
+    <button type="button" className="lp-trial-btn" onClick={onTrial}>
+      Testar {TRIAL_DAYS} dias grátis
+    </button>
+    <p className="lp-trial-hint">Sem cartão. Não cobra nada sozinho.</p>
+  </>
+);
 
 function brl(value: number): string {
   return value.toFixed(2).replace('.', ',');
@@ -29,7 +43,7 @@ const SOLO_BADGE = '⭐ ACESSO COMPLETO';
 
 /** Mensal. `destaque`: veste as cores do Anual (preço em rosa forte, botão
  *  pulsando) — usado quando ele aparece sozinho. */
-export const MonthlyCard: React.FC<PlanosProps & { destaque?: boolean }> = ({ onCheckout, destaque = false }) => {
+export const MonthlyCard: React.FC<PlanosProps & { destaque?: boolean }> = ({ onCheckout, onTrial, destaque = false }) => {
   const [whole, cents] = brl(CAKTO_MENSAL_PRICE).split(',');
   return (
     <div className={`lp-pricing-tier-card${destaque ? ' lp-pricing-tier-card--vip' : ''}`}>
@@ -69,15 +83,16 @@ export const MonthlyCard: React.FC<PlanosProps & { destaque?: boolean }> = ({ on
         className={`lp-btn lp-btn--primary lp-ss-btn-block${destaque ? ' lp-tier-cta-pulse' : ''}`}
         onClick={() => onCheckout('mensal')}
       >
-        ATIVAR MENSAL
+        {onTrial ? 'ASSINAR AGORA' : 'ATIVAR MENSAL'}
       </button>
+      {onTrial && <TrialButton onTrial={onTrial} />}
     </div>
   );
 };
 
 /** Anual, sempre em destaque. `sozinho`: selo neutro e sem o "Economize…",
  *  que compara com um Mensal que não está na tela. */
-export const AnnualCard: React.FC<PlanosProps & { sozinho?: boolean }> = ({ onCheckout, sozinho = false }) => {
+export const AnnualCard: React.FC<PlanosProps & { sozinho?: boolean }> = ({ onCheckout, onTrial, sozinho = false }) => {
   const [whole, cents] = brl(CAKTO_ANUAL_PRICE).split(',');
   return (
     <div className="lp-pricing-tier-card lp-pricing-tier-card--vip">
@@ -104,6 +119,7 @@ export const AnnualCard: React.FC<PlanosProps & { sozinho?: boolean }> = ({ onCh
       <button type="button" className="lp-btn lp-btn--primary lp-ss-btn-block lp-tier-cta-pulse" onClick={() => onCheckout('anual')}>
         ATIVAR COM PIX
       </button>
+      {onTrial && <TrialButton onTrial={onTrial} />}
     </div>
   );
 };

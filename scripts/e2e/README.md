@@ -53,6 +53,7 @@ Resultado: resumo no terminal e detalhes em `scripts/e2e/out/resultados.json` (f
 | 09-seguranca | ids de outro estúdio, campos extras, HTML escapado, cookies, saúde fora do app, pixel |
 | 10-vencido-rotinas | folga de 3 dias, bloqueio de escrita, liberação manual, prévia vencida, crons |
 | 11-paginas | todas as páginas com e sem login, upload de imagem |
+| 12-teste-gratis | teste grátis de 7 dias: começar, limites, acabar, assinar durante e depois (precisa de `TESTE_GRATIS_ATIVO`) |
 
 ## Limpar e olhar
 

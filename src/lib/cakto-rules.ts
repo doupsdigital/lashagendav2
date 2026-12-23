@@ -62,12 +62,15 @@ export function hasPaidPro(studio: { pro_until: string | null }, nowMs = Date.no
 
 /** Compra ou renovação do Pro aprovada: +1 mês no Pro, e o acesso básico
  *  (`paid_until`) vai no mínimo até a mesma data (o Pro inclui o básico —
- *  quem cancelar o básico mensal não perde nada). */
+ *  quem cancelar o básico mensal não perde nada). Direto do teste grátis, os
+ *  dias que faltam somam ao Pro, como no Mensal e no Anual. */
 export function proApprovedDates(
-  studio: { pro_until: string | null; paid_until: string | null },
+  studio: { pro_until: string | null; paid_until: string | null; plan_status?: string },
   nowMs = Date.now()
 ): { pro_until: string; paid_until: string } {
-  const proUntil = computePaidUntil('mensal', studio.pro_until, nowMs);
+  const trialEnd = studio.plan_status === 'trial' ? studio.paid_until : null;
+  const from = timeOf(trialEnd) > timeOf(studio.pro_until) ? trialEnd : studio.pro_until;
+  const proUntil = computePaidUntil('mensal', from, nowMs);
   const paidUntil = timeOf(studio.paid_until) > timeOf(proUntil) ? (studio.paid_until as string) : proUntil;
   return { pro_until: proUntil, paid_until: paidUntil };
 }

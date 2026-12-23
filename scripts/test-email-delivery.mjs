@@ -17,6 +17,8 @@ const msg = buildAccessWhatsappMessage({ ...base, origin: 'https://lashagenda.co
 check('mensagem: primeiro nome com maiúscula', msg.startsWith('Oi, Fernanda! '));
 check('mensagem: link do app e do catálogo', msg.includes('https://lashagenda.com/a/Ab3xYz9') && msg.includes('https://fernanda-lima.lashagenda.com'));
 check('mensagem: no teste o catálogo é /c/<slug>', buildAccessWhatsappMessage({ ...base, origin: 'https://x.vercel.app/' }).includes('https://x.vercel.app/c/fernanda-lima'));
+const trialMsg = buildAccessWhatsappMessage({ ...base, origin: 'https://lashagenda.com', trialEndsAt: '2026-12-31T01:00:00Z' });
+check('mensagem do teste: data do fim, sem "assinatura confirmada"', trialMsg.includes('até 30/12') && !trialMsg.includes('assinatura') && msg.includes('assinatura foi confirmada'));
 check('mensagem: sem nome não sobra vírgula', buildAccessWhatsappMessage({ ...base, name: ' ', origin: 'https://lashagenda.com' }).startsWith('Oi! '));
 check('mensagem: sem termos de saúde', !HEALTH.test(msg));
 check('link do WhatsApp: número e texto inteiros', new URL(whatsappSendUrl('5562999998888', msg)).searchParams.get('text') === msg);

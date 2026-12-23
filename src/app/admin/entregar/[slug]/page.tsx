@@ -6,7 +6,7 @@ import { appOrigin } from '@/lib/email';
 import { formatPhoneBR, normalizeWhatsappBR } from '@/lib/format';
 import { PRODUCTION_DOMAIN } from '@/lib/public-url';
 import { assignAppShortCode } from '@/lib/short-link';
-import { hasPaidAccess } from '@/lib/studio-access';
+import { hasPaidAccess, isTrialStudio } from '@/lib/studio-access';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 
 export const dynamic = 'force-dynamic';
@@ -53,6 +53,7 @@ export default async function DeliverAccessPage({ params }: { params: Promise<{ 
           shortCode,
           origin: appOrigin(),
           productionDomain: PRODUCTION_DOMAIN,
+          trialEndsAt: isTrialStudio(studio) ? studio.paid_until : null,
         })
       : '';
 
@@ -66,7 +67,7 @@ export default async function DeliverAccessPage({ params }: { params: Promise<{ 
 
         {!studio && <p className="text-slate-300">Não encontrei o estúdio “{slug}”.</p>}
         {studio && !paid && (
-          <p className="text-amber-300">{studio.owner_name || studio.slug} não está com o pagamento em dia. Confira antes de enviar o acesso.</p>
+          <p className="text-amber-300">{studio.owner_name || studio.slug} {isTrialStudio(studio) ? 'terminou o teste grátis' : 'não está com o pagamento em dia'}. Confira antes de enviar o acesso.</p>
         )}
         {studio && paid && !message && <p className="text-red-300">Não consegui gerar o link de acesso. Atualize a página.</p>}
 
