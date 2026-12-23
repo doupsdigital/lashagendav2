@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ChevronDown, ChevronRight, CreditCard, QrCode, AlertTriangle, Crown } from 'lucide-react';
+import type { CheckoutRef } from '@/lib/ad-origin';
 import { checkoutUrl } from '@/lib/cakto-checkout';
 import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, CAKTO_PRO_MENSAL_PRICE } from '@/lib/pricing';
 import { trialDaysLeft } from '@/lib/trial-rules';
@@ -14,7 +15,7 @@ interface CaktoPlanCardProps {
   plan: 'mensal' | 'anual' | null;
   status: PlanStatus;
   paidUntil: string | null;
-  checkoutRef: string | null;
+  checkoutRef: CheckoutRef;
   slug: string;
   /** Pro pago pela Cakto até (parte 2). Já teve Pro = renovar oferece o Pro. */
   proUntil: string | null;

@@ -1,5 +1,5 @@
 // Testes dos números do admin (F12.1) — `node scripts/test-admin-metrics.mjs`.
-import { computeAdminMetrics, spDay } from '../src/lib/admin/metrics.ts';
+import { computeAdminMetrics, computeAdNumbers, spDay } from '../src/lib/admin/metrics.ts';
 
 let failures = 0;
 function check(name, actual, expected) {
@@ -51,6 +51,16 @@ const noLog = computeAdminMetrics({ studios, events: [], previewLog: null, nowMs
 check('sem preview_log: avisa que é parcial e conta as prévias que sobraram', [noLog.previewsExact, noLog.d7.previews], [false, 2]);
 check('sem prévia: conversão vazia', computeAdminMetrics({ studios: [], events: [], previewLog: [], nowMs: NOW, mensalPrice: 1, anualPrice: 1, proPrice: 1 }).conversion30, null);
 check('dia em São Paulo: 01h UTC ainda é o dia anterior', spDay('2026-11-27T01:00:00Z'), '2026-11-26');
+
+const row = (origin, trial = false, paid = false) => ({ created_at: ago(1), origin, trial_at: trial ? ago(1) : null, paid_at: paid ? ago(0) : null });
+const adA = { utm_campaign: 'C', utm_term: 'aberto', utm_content: '03-avisos' };
+const adB = { utm_campaign: 'C', utm_term: 'aberto', utm_content: '04-noite' };
+check(
+  'por anúncio: conta prévia, teste e assinatura; mais assinaturas primeiro; prévia antiga (sem origem) fica fora',
+  computeAdNumbers([row(adB), row(adB, true), row({}), row(null, true, true), row(adA, true, true), row(adA)]).map((a) => [a.ad, a.previews, a.trials, a.paid]),
+  [['03-avisos', 2, 1, 1], ['04-noite', 2, 1, 0], [null, 1, 0, 0]]
+);
+check('mesmo anúncio em conjuntos diferentes: linhas separadas', computeAdNumbers([row(adA), row({ ...adA, utm_term: 'outro' })]).length, 2);
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

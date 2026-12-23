@@ -142,6 +142,11 @@ export default function PrivacidadePage() {
             isso nas preferências de anúncios da sua conta da Meta ou bloqueando cookies de terceiros no
             navegador.
           </p>
+          <p>
+            Quando alguém chega por um anúncio, guardamos de qual campanha e anúncio veio e o código daquele
+            clique, no navegador e junto da prévia ou do teste criado. Se a pessoa assinar, isso vai para a
+            página de pagamento da Cakto, para sabermos qual anúncio funcionou.
+          </p>
         </Section>
 
         <Section title="7. Por quanto tempo guardamos">

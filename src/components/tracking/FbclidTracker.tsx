@@ -1,18 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
+import { rememberAdOrigin } from './ad-origin-storage';
 
+/** Só nas páginas de venda: lembra de qual anúncio a pessoa veio. */
 export function FbclidTracker() {
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const fbclid = params.get('fbclid');
-      if (fbclid) {
-        localStorage.setItem('lashagenda_fbclid', fbclid);
-        document.cookie = `lashagenda_fbclid=${fbclid}; path=/; max-age=2592000; SameSite=Lax`;
-      }
-    }
-  }, []);
-
+  useEffect(() => rememberAdOrigin(), []);
   return null;
 }

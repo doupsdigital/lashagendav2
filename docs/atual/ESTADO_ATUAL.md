@@ -481,6 +481,12 @@ Web Push.
       atende sozinha", com título letra a letra (`SoloStatement.tsx`) e a foto do Mega
       Volume desfocada atrás do texto (`public/landing/olho-fundo.webp`). Sem o leque de
       cílios: a dona não gosta dele.
+- [x] **Origem do anúncio até a assinatura (2026-12-23; na `desenv`, no ar com o próximo merge).** A prévia guarda campanha, conjunto,
+      anúncio e o código do clique (`studios.ad_origin`); os botões de assinar do app e os e-mails do teste levam isso à Cakto só
+      enquanto ela nunca pagou (`studioCheckoutRef`). Admin → Números → "Por anúncio": prévias dos últimos 90 dias e quantas viraram
+      teste e assinatura (`preview_log`: `origin`, `trial_at`, `paid_at`; sem dado da lead, continua depois da limpeza). Conta só
+      as prévias criadas depois do merge. App continua sem pixel; a Meta, por padrão, só atribui compra até 7 dias após o clique,
+      então para comparar anúncios vale o admin. SQL `20261223_origem_anuncio.sql` rodado no dev e em produção.
 - [x] **Teste grátis de 7 dias, junto com "Assinar agora" (no ar desde 2026-12-23 10:01, PR #65,
       commit `826b807`)**. Checkout da Cakto conferido pela dona em produção. Regras em `docs/plano/DECISOES_DE_PRODUTO.md` (seção 4).
       - **Banco:** `docs/migrations/20261223_teste_gratis.sql` (rodada em dev e prod).

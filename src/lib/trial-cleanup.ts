@@ -1,4 +1,5 @@
 import 'server-only';
+import { studioCheckoutRef } from './ad-origin';
 import { checkoutUrl } from './cakto-checkout';
 import { buildTrialDeletionEmail, sendEmail } from './email';
 import { supabaseAdmin } from './supabase-admin';
@@ -31,7 +32,7 @@ const onlyUnpaidTrial = <Q extends { eq: any; is: any; lt: any }>(query: Q, nowM
  *  sem aviso entregue ao Resend, nada é apagado. */
 export async function warnTrialDeletions(max: number, nowMs = Date.now()): Promise<{ sent: number; failed: number }> {
   const { data, error } = await onlyUnpaidTrial(
-    supabaseAdmin.from('studios').select('id, slug, owner_name, billing_email, app_short_code, preview_code, paid_until'),
+    supabaseAdmin.from('studios').select('id, slug, owner_name, billing_email, app_short_code, plan_status, preview_code, ad_origin, paid_until'),
     nowMs
   )
     .is('trial_delete_at', null)
@@ -58,7 +59,7 @@ export async function warnTrialDeletions(max: number, nowMs = Date.now()): Promi
         slug: s.slug,
         shortCode: s.app_short_code as string,
         deleteAt,
-        checkoutUrl: checkoutUrl('mensal', s.preview_code),
+        checkoutUrl: checkoutUrl('mensal', studioCheckoutRef(s)),
       }),
     });
     if (result.ok) {

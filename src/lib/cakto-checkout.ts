@@ -1,3 +1,4 @@
+import { applyAdOrigin, type CheckoutRef } from '@/lib/ad-origin';
 import { SUPPORT_WHATSAPP } from '@/lib/support';
 
 /** Links de checkout da Cakto do funil de autosserviço Lash.
@@ -33,14 +34,16 @@ export const CAKTO_CHECKOUT_URLS: Record<'mensal' | 'anual', string | null> = {
   anual: validUrl(process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_ANUAL),
 };
 
-/** Checkout da Cakto com o `sck` do estúdio. Sem o link configurado no
+/** Checkout da Cakto com o `sck` do estúdio e o anúncio de onde ela veio
+ *  (quando ainda não pagou: `studioCheckoutRef`). Sem o link configurado no
  *  ambiente, cai no WhatsApp do suporte (o botão nunca fica morto). */
-export function checkoutUrl(plan: 'mensal' | 'anual', ref: string | null): string {
+export function checkoutUrl(plan: 'mensal' | 'anual', ref: CheckoutRef): string {
   const base = CAKTO_CHECKOUT_URLS[plan];
   if (!base) {
     return `https://wa.me/${SUPPORT_WHATSAPP}?text=${encodeURIComponent(`Oi! Quero ativar o plano ${plan} do meu LashAgenda.`)}`;
   }
   const url = new URL(base);
-  if (ref) url.searchParams.set('sck', ref);
+  if (ref.code) url.searchParams.set('sck', ref.code);
+  applyAdOrigin(url, ref.origin);
   return url.toString();
 }
