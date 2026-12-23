@@ -3,6 +3,8 @@
  *  `lib/scheduling/*`) lê e grava nesses formatos e traduz para os formatos
  *  que as telas usam (`types/catalog.ts`, `AgendaAppointment`…). */
 
+import type { AdOrigin } from '../lib/ad-origin';
+
 /** `trial`: teste grátis de 7 dias (2026-12-23); `paid_until` é o fim dele. */
 export type PlanStatus = 'preview' | 'trial' | 'active' | 'suspended' | 'canceled';
 export type BookingMode = 'auto' | 'approval';
@@ -78,6 +80,8 @@ export interface StudioRow {
   preview_code: string | null;
   preview_expires_at: string | null;
   acquisition_source: string | null;
+  /** Anúncio de onde ela veio. Opcional: antes do SQL não existe. */
+  ad_origin?: AdOrigin | null;
 
   edit_token: string;
   auth_user_id: string | null;

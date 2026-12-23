@@ -1,11 +1,12 @@
 import { Lock, Sparkles } from 'lucide-react';
+import type { CheckoutRef } from '@/lib/ad-origin';
 import { checkoutUrl } from '@/lib/cakto-checkout';
 import { trialDaysLeft, trialDaysLeftLabel } from '@/lib/trial-rules';
 
 /** Faixa do teste grátis (2026-12-23), em todas as telas do app: quantos dias
  *  faltam e o botão que abre direto o checkout do Mensal na Cakto (o Anual fica
  *  no cartão "Meu plano" do Início). */
-export function TrialBanner({ checkoutRef, endsAt }: { checkoutRef: string | null; endsAt: string | null }) {
+export function TrialBanner({ checkoutRef, endsAt }: { checkoutRef: CheckoutRef; endsAt: string | null }) {
   const days = trialDaysLeft(endsAt);
   const ended = days <= 0;
   const Icon = ended ? Lock : Sparkles;

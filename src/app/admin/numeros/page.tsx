@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import { isAdminRequestAuthorized } from '@/lib/admin-session';
-import { getAdminMetrics } from '@/lib/admin/metrics-service';
+import { getAdminMetrics, getAdNumbers } from '@/lib/admin/metrics-service';
 import type { WindowNumbers } from '@/lib/admin/metrics';
 
 export const dynamic = 'force-dynamic';
@@ -32,7 +32,7 @@ const ROWS: { key: keyof WindowNumbers; label: string }[] = [
  *  só troca a tela pelo login, mas a página não deve nem buscar os dados. */
 export default async function AdminNumerosPage() {
   if (!(await isAdminRequestAuthorized())) return null;
-  const m = await getAdminMetrics();
+  const [m, ads] = await Promise.all([getAdminMetrics(), getAdNumbers()]);
   const maxDaily = Math.max(1, ...m.daily.map((d) => Math.max(d.previews, d.approved)));
 
   return (
@@ -88,6 +88,50 @@ export default async function AdminNumerosPage() {
               ))}
             </tbody>
           </table>
+        </section>
+
+        <section className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden" data-admin-ads>
+          <div className="px-4 pt-4 pb-3">
+            <p className="text-sm font-bold">Por anúncio</p>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Prévias dos últimos 90 dias e quantas delas viraram teste e assinatura, mesmo depois dos 7 dias.
+            </p>
+          </div>
+          {!ads ? (
+            <p className="px-4 pb-4 text-xs text-amber-300">
+              Falta rodar a migração <code>20261223_origem_anuncio.sql</code>.
+            </p>
+          ) : ads.length === 0 ? (
+            <p className="px-4 pb-4 text-sm text-slate-400">
+              Nenhuma prévia com origem ainda. A contagem começa nas próximas prévias criadas.
+            </p>
+          ) : (
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wider text-slate-500">
+                  <th className="px-4 py-3 font-bold">Anúncio</th>
+                  <th className="px-2 py-3 font-bold text-right">Prévias</th>
+                  <th className="px-2 py-3 font-bold text-right">Testes</th>
+                  <th className="pl-2 pr-4 py-3 font-bold text-right">Assin.</th>
+                </tr>
+              </thead>
+              <tbody>
+                {ads.map((a) => (
+                  <tr key={a.key} className="border-t border-slate-800 align-top">
+                    <td className="px-4 py-2.5 text-slate-300 break-words">
+                      {a.ad ?? 'Sem anúncio identificado'}
+                      {(a.campaign || a.adset) && (
+                        <span className="block text-xs text-slate-500">{[a.campaign, a.adset].filter(Boolean).join(' · ')}</span>
+                      )}
+                    </td>
+                    <td className="px-2 py-2.5 text-right font-bold">{a.previews}</td>
+                    <td className="px-2 py-2.5 text-right font-bold">{a.trials}</td>
+                    <td className="pl-2 pr-4 py-2.5 text-right font-bold">{a.paid}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </section>
 
         <section className="rounded-2xl bg-slate-900 border border-slate-800 p-4">

@@ -120,6 +120,9 @@ CREATE TABLE public.studios (
     billing_email              TEXT,                   -- e-mail da compra (envio do acesso)
     preview_code               TEXT,
     preview_expires_at         TIMESTAMPTZ,
+    -- Anúncio de onde veio (docs/migrations/20261223_origem_anuncio.sql)
+    ad_origin                  JSONB,                  -- UTMs + código do clique; volta para a Cakto no link de assinar
+    preview_log_id             BIGINT,                 -- registro dela em preview_log
     acquisition_source         TEXT,
 
     -- Acesso da profissional
@@ -398,7 +401,11 @@ $$;
 -- --------------------------------------------------------------------------
 CREATE TABLE public.preview_log (
     id          BIGSERIAL PRIMARY KEY,
-    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
+    -- docs/migrations/20261223_origem_anuncio.sql
+    origin      JSONB,          -- campanha/conjunto/anúncio; {} = sem anúncio; NULL = antes desta coluna
+    trial_at    TIMESTAMPTZ,    -- começou o teste grátis
+    paid_at     TIMESTAMPTZ     -- primeira assinatura
 );
 CREATE INDEX preview_log_created_idx ON public.preview_log(created_at DESC);
 

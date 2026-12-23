@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { studioCheckoutRef } from '@/lib/ad-origin';
 import { checkoutUrl } from '@/lib/cakto-checkout';
 import { buildTrialReminderEmail, sendEmail } from '@/lib/email';
 import { supabaseAdmin } from '@/lib/supabase-admin';
@@ -32,7 +33,7 @@ export async function GET(request: Request) {
   try {
     const { data: trials, error } = await supabaseAdmin
       .from('studios')
-      .select('id, slug, owner_name, billing_email, app_short_code, preview_code, trial_started_at, paid_until, trial_reminder_sent')
+      .select('id, slug, owner_name, billing_email, app_short_code, plan_status, preview_code, ad_origin, trial_started_at, paid_until, trial_reminder_sent')
       .eq('plan_status', 'trial')
       .eq('manual_plan', false)
       .eq('disabled', false)
@@ -78,7 +79,7 @@ export async function GET(request: Request) {
           slug: s.slug,
           shortCode: s.app_short_code as string,
           endsAt: s.paid_until as string,
-          checkoutUrl: checkoutUrl('mensal', s.preview_code),
+          checkoutUrl: checkoutUrl('mensal', studioCheckoutRef(s)),
         }),
       });
       if (result.ok) {

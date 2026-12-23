@@ -17,7 +17,7 @@ export default async function run(ctx) {
   let n = Math.floor(Math.random() * 9e6);
   const mk = async (first) => {
     const jar = new Jar();
-    const p = await http('POST', '/api/preview/create', { jar, ip: newIp(), body: { name: uniqueName(first) } });
+    const p = await http('POST', '/api/preview/create', { jar, ip: newIp(), body: { name: uniqueName(first), origin: { utm_source: 'meta', utm_content: '03-avisos', fbclid: 'IwAR_lembrete' } } });
     const [row] = await db.get('studios', `slug=eq.${p.json.slug}&select=id,slug,preview_code`);
     remember('studios', row.id);
     const email = `${row.slug}@example.com`;
@@ -57,4 +57,5 @@ export default async function run(ctx) {
   await age(B, 6.3); await cron(); await cron();
   check('último dia: terceiro, uma vez só', got(B).length === 3 && /acabando/.test(got(B)[2].subject), got(B).map((m) => m.subject).join(' | '));
   if (process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL) check('dia 5 e último: checkout com o código dela', got(B).slice(1).every((m) => m.text.includes(`sck=${B.preview_code}`)));
+  if (process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL) check('dia 5 e último: checkout leva o anúncio de onde ela veio', got(B).slice(1).every((m) => m.text.includes('utm_content=03-avisos') && m.text.includes('fbclid=IwAR_lembrete') && m.html.includes('utm_content=03-avisos')));
 }

@@ -4,6 +4,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { sendTelegramMessage } from '@/lib/telegram';
 import { previewCreatedMessage } from '@/lib/telegram-messages';
+import { cleanAdOrigin } from '@/lib/ad-origin';
+import { logPreviewCreated } from '@/lib/preview-origin';
 import { createSelfServeLashCatalog } from '@/lib/self-serve-catalog';
 import { isPreviewExpired, isPreviewStudio } from '@/lib/studio-access';
 import {
@@ -14,7 +16,7 @@ import {
 } from '@/lib/preview-session';
 import { PRODUCTION_DOMAIN, usesSubdomainRouting } from '@/lib/public-url';
 
-/** POST /api/preview/create  { name }
+/** POST /api/preview/create  { name, origin? }
  *
  *  Gera a prévia gratuita de 24h do funil `/lash` (2026-11-17): catálogo Lash
  *  com o nome dela e serviços de exemplo (ela edita por
@@ -110,10 +112,8 @@ export async function POST(request: Request) {
     // a resposta sai. Não pesa — ela está olhando a animação de ~3s.
     await sendTelegramMessage(previewCreatedMessage({ name, slug: created.slug }));
 
-    // Números do admin (F12.1): só o instante. Falhar aqui (ex.: migração
-    // ainda não rodada) não atrapalha a prévia.
-    const { error: logError } = await supabaseAdmin.from('preview_log').insert({});
-    if (logError) console.warn('[Preview Create] preview_log:', logError.message);
+    // Números do admin (F12.1) e o anúncio de onde ela veio. Nunca falha a prévia.
+    await logPreviewCreated(created.studioId, cleanAdOrigin(body?.origin));
 
     return respond(created.slug, created.previewCode, created.previewExpiresAt as string, false);
   } catch (error) {

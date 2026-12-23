@@ -14,6 +14,7 @@ import {
   webhookErrorMessage,
   webhookRejectedMessage,
 } from '@/lib/telegram-messages';
+import { markPreviewStep } from '@/lib/preview-origin';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { trialSaleNote } from '@/lib/trial-rules';
 import { assignAppShortCode } from '@/lib/short-link';
@@ -198,6 +199,7 @@ async function handlePro(input: {
     console.error('[Cakto Webhook] Erro ao ativar o Pro:', updateError);
     return done('error', `erro ao ativar o Pro em ${order.slug}: ${updateError.message}`, order.slug);
   }
+  if (neverPaid(order)) await markPreviewStep(order.id, 'paid_at');
   const shortCode = order.app_short_code || (await assignAppShortCode(order.id));
 
   // Comprou o Pro direto de uma prévia ou do teste: primeira ativação, manda o acesso.
@@ -400,6 +402,7 @@ export async function POST(request: Request) {
       return done('error', `erro ao ativar catálogo ${order.slug}: ${updateError.message}`, order.slug);
     }
 
+    if (isFirstActivation) await markPreviewStep(order.id, 'paid_at');
     const shortCode = order.app_short_code || (await assignAppShortCode(order.id));
 
     // E-mail de acesso só na primeira ativação (renovação não reenvia). Falha

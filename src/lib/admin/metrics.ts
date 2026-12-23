@@ -62,6 +62,44 @@ export interface AdminMetrics {
   daily: { day: string; previews: number; approved: number }[];
 }
 
+/** Linha do `preview_log` com a origem. `origin` null = prévia de antes de
+ *  guardarmos a origem: fica fora da tabela por anúncio. */
+export interface PreviewLogRow {
+  created_at: string;
+  origin: { utm_campaign?: string; utm_term?: string; utm_content?: string } | null;
+  trial_at: string | null;
+  paid_at: string | null;
+}
+
+export interface AdNumbers {
+  key: string;
+  /** null = chegou sem marca de anúncio. */
+  ad: string | null;
+  campaign: string | null;
+  adset: string | null;
+  previews: number;
+  trials: number;
+  paid: number;
+}
+
+/** Por anúncio: quantas prévias ele trouxe e, DESSAS, quantas viraram teste e
+ *  primeira assinatura (mesmo semanas depois). Mais assinaturas primeiro. */
+export function computeAdNumbers(rows: PreviewLogRow[]): AdNumbers[] {
+  const byAd = new Map<string, AdNumbers>();
+  for (const row of rows) {
+    if (!row.origin) continue;
+    const { utm_campaign: campaign = null, utm_term: adset = null, utm_content: ad = null } = row.origin;
+    const known = Boolean(campaign || adset || ad);
+    const key = known ? JSON.stringify([campaign, adset, ad]) : 'sem-anuncio';
+    const item = byAd.get(key) ?? { key, ad: known ? ad || '(sem nome)' : null, campaign, adset, previews: 0, trials: 0, paid: 0 };
+    item.previews += 1;
+    if (row.trial_at) item.trials += 1;
+    if (row.paid_at) item.paid += 1;
+    byAd.set(key, item);
+  }
+  return [...byAd.values()].sort((a, b) => b.paid - a.paid || b.trials - a.trials || b.previews - a.previews || a.key.localeCompare(b.key));
+}
+
 const DAY_MS = 86400000;
 
 export function spDay(iso: string | number | Date): string {

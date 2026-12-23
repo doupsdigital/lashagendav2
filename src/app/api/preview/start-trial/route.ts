@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { cleanAccessEmail } from '@/lib/auth/access-rules';
 import { buildAccessEmail, sendEmail } from '@/lib/email';
+import { markPreviewStep } from '@/lib/preview-origin';
 import { getOwnPreview } from '@/lib/preview-owner';
 import { PREVIEW_SESSION_COOKIE, readPreviewSession } from '@/lib/preview-session';
 import { createProfessionalSessionValue, PROFESSIONAL_SESSION_COOKIE } from '@/lib/professional-session';
@@ -103,6 +104,7 @@ export async function POST(request: Request) {
     if (!studio) return failUnlessRunning(409, 'preview_expired', 'Não encontramos sua prévia. Atualize a página e tente de novo.');
 
     // Daqui em diante o teste já começou: nada pode impedir a entrada dela.
+    await markPreviewStep(preview.id, 'trial_at');
     try {
       const shortCode = (studio.app_short_code as string | null) || (await assignAppShortCode(preview.id));
       const sent = shortCode

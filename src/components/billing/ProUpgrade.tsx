@@ -1,5 +1,6 @@
 import React from 'react';
 import { BarChart3, ClipboardList, Crown, Gift, Lock, Wallet } from 'lucide-react';
+import { applyAdOrigin, type CheckoutRef } from '@/lib/ad-origin';
 import { CAKTO_PRO_CHECKOUT_URL } from '@/lib/cakto-checkout';
 import { CAKTO_PRO_MENSAL_PRICE } from '@/lib/pricing';
 import { supportWhatsappUrl } from '@/lib/support';
@@ -8,10 +9,11 @@ import { trialDaysLeft } from '@/lib/trial-rules';
 /** Checkout do Pro com o `sck` do estúdio (a compra cai neste estúdio). Sem
  *  o link configurado, cai no WhatsApp do suporte — o botão nunca fica morto
  *  (mesmo padrão do `CaktoPlanCard`). */
-export function proCheckoutUrl(checkoutRef: string | null): string {
+export function proCheckoutUrl(checkoutRef: CheckoutRef): string {
   if (!CAKTO_PRO_CHECKOUT_URL) return supportWhatsappUrl('Oi! Quero assinar o LashAgenda Pro.');
   const url = new URL(CAKTO_PRO_CHECKOUT_URL);
-  if (checkoutRef) url.searchParams.set('sck', checkoutRef);
+  if (checkoutRef.code) url.searchParams.set('sck', checkoutRef.code);
+  applyAdOrigin(url, checkoutRef.origin);
   return url.toString();
 }
 
@@ -19,7 +21,7 @@ const brl = (v: number) => v.toFixed(2).replace('.', ',');
 
 interface ProUpgradeProps {
   /** Vai no `sck` do checkout (o `cakto_checkout_ref` do estúdio). */
-  checkoutRef: string | null;
+  checkoutRef: CheckoutRef;
   /** Qual recurso trouxe ela até aqui — muda só o título. */
   from?: 'ficha' | 'relatorios';
   /** Fim do teste grátis; ausente para quem não está no teste. */

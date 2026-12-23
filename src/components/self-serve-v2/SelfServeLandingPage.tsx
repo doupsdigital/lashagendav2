@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useScrollReveal } from '@/hooks/useScrollReveal';
+import { currentAdOrigin } from '@/components/tracking/ad-origin-storage';
 import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE } from '@/lib/pricing';
 import { SUPPORT_WHATSAPP as WHATSAPP_NUMBER } from '@/lib/support';
 import type { LandingNicheContent } from './landing-content';
@@ -240,7 +241,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
       const res = await fetch('/api/preview/create', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: clean }),
+        body: JSON.stringify({ name: clean, origin: currentAdOrigin() }),
       });
       const json = await res.json().catch(() => null);
       if (!res.ok || !json?.success) {

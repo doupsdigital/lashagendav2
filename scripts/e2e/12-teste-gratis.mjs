@@ -7,9 +7,9 @@ const days = (iso) => (Date.parse(iso) - Date.now()) / DAY;
 let phoneSeq = Math.floor(Math.random() * 9_000_000);
 const newPhone = () => `(11) 9${String(10_000_000 + (phoneSeq += 1)).replace(/(\d{4})(\d{4})/, '$1-$2')}`;
 
-async function preview(first) {
+async function preview(first, origin) {
   const jar = new Jar();
-  const r = await http('POST', '/api/preview/create', { jar, ip: newIp(), body: { name: uniqueName(first) } });
+  const r = await http('POST', '/api/preview/create', { jar, ip: newIp(), body: { name: uniqueName(first), origin } });
   if (!r.json?.success) throw new Error(`prévia falhou: ${r.status} ${r.json?.message}`);
   const [row] = await db.get('studios', `slug=eq.${r.json.slug}&select=id,slug,preview_code`);
   remember('studios', row.id);
@@ -27,6 +27,37 @@ export default async function run(ctx) {
   suite('12 Teste grátis');
   const tg = ctx.telegram;
   const lastTg = () => tg?.[tg.length - 1]?.text || '';
+
+  // ---- origem do anúncio: prévia → teste → assinatura
+  const ad = { utm_source: 'meta', utm_campaign: `[E2E] Prévias ${Date.now()}`, utm_term: 'conjunto', utm_content: '03-avisos' };
+  const O = await preview('Origem', { ...ad, fbclid: 'IwAR_teste-1', outro: 'x', utm_medium: 7 });
+  const originOf = async () => (await db.get('studios', `id=eq.${O.id}&select=ad_origin,preview_log_id`))[0];
+  const logOf = async (id) => (await db.get('preview_log', `id=eq.${id}&select=origin,trial_at,paid_at`))[0];
+  const same = (x, y) => JSON.stringify(Object.entries(x || {}).sort()) === JSON.stringify(Object.entries(y).sort());
+  const o = await originOf();
+  check('origem: estúdio guarda anúncio e clique, só o que é conhecido', same(o.ad_origin, { ...ad, fbclid: 'IwAR_teste-1' }), JSON.stringify(o.ad_origin));
+  const l0 = await logOf(o.preview_log_id);
+  check('origem: registro guarda o anúncio, sem o clique', same(l0?.origin, ad) && !l0.trial_at && !l0.paid_at, JSON.stringify(l0));
+  await start(O);
+  const l1 = await logOf(o.preview_log_id);
+  check('origem: teste começado fica marcado', Boolean(l1.trial_at) && !l1.paid_at);
+  const oApp = await http('GET', `/app/${O.slug}/inicio`, { jar: O.jar });
+  if (process.env.NEXT_PUBLIC_CAKTO_CHECKOUT_MENSAL) {
+    const href = ((oApp.text.split('data-trial-banner')[1] || '').match(/href="([^"]+)"/)?.[1] || '').replaceAll('&amp;', '&');
+    const q = new URL(href).searchParams;
+    check('origem: botão do app leva o anúncio e o clique à Cakto', q.get('sck') === O.preview_code && q.get('utm_content') === '03-avisos' && q.get('utm_campaign') === ad.utm_campaign && q.get('fbclid') === 'IwAR_teste-1', href);
+  }
+  check('origem: app continua sem pixel', oApp.status === 200 && !/fbevents|connect\.facebook/.test(oApp.text));
+  await pay(O);
+  const l2 = await logOf(o.preview_log_id);
+  check('origem: primeira assinatura fica marcada', Boolean(l2.paid_at));
+  await pay(O);
+  check('origem: renovação não muda a marca', (await logOf(o.preview_log_id)).paid_at === l2.paid_at);
+  const oPaid = await http('GET', `/app/${O.slug}/inicio`, { jar: O.jar });
+  check('origem: depois de pagar, o anúncio sai dos links', oPaid.status === 200 && !oPaid.text.includes('IwAR_teste-1'));
+  const nums = await http('GET', '/admin/numeros', { jar: await adminLogin() });
+  const line = (nums.text.split('data-admin-ads')[1] || '').split('</section>')[0];
+  check('origem: Números mostra o anúncio', line.includes(ad.utm_campaign) && line.includes('03-avisos'), String(nums.status));
 
   // ---- começar
   const A = await preview('Testa');

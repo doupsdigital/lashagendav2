@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { currentAdOrigin } from '@/components/tracking/ad-origin-storage';
+import { applyAdOrigin } from '@/lib/ad-origin';
 import { CAKTO_CHECKOUT_URLS } from '@/lib/cakto-checkout';
 import { capture } from '@/lib/analytics';
 
@@ -82,23 +84,15 @@ export function guessSlug(name: string): string {
     .join('');
 }
 
-const PASSTHROUGH_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid'];
-
 /** Link do checkout da Cakto com `sck=<código da prévia>` (o webhook usa
- *  pra saber de qual prévia é a compra) + UTMs/fbclid da visita, pra
+ *  pra saber de qual prévia é a compra) + UTMs/fbclid do anúncio, pra
  *  atribuição do anúncio continuar funcionando do lado da Cakto. */
 export function buildCheckoutUrl(plan: CaktoPlanKey, previewCode: string | null): string | null {
   const base = CAKTO_CHECKOUT_URLS[plan];
   if (!base) return null;
   const url = new URL(base);
   if (previewCode) url.searchParams.set('sck', previewCode);
-  if (typeof window !== 'undefined') {
-    const current = new URLSearchParams(window.location.search);
-    for (const key of PASSTHROUGH_PARAMS) {
-      const value = current.get(key);
-      if (value) url.searchParams.set(key, value);
-    }
-  }
+  applyAdOrigin(url, currentAdOrigin());
   return url.toString();
 }
 

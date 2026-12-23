@@ -1,4 +1,5 @@
 import 'server-only';
+import { studioCheckoutRef, type CheckoutRef } from './ad-origin';
 import { supabaseAdmin } from './supabase-admin';
 import { normalizeWhatsappBR } from './format';
 import { RESERVED_SLUGS } from './reserved-slugs';
@@ -397,8 +398,8 @@ export interface ProfessionalStudio {
   billing_email?: string;
   paid_until: string | null;
   cakto_plan: CaktoPlan | null;
-  /** Vai no `sck` do checkout quando ela renova/reativa — a compra cai neste estúdio. */
-  cakto_checkout_ref: string | null;
+  /** Vai no link do checkout: o `sck` faz a compra cair neste estúdio. */
+  cakto_checkout_ref: CheckoutRef;
   onboarding_steps: OnboardingSteps;
   created_at: string;
 }
@@ -428,7 +429,7 @@ export function studioToProfessional(studio: StudioRow): ProfessionalStudio {
     billing_email: studio.billing_email || undefined,
     paid_until: studio.paid_until,
     cakto_plan: studio.cakto_plan,
-    cakto_checkout_ref: studio.preview_code,
+    cakto_checkout_ref: studioCheckoutRef(studio),
     onboarding_steps: parseOnboardingSteps(studio.onboarding_steps),
     created_at: studio.created_at,
   };

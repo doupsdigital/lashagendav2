@@ -88,7 +88,8 @@ provavelmente por causa da ficha de anamnese. Regras do v2:
 3. **O pixel só roda na landing page e no checkout da Cakto.** Nunca no app da profissional
    (`/app/...`), nunca no catálogo público das profissionais (subdomínios), nunca na página do
    agendamento da cliente.
-4. URLs e eventos de pixel não carregam parâmetros com esses termos.
+4. URLs e eventos de pixel não carregam parâmetros com esses termos. Vale para os **nomes de campanha, conjunto e
+   anúncio**: eles vão no link do checkout, inclusive o do app e dos e-mails do teste (2026-12-23).
 5. Dentro do app, o nome da funcionalidade é **"Ficha da cliente"** (abas "Ficha técnica" e
    "Saúde e cuidados"), não "anamnese" em destaque.
 6. **Pixel novo** para o v2 (nunca reaproveitar o pixel restrito do v1).

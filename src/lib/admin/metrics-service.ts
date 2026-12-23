@@ -3,9 +3,33 @@ import { supabaseAdmin } from '../supabase-admin';
 import { hasPaidAccess, isAccessLapsed, isPreviewExpired } from '../studio-access';
 import { CAKTO_ANUAL_PRICE, CAKTO_MENSAL_PRICE, CAKTO_PRO_MENSAL_PRICE } from '../pricing';
 import { hasPaidPro } from '../cakto-rules';
-import { computeAdminMetrics, type AdminMetrics, type MetricsStudio } from './metrics';
+import { computeAdminMetrics, computeAdNumbers, type AdminMetrics, type AdNumbers, type MetricsStudio, type PreviewLogRow } from './metrics';
 
 const DAY_MS = 86400000;
+
+/** Prévias dos últimos 90 dias, por anúncio: prazo folgado para a assinatura
+ *  que vem depois do teste ainda aparecer. Lê em páginas (o Supabase corta em
+ *  1000 linhas por vez). null = migração da origem ainda não rodada. */
+export async function getAdNumbers(nowMs = Date.now()): Promise<AdNumbers[] | null> {
+  const PAGE = 1000;
+  const since = new Date(nowMs - 90 * DAY_MS).toISOString();
+  const rows: PreviewLogRow[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabaseAdmin
+      .from('preview_log')
+      .select('created_at, origin, trial_at, paid_at')
+      .gte('created_at', since)
+      .not('origin', 'is', null)
+      .order('id')
+      .range(from, from + PAGE - 1);
+    if (error) {
+      console.warn('[Admin Metrics] origem das prévias indisponível:', error.message);
+      return null;
+    }
+    rows.push(...(data as PreviewLogRow[]));
+    if (data.length < PAGE) return computeAdNumbers(rows);
+  }
+}
 
 /** Busca o que os números do admin precisam (F12.1) e calcula. */
 export async function getAdminMetrics(nowMs = Date.now()): Promise<AdminMetrics> {
