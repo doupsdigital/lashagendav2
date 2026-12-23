@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-23 — entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
+> Última atualização: **2026-12-23 — teste grátis de 7 dias e lembretes por e-mail no ar; ver item "Teste grátis de 7 dias" nas pendências.** (Antes, no mesmo dia: **entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
 
 ---
 
@@ -492,11 +492,12 @@ Web Push.
         /admin/numeros, "Em teste grátis" e "Teste virou assinatura". Avaliar só depois que as
         primeiras turmas completarem os 7 dias. **Descontar dos números:** `testecakto` (teste da dona).
       - **Testes:** `scripts/test-trial-rules.mjs` e `scripts/e2e/12-teste-gratis.mjs` (46 casos).
-- [ ] **Lembretes do teste grátis (prontos em 2026-12-23; falta rodar a migração em prod e o merge,
-      antes de 30/12, quando os primeiros testes acabam)**. Rotina `/api/cron/trial-reminders`, todo dia
+- [x] **Lembretes do teste grátis (no ar desde 2026-12-23 10:21, PR #66, commit `589767f`)**. Rotina `/api/cron/trial-reminders`, todo dia
       entre 10h e 11h: dia 2 (ajuda a usar), dia 5 e último dia (direto ao checkout). Para quando ela
-      assina. Migração `20261223_teste_gratis_lembretes.sql` (`trial_reminder_sent`), **em prod ANTES do
-      merge**. Testes: `test-trial-rules`, `test-access-email` e `scripts/e2e/13-lembretes-teste.mjs`.
+      assina. Migração `20261223_teste_gratis_lembretes.sql` (`trial_reminder_sent`), rodada em dev e prod.
+      Rotina ativa na Vercel (3 no total). **A conferir em 24/12, 10h–11h:** primeiro lembrete real, no
+      e-mail do `testecakto`. A Vercel marca Cron Jobs como "legacy" (troca automática para Schedules
+      depois de 30/06/2027): nada a fazer agora. Testes: `test-trial-rules`, `test-access-email` e `scripts/e2e/13-lembretes-teste.mjs`.
       - **Ainda por fazer:** apagar testes 30 dias depois do fim (avisando antes, nunca quem já pagou;
         o primeiro caso só em 29/01/2027) e cartão "Para você" no Início.
 - [x] **Entrega do acesso: WhatsApp e e-mail que não chegou (no ar desde 2026-12-23, PR #64,
