@@ -19,7 +19,11 @@ export default async function run() {
   const live = FOR_YOU_AVAILABLE.map((p) => p.key);
   const expected = (...order) => order.find((k) => live.includes(k)) ?? null;
   const menu = await http('GET', `/app/${S.slug}/para-voce`, { jar: S.jar });
-  check('tela Para você: abre só com algum produto no ar', live.length ? menu.status === 200 && menu.text.includes('Mais para o seu trabalho') : !menu.text.includes('Mais para o seu trabalho'), String(menu.status));
+  check('tela Para você: abre só com algum produto no ar', live.length ? menu.status === 200 && menu.text.includes('Para você crescer como lash') : !menu.text.includes('Para você crescer como lash'), String(menu.status));
+  // Barra de baixo: "Para você" com produto no ar; Clientes continua a um toque do Início.
+  const home = await http('GET', `/app/${S.slug}/inicio`, { jar: S.jar });
+  const links = (h) => home.text.includes(`href="/app/${S.slug}/${h}"`);
+  check('Início leva a Clientes; barra leva a Para você só com produto no ar', links('clientes') && links('para-voce') === live.length > 0 && !home.text.includes('Faturado hoje'));
   check('acabou de assinar: não aparece', (await first()) === null);
   await patch({ created_at: iso(-4) });
   check('assinante no 4º dia: Agenda Lotada primeiro (se no ar)', (await first()) === expected('agenda-lotada', 'lashbox', 'manual-lash'));

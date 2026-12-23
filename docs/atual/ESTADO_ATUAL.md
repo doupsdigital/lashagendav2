@@ -492,13 +492,18 @@ Web Push.
         /admin/numeros, "Em teste grátis" e "Teste virou assinatura". Avaliar só depois que as
         primeiras turmas completarem os 7 dias. **Descontar dos números:** `testecakto` (teste da dona).
       - **Testes:** `scripts/test-trial-rules.mjs` e `scripts/e2e/12-teste-gratis.mjs` (46 casos).
-- [ ] **"Para você": cartão no Início pronto, mas DESLIGADO junto com o menu (2026-12-23).** Conferência dos 3 produtos: páginas e
-      checkouts no ar, mas o endereço do Supabase dos três não existe mais (pausado ou excluído), então quem compra não recebe acesso.
-      Chave por produto: `available` em `src/lib/for-you-products.ts` (com os três em `false`, somem menu, tela e cartão).
-      Regras do cartão em `src/lib/for-you-pick.ts`; fora de produção, `?paravoce=lashbox` no Início mostra mesmo desligado.
-      Preços conferidos: Manual R$ 19,99 (R$ 19 + R$ 0,99 da Cakto), Agenda Lotada R$ 37 e LashBox R$ 19,90/mês (Kiwify).
-      - **Falta:** a dona achar os projetos nas contas do Supabase (restaurar ou recriar) e ver se alguém pagou sem receber;
-        testar compra, acesso e login de cada um; só então ligar a chave dele. No app do Manual, o LashBox ainda aparece a R$ 22,90.
+- [ ] **"Para você" na barra e Clientes no Início (2026-12-23; na `desenv`, falta o merge).** Barra: Início, Catálogo, (Agenda),
+      Para você, Config. No Início, o cartão "Clientes" (total) ficou no lugar de "Faturado hoje". A tela "Para você" e o cartão no fim do
+      Início abrem o mesmo painel animado (`src/components/for-you/`); regras do cartão em `src/lib/for-you-pick.ts`. Fora de produção,
+      `?paravoce=lashbox` no Início mostra o cartão sem as regras. Demonstração da página de venda e tutoriais no novo formato.
+      - **Chave por produto:** `available` em `src/lib/for-you-products.ts`. Sem nenhum ligado, somem tela e cartão, e Clientes volta à barra.
+      - **Manual da Lash (R$ 19,99) e LashBox (R$ 19,90/mês): ligados.** Os bancos estavam só pausados; reativados pela dona, com código por
+        e-mail e entrada no app conferidos por ela em 23/12. A venda automática não foi testada de novo (a dona confirmou que já funcionava).
+        Compras de teste no banco dos dois: `kiwify_order_id` / `kiwify_subscription_id` = `teste-dona`.
+      - **Agenda Lotada: desligada.** Banco pausado (o plano grátis só permite 2 ativos por conta). **Falta:** criar o projeto em outra conta
+        do Supabase, configurar, testar e ligar a chave.
+      - **Falta conferir:** vendas feitas enquanto os bancos estavam pausados (a Cakto não reenvia avisos). No app do Manual, o LashBox ainda
+        aparece a R$ 22,90.
 - [x] **Lembretes do teste grátis (no ar desde 2026-12-23 10:21, PR #66, commit `589767f`)**. Rotina `/api/cron/trial-reminders`, todo dia
       entre 10h e 11h: dia 2 (ajuda a usar), dia 5 e último dia (direto ao checkout). Para quando ela
       assina. Migração `20261223_teste_gratis_lembretes.sql` (`trial_reminder_sent`), rodada em dev e prod.

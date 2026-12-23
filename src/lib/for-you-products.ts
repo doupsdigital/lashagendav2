@@ -12,7 +12,8 @@ export interface ForYouProduct {
   description: string;
   price: string;
   /** Funcionando (compra, acesso e login)? `false` esconde o produto do menu,
-   *  da tela e do cartão. Os três saíram em 2026-12-23: banco fora do ar. */
+   *  da tela e do cartão. A Agenda Lotada saiu em 2026-12-23: banco
+   *  pausado, vai para outra conta do Supabase. */
   available: boolean;
   /** Página de vendas (sem o `utm`, que `forYouUrl` acrescenta). */
   url: string;
@@ -33,7 +34,7 @@ export interface ForYouProduct {
 export const FOR_YOU_PRODUCTS: ForYouProduct[] = [
   {
     key: 'manual-lash',
-    available: false,
+    available: true,
     name: 'Manual da Lash Designer',
     description: '60 lições curtas, do primeiro fio à agenda cheia: técnicas, mapping, quanto cobrar e como conseguir clientes.',
     price: 'R$ 19,99',
@@ -71,7 +72,7 @@ export const FOR_YOU_PRODUCTS: ForYouProduct[] = [
   },
   {
     key: 'lashbox',
-    available: false,
+    available: true,
     name: 'LashBox',
     description: 'Artes, mensagens e vale-presentes prontos para o seu dia a dia.',
     price: 'R$ 19,90/mês',

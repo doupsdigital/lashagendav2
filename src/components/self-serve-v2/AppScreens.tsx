@@ -19,9 +19,9 @@ import {
   Lock,
   Pencil,
   Settings,
+  Sparkles,
   TrendingUp,
   Users,
-  Wallet,
 } from 'lucide-react';
 import { PageTitleBarSkeleton } from '@/components/app-shell/PageTitleBarSkeleton';
 import { GradientHeader } from '@/components/app-shell/GradientHeader';
@@ -185,7 +185,7 @@ function AgendaHeader({ title, subtitle }: { title: string; subtitle?: string })
   );
 }
 
-type NavKey = 'inicio' | 'clientes' | 'agenda' | 'catalogo' | 'config' | null;
+type NavKey = 'inicio' | 'para-voce' | 'agenda' | 'catalogo' | 'config' | null;
 
 /** Barra de baixo (cópia estática de `BottomNav`; aqui presa ao pé da tela
  *  do celular em vez de fixa na janela). */
@@ -206,11 +206,11 @@ function StaticBottomNav({ active }: { active: NavKey }) {
       <div className="max-w-md mx-auto relative flex items-stretch h-[68px]">
         <div className="flex-1 flex">
           {tab('inicio', 'Início', Home)}
-          {tab('clientes', 'Clientes', Users)}
+          {tab('catalogo', 'Catálogo', Pencil)}
         </div>
         <div className="w-20 shrink-0" aria-hidden="true" />
         <div className="flex-1 flex">
-          {tab('catalogo', 'Catálogo', Pencil)}
+          {tab('para-voce', 'Para você', Sparkles)}
           {tab('config', 'Config', Settings)}
         </div>
         <span
@@ -476,7 +476,7 @@ function ClientScreen({ today }: { today: string }) {
   ];
   const found = clients.filter((c) => matchesClientQuery(c, 'Mar'));
   return (
-    <Shell title="Clientes" icon={<Users className="w-5 h-5 text-ink-soft" />} nav="clientes">
+    <Shell title="Clientes" icon={<Users className="w-5 h-5 text-ink-soft" />} nav={null}>
       <div className="lpv2-swap">
         {/* A lista (o "antes"). */}
         <div className="lpv2-cli-list flex flex-col gap-5">
@@ -529,10 +529,11 @@ function ClientScreen({ today }: { today: string }) {
 }
 
 /** Faturamento (desde 2026-12-17, parte 2): o INÍCIO do plano básico — os
- *  quadrinhos "Faturado hoje" e "Faturado no mês". A tela de Relatórios
+ *  quadrinhos "Clientes" (2026-12-23, no lugar de "Faturado hoje", como no
+ *  app) e "Faturado no mês". A tela de Relatórios
  *  (períodos, gráfico) virou do Pro e saiu da landing. Cena de 8 s (CSS da
- *  landing, 10e): chega o aviso "Atendimento concluído", os dois números
- *  sobem e os quadrinhos acendem. Sem animação, fica o resultado (o "depois").
+ *  landing, 10e): chega o aviso "Atendimento concluído", o faturado
+ *  sobe e o quadrinho acende. Sem animação, fica o resultado (o "depois").
  *  `TodayAgendaCard` e `StatCard` são os do app. */
 function RevenueScreen({ today }: { today: string }) {
   const appts: DemoAppt[] = [
@@ -564,9 +565,7 @@ function RevenueScreen({ today }: { today: string }) {
       </GradientHeader>
       <TodayAgendaCard slug={SLUG} appointments={appts.map(toAgenda)} />
       <div className="grid grid-cols-2 gap-3">
-        <div className="lpv2-rev-card">
-          <StatCard icon={Wallet} label="Faturado hoje" value={swap(220, 400)} />
-        </div>
+        <StatCard icon={Users} label="Clientes" value={48} />
         <div className="lpv2-rev-card">
           <StatCard icon={TrendingUp} label="Faturado no mês" value={swap(4580, 4760)} />
         </div>

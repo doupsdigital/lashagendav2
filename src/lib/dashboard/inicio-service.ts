@@ -6,13 +6,13 @@ import { monthStartKey, nextMonthStartKey, sumRevenue, type RevenueRow } from '.
 export interface InicioNumbers {
   revenueToday: number;
   revenueMonth: number;
-  newClientsMonth: number;
+  clientsTotal: number;
 }
 
 const PAGE = 1000;
 
 /** Faturado hoje/no mês (concluídos, inclusive registros do histórico) e
- *  clientes novas cadastradas no mês. `today` = "YYYY-MM-DD" em SP. */
+ *  total de clientes cadastradas. `today` = "YYYY-MM-DD" em SP. */
 export async function getInicioNumbers(studioId: string, today: string): Promise<InicioNumbers> {
   const from = localDateTimeToUTC(monthStartKey(today), '00:00:00').toISOString();
   const to = localDateTimeToUTC(nextMonthStartKey(today), '00:00:00').toISOString();
@@ -45,13 +45,11 @@ export async function getInicioNumbers(studioId: string, today: string): Promise
   const { count, error: clientsError } = await supabaseAdmin
     .from('clients')
     .select('id', { count: 'exact', head: true })
-    .eq('studio_id', studioId)
-    .gte('created_at', from)
-    .lt('created_at', to);
-  if (clientsError) console.error('[inicio-service] clientes novas:', clientsError.message);
+    .eq('studio_id', studioId);
+  if (clientsError) console.error('[inicio-service] total de clientes:', clientsError.message);
 
   const revenue = sumRevenue(rows, today);
-  return { revenueToday: revenue.today, revenueMonth: revenue.month, newClientsMonth: count ?? 0 };
+  return { revenueToday: revenue.today, revenueMonth: revenue.month, clientsTotal: count ?? 0 };
 }
 
 /** Alguma cliente já agendou pelo catálogo (e não foi cancelado)? Escolhe o

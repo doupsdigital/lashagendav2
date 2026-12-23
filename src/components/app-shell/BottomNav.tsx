@@ -3,7 +3,8 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Settings, CalendarCheck, Users, Pencil } from 'lucide-react';
+import { Home, Settings, CalendarCheck, Users, Pencil, Sparkles } from 'lucide-react';
+import { FOR_YOU_AVAILABLE } from '@/lib/for-you-products';
 
 interface BottomNavProps {
   slug: string;
@@ -11,17 +12,21 @@ interface BottomNavProps {
 
 const TABS_LEFT = [
   { key: 'inicio', label: 'Início', icon: Home },
-  { key: 'clientes', label: 'Clientes', icon: Users },
-] as const;
-const TABS_RIGHT = [
   // U5 (2026-12-10): o Catálogo volta para a barra, abrindo o editor; lápis = edição.
   { key: 'catalogo', label: 'Catálogo', icon: Pencil },
+] as const;
+const TABS_RIGHT = [
+  // 2026-12-23 (pedido da dona): "Para você" no lugar de Clientes, que virou
+  // cartão no Início. Sem nenhum produto no ar, Clientes volta para cá.
+  FOR_YOU_AVAILABLE.length > 0
+    ? { key: 'para-voce', label: 'Para você', icon: Sparkles }
+    : { key: 'clientes', label: 'Clientes', icon: Users },
   { key: 'config', label: 'Config', icon: Settings },
 ] as const;
 type Tab = (typeof TABS_LEFT)[number] | (typeof TABS_RIGHT)[number];
 
-/** Navegação inferior do app da profissional — Início e Clientes à esquerda,
- *  Catálogo (editor) e Config à direita, e um botão central elevado pra Agenda
+/** Navegação inferior do app da profissional — Início e Catálogo (editor) à
+ *  esquerda, Para você e Config à direita, e um botão central elevado pra Agenda
  *  (docs/historico/REESTRUTURACAO_VISUAL_APP.md, Fase 1). Duas de cada lado
  *  desde a U5 (2026-12-10); antes o lado direito tinha só Config e a barra
  *  ficava torta. */
@@ -72,8 +77,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ slug }) => {
     >
       <div className="max-w-md mx-auto relative flex items-stretch h-[68px]">
         {/* Duas metades com um vão no meio pro botão central (posicionado de
-         *  forma absoluta por cima): Início e Clientes (F7.1) à esquerda,
-         *  Catálogo e Config à direita. */}
+         *  forma absoluta por cima): Início e Catálogo à esquerda,
+         *  Para você e Config à direita. */}
         <div className="flex-1 flex">{TABS_LEFT.map(renderTab)}</div>
         <div className="w-20 shrink-0" aria-hidden="true" />
         <div className="flex-1 flex">{TABS_RIGHT.map(renderTab)}</div>
