@@ -8,12 +8,14 @@ import { ForYouStage } from './ForYouStage';
 
 interface ForYouSheetProps {
   product: ForYouProduct;
+  /** De onde abriu: vai na marcação do link. */
+  from: 'para-voce' | 'inicio';
   onClose: () => void;
   onVisit: () => void;
 }
 
 /** O produto por dentro, sem sair do app. Só o "Conhecer" leva para fora. */
-export const ForYouSheet: React.FC<ForYouSheetProps> = ({ product, onClose, onVisit }) => {
+export const ForYouSheet: React.FC<ForYouSheetProps> = ({ product, from, onClose, onVisit }) => {
   useEffect(() => {
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -49,7 +51,7 @@ export const ForYouSheet: React.FC<ForYouSheetProps> = ({ product, onClose, onVi
             ))}
           </ul>
           <a
-            href={forYouUrl(product, 'inicio')}
+            href={forYouUrl(product, from)}
             target="_blank"
             rel="noopener noreferrer"
             onClick={onVisit}

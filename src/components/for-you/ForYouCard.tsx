@@ -47,7 +47,7 @@ export const ForYouCard: React.FC<ForYouCardProps> = ({ slug, order, forced }) =
     const io = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        capture('for_you_view', { product: key });
+        capture('for_you_view', { product: key, from: 'inicio' });
         io.disconnect();
       },
       { threshold: 0.6 }
@@ -80,7 +80,7 @@ export const ForYouCard: React.FC<ForYouCardProps> = ({ slug, order, forced }) =
         <button
           type="button"
           onClick={() => {
-            capture('for_you_open', { product: product.key });
+            capture('for_you_open', { product: product.key, from: 'inicio' });
             setOpen(true);
           }}
           className="flex min-h-[172px] w-full items-stretch text-left text-white transition-transform active:scale-[0.99]"
@@ -110,7 +110,7 @@ export const ForYouCard: React.FC<ForYouCardProps> = ({ slug, order, forced }) =
         <button
           type="button"
           onClick={() => {
-            capture('for_you_close', { product: product.key });
+            capture('for_you_close', { product: product.key, from: 'inicio' });
             rest();
             setKey(null);
           }}
@@ -125,9 +125,10 @@ export const ForYouCard: React.FC<ForYouCardProps> = ({ slug, order, forced }) =
       {open && (
         <ForYouSheet
           product={product}
+          from="inicio"
           onClose={closeSheet}
           onVisit={() => {
-            capture('for_you_visit', { product: product.key });
+            capture('for_you_visit', { product: product.key, from: 'inicio' });
             rest();
           }}
         />

@@ -33,7 +33,7 @@ export const InicioTour: React.FC<InicioTourProps> = ({ slug, hasPaidAccess, has
       list.push({
         target: '[data-tour="stat-today"]',
         title: 'Seus números',
-        content: 'Quantos agendamentos esperam sua confirmação, o faturado de hoje e do mês, e seus relatórios.',
+        content: 'Quantos agendamentos esperam sua confirmação, suas clientes, o faturado do mês e seus relatórios.',
       });
     }
 

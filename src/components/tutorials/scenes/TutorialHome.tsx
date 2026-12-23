@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { BarChart3, ChevronRight, Clock, TrendingUp, Wallet } from 'lucide-react';
+import { BarChart3, ChevronRight, Clock, TrendingUp, Users } from 'lucide-react';
 import { GradientHeader } from '@/components/app-shell/GradientHeader';
 import { StatCard } from '@/components/app-shell/StatCard';
 import { ViewCatalogCard } from '@/components/app-shell/ViewCatalogCard';
@@ -63,7 +63,7 @@ export function TutorialHome({ slug, shareButton }: { slug: string; shareButton?
 
       <div className="grid grid-cols-2 gap-3">
         <StatCard icon={Clock} label="Aguardando você" value={1} tone="amber" />
-        <StatCard icon={Wallet} label="Faturado hoje" value="R$ 270" />
+        <StatCard icon={Users} label="Clientes" value={48} />
         <StatCard icon={TrendingUp} label="Faturado no mês" value="R$ 4.380" />
         <StatCard
           icon={BarChart3}

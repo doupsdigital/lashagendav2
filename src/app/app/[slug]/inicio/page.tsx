@@ -25,7 +25,7 @@ import { countSelfServeStepsDone, SELF_SERVE_STEP_ORDER } from '@/lib/self-serve
 import { getSelfServeFacts } from '@/lib/self-serve-progress';
 import Link from 'next/link';
 import { CaktoPlanCard } from '@/components/billing/CaktoPlanCard';
-import { Clock, Home, ListChecks, ChevronRight, Wallet, TrendingUp, BarChart3, Lock } from 'lucide-react';
+import { Clock, Home, ListChecks, ChevronRight, Users, TrendingUp, BarChart3, Lock } from 'lucide-react';
 
 interface InicioPageProps {
   params: Promise<{ slug: string }>;
@@ -180,7 +180,8 @@ export default async function InicioPage({ params, searchParams }: InicioPagePro
                 tone={pendingAppointments.length > 0 ? 'amber' : 'rose'}
                 href={`/app/${slug}/agenda#pendentes`}
               />
-              <StatCard icon={Wallet} label="Faturado hoje" value={formatBRL(numbers.revenueToday)} />
+              {/* 2026-12-23: Clientes saiu da barra de baixo e entrou no lugar de "Faturado hoje". */}
+              <StatCard icon={Users} label="Clientes" value={numbers.clientsTotal} href={`/app/${slug}/clientes`} />
               <StatCard icon={TrendingUp} label="Faturado no mês" value={formatBRL(numbers.revenueMonth)} />
               {/* Relatórios (F9.2) neste quadrado desde 2026-12-10, no lugar de
                *  "Clientes novas no mês"; o botão comprido "Ver relatórios" saiu. */}
