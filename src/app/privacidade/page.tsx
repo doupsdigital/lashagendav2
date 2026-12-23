@@ -102,7 +102,7 @@ export default function PrivacidadePage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>Mostrar o catálogo da profissional e receber agendamentos.</li>
             <li>Organizar a agenda, as clientes e os relatórios da profissional.</li>
-            <li>Mandar e-mails de acesso e de recuperação de senha.</li>
+            <li>Mandar e-mails de acesso, de recuperação de senha e lembretes do teste grátis.</li>
             <li>Mandar avisos no celular da profissional (novos agendamentos, cancelamentos).</li>
             <li>Controlar a assinatura e o acesso ao app.</li>
             <li>Dar suporte e evitar abusos (por exemplo, limitar tentativas repetidas).</li>
@@ -115,7 +115,7 @@ export default function PrivacidadePage() {
           <ul className="list-disc pl-5 space-y-1">
             <li>Vercel: hospedagem do site e do app.</li>
             <li>Supabase: banco de dados e login (servidores em São Paulo).</li>
-            <li>Resend: envio dos e-mails de acesso e de senha.</li>
+            <li>Resend: envio dos e-mails de acesso, de senha e do teste grátis.</li>
             <li>Cakto: pagamento da assinatura.</li>
             <li>Google: login com Google, quando a profissional escolhe essa opção.</li>
             <li>Serviços de notificação do celular e do navegador (Google, Apple e outros): avisos no celular.</li>

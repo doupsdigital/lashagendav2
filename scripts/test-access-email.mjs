@@ -1,5 +1,5 @@
 // Testes do e-mail de acesso (F11.4) — `node scripts/test-access-email.mjs`.
-import { buildAccessEmailContent, ACCESS_EMAIL_STEPS } from '../src/lib/access-email.ts';
+import { buildAccessEmailContent, buildTrialReminderContent, ACCESS_EMAIL_STEPS } from '../src/lib/access-email.ts';
 
 let failures = 0;
 function check(name, actual, expected) {
@@ -36,6 +36,14 @@ check('teste: não fala em pagamento confirmado', /pagamento confirmado|está at
 check('teste: data do fim (São Paulo) e link do app', trial.text.includes('até 30/12') && trial.html.includes('até 30/12') && trial.html.includes('/a/Ab3xYz9'), true);
 check('compra: não fala em teste', /teste/i.test(prod.text + prod.html + prod.subject), false);
 check('teste: sem termos de saúde', /anamnese|saúde|alergi|gestante|gravidez|medicament|doença|clínic|prontuário/i.test(trial.text + trial.html + trial.subject), false);
+
+const rem = [1, 2, 3].map((step) => buildTrialReminderContent({ step, name: 'Fernanda Lima', slug: 'fernanda-lima', shortCode: 'Ab3xYz9', origin: 'https://lashagenda.com', endsAt: '2026-12-31T01:30:00Z', checkoutUrl: 'https://pay.exemplo.com/x?a=1&sck=abc', monthlyPrice: 'R$ 24,90', supportWhatsapp: '5562991083435' }));
+check('lembretes: data e hora do fim em São Paulo', rem.every((r) => r.text.includes('30/12 às 22:30') && r.html.includes('30/12 às 22:30')), true);
+check('lembrete 1 leva ao app; 2 e 3 ao checkout, com o app como opção', [rem[0].text.includes('pay.exemplo'), rem[0].html.includes('href="https://lashagenda.com/a/Ab3xYz9"'), rem.slice(1).every((r) => r.html.includes('href="https://pay.exemplo.com/x?a=1&amp;sck=abc"') && r.text.includes('sck=abc') && r.text.includes('/a/Ab3xYz9'))], [false, true, true]);
+check('lembretes 2 e 3: dias somados e preço', rem.slice(1).every((r) => r.text.includes('somados') && r.text.includes('R$ 24,90')), true);
+check('lembretes: assuntos diferentes', new Set(rem.map((r) => r.subject)).size, 3);
+check('lembretes: sem termos de saúde', rem.some((r) => /anamnese|saúde|alergi|gestante|gravidez|medicament|doença|clínic|prontuário/i.test(r.text + r.html + r.subject)), false);
+check('lembretes: nome escapado', buildTrialReminderContent({ step: 1, name: '<script>x</script>', slug: 'x', shortCode: 'x', origin: 'https://x', endsAt: '2026-12-31T01:30:00Z', checkoutUrl: 'https://x', monthlyPrice: '', supportWhatsapp: '1' }).html.includes('<script>'), false);
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);
