@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, type CSSProperties } from 'react';
+import React, { useState } from 'react';
 import { PLANOS_NA_PAGINA } from '@/lib/planos-na-pagina';
 import { TESTE_GRATIS_ATIVO } from '@/lib/teste-gratis';
 
@@ -69,12 +69,10 @@ export const SelfServeFaq: React.FC = () => {
           {ITEMS.map((item, i) => {
             const isOpen = open === i;
             return (
-              <div
-                key={i}
-                className={`lp-faq-item ${isOpen ? 'is-open' : ''}`}
-                data-reveal
-                style={{ '--reveal-delay': `${i * 0.06}s` } as CSSProperties}
-              >
+              // Sem `data-reveal` (2026-12-27): no navegador do Instagram o
+              // aviso de "entrou na tela" chega atrasado e, no replay do
+              // PostHog, as perguntas ficavam invisíveis (ela tocava no vazio).
+              <div key={i} className={`lp-faq-item ${isOpen ? 'is-open' : ''}`}>
                 <button type="button" className="lp-faq-question" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}>
                   <span className="lp-faq-question-text">{item.q}</span>
                   <span className="lp-faq-icon">

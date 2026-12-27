@@ -3,7 +3,7 @@
 > **Fonte de verdade sobre o presente.** Atualizado ao fim de cada fase (e sempre que algo
 > importante mudar).
 >
-> Última atualização: **2026-12-23 — teste grátis de 7 dias, lembretes por e-mail e limpeza dos testes não assinados no ar; ver item "Teste grátis de 7 dias" nas pendências. "Para você" na barra, com os três produtos, também no ar.** (Antes, no mesmo dia: **entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
+> Última atualização: **2026-12-23 — teste grátis de 7 dias, lembretes por e-mail e limpeza dos testes não assinados no ar; ver item "Teste grátis de 7 dias" nas pendências. "Para você" na barra, com os três produtos, também no ar. Origem do anúncio até a assinatura (Números → "Por anúncio") no ar.** (Antes, no mesmo dia: **entrega do acesso pelo WhatsApp (botão no Telegram) e aviso de e-mail que não chegou, no ar; ver item "Entrega do acesso" nas pendências.** (Antes, no mesmo dia: **primeira venda pelos anúncios (Purchase chegou e foi atribuído); teste ABO dos 4 criativos ativo; ver F15.3 em "Próxima etapa".** (Antes: **2026-12-22 — prévia editável (parte 1: serviços e preços) no ar; ver item "Prévia editável" nas pendências.** (Antes, no mesmo dia: **tema Luxury no ar (medalhão na landing para trocar Rosé ↔ Luxury; app com "Aparência do app" em Configurações); ver item "Teste do tema Luxury" nas pendências.** Antes, no mesmo dia: teste "só o Mensal" no ar desde a manhã de 22/12 (chave `PLANOS_NA_PAGINA`), com ancoragem de preço e emojis nos cartões. Antes: 2026-12-21 — tutoriais animados prontos; garantia de 30 dias e preço visível na página de venda. Antes: 2026-12-20 — F15.3 iniciada: primeira campanha no ar; F15.2 concluída; operação conferida de ponta a ponta.))
 
 ---
 
@@ -481,12 +481,14 @@ Web Push.
       atende sozinha", com título letra a letra (`SoloStatement.tsx`) e a foto do Mega
       Volume desfocada atrás do texto (`public/landing/olho-fundo.webp`). Sem o leque de
       cílios: a dona não gosta dele.
-- [x] **Origem do anúncio até a assinatura (2026-12-23; na `desenv`, no ar com o próximo merge).** A prévia guarda campanha, conjunto,
+- [x] **Origem do anúncio até a assinatura (no ar desde 2026-12-23 15:37, PR #71, commit `2f3ce69`).** A prévia guarda campanha, conjunto,
       anúncio e o código do clique (`studios.ad_origin`); os botões de assinar do app e os e-mails do teste levam isso à Cakto só
       enquanto ela nunca pagou (`studioCheckoutRef`). Admin → Números → "Por anúncio": prévias dos últimos 90 dias e quantas viraram
       teste e assinatura (`preview_log`: `origin`, `trial_at`, `paid_at`; sem dado da lead, continua depois da limpeza). Conta só
       as prévias criadas depois do merge. App continua sem pixel; a Meta, por padrão, só atribui compra até 7 dias após o clique,
       então para comparar anúncios vale o admin. SQL `20261223_origem_anuncio.sql` rodado no dev e em produção.
+      **Falta ver** a primeira prévia real com origem gravada (até 15:37 de 23/12 só havia prévias antigas). Se quase todas
+      aparecerem como "Sem anúncio identificado", conferir os parâmetros de URL dos anúncios.
 - [x] **Teste grátis de 7 dias, junto com "Assinar agora" (no ar desde 2026-12-23 10:01, PR #65,
       commit `826b807`)**. Checkout da Cakto conferido pela dona em produção. Regras em `docs/plano/DECISOES_DE_PRODUTO.md` (seção 4).
       - **Banco:** `docs/migrations/20261223_teste_gratis.sql` (rodada em dev e prod).

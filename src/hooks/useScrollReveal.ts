@@ -36,7 +36,11 @@ export function useScrollReveal() {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.15 }
+      // Revela um pouco ANTES de entrar na tela (2026-12-27): com
+      // `threshold: 0.15` o bloco só começava a aparecer já visível e, no
+      // navegador do Instagram (aviso atrasado ao rolar rápido), ela via o
+      // fundo vazio por um tempo (replays do PostHog).
+      { threshold: 0, rootMargin: '0px 0px 25% 0px' }
     );
 
     elements.forEach((el) => observer.observe(el));
