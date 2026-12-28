@@ -2,12 +2,16 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import type { FunnelPreview } from './funnel';
+import { TRIAL_DAYS } from '@/lib/trial-rules';
 
 interface PreviewRevealModalProps {
   preview: FunnelPreview | null;
   isOpen: boolean;
   onClose: () => void;
   onActivate: () => void;
+  /** Teste grátis ligado: o botão principal abre o cadastro do teste e
+   *  "assinar agora" vira um link menor, que leva à oferta. */
+  onTrial?: () => void;
   /** Avisa quando o menu dela terminou de carregar no iframe (a animação de
    *  criação espera isso antes do último ✓). */
   onLoaded?: () => void;
@@ -31,7 +35,10 @@ const MAX_SCALE = 400 / FRAME_W;
  *  (achado real, 2026-11-18). */
 const PAD_TOP = 18;
 const PAD_SIDE = 14;
+/** Com o teste grátis há uma linha a mais por baixo do botão (aviso + link
+ *  "Prefiro assinar agora"). */
 const PAD_BOTTOM = 92;
+const PAD_BOTTOM_TRIAL = 118;
 
 /** Revelação da prévia em tela cheia (página `/lash`, 2026-11-17). Mesma
  *  moldura de celular do `MockupModal` (mesmas classes CSS), mas com o
@@ -42,9 +49,10 @@ const PAD_BOTTOM = 92;
  *
  *  Fica montado assim que existe uma prévia (o iframe carrega por trás da
  *  animação de criação), igual o `MockupModal` faz com a vitrine. */
-export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview, isOpen, onClose, onActivate, onLoaded, frameKey = 0 }) => {
+export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview, isOpen, onClose, onActivate, onTrial, onLoaded, frameKey = 0 }) => {
   const overlayRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.8);
+  const padBottom = onTrial ? PAD_BOTTOM_TRIAL : PAD_BOTTOM;
 
   useEffect(() => {
     const el = overlayRef.current;
@@ -52,7 +60,7 @@ export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview,
     function updateScale() {
       if (!el) return;
       const availW = el.clientWidth - PAD_SIDE * 2;
-      const availH = el.clientHeight - PAD_TOP - PAD_BOTTOM;
+      const availH = el.clientHeight - PAD_TOP - padBottom;
       if (availW <= 0 || availH <= 0) return;
       setScale(Math.min(availW / FRAME_W, availH / FRAME_H, MAX_SCALE));
     }
@@ -60,7 +68,7 @@ export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview,
     const observer = new ResizeObserver(updateScale);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [padBottom]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -80,7 +88,7 @@ export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview,
     <div
       ref={overlayRef}
       className={`lp-mockup-modal-overlay lp-ss-reveal${isOpen ? ' is-open' : ''}`}
-      style={{ padding: `${PAD_TOP}px ${PAD_SIDE}px ${PAD_BOTTOM}px` }}
+      style={{ padding: `${PAD_TOP}px ${PAD_SIDE}px ${padBottom}px` }}
       onClick={onClose}
       aria-hidden={!isOpen}
       role="dialog"
@@ -112,12 +120,28 @@ export const PreviewRevealModal: React.FC<PreviewRevealModalProps> = ({ preview,
       </div>
 
       <div className="lp-ss-reveal-bottom" onClick={(e) => e.stopPropagation()}>
-        <button type="button" className="lp-btn lp-btn--primary lp-ss-reveal-cta lp-tier-cta-pulse" onClick={onActivate}>
-          Publicar meu catálogo
+        {/* Com o teste grátis (2026-12-28, funil do PostHog): de 28 que tocavam
+            em "Publicar meu catálogo", só 8 abriam o teste — o botão levava à
+            oferta, com "Assinar agora" em destaque e o teste por baixo. Agora o
+            teste abre daqui, no auge da vontade; assinar fica como link. */}
+        <button
+          type="button"
+          className="lp-btn lp-btn--primary lp-ss-reveal-cta lp-tier-cta-pulse"
+          onClick={onTrial ?? onActivate}
+        >
+          {onTrial ? `Publicar grátis por ${TRIAL_DAYS} dias` : 'Publicar meu catálogo'}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M5 12h14m-7-7 7 7-7 7" />
           </svg>
         </button>
+        {onTrial && (
+          <p className="lp-ss-reveal-sub">
+            Sem cartão e sem cobrança automática ·{' '}
+            <button type="button" className="lp-ss-reveal-sub-link" onClick={onActivate}>
+              Prefiro assinar agora
+            </button>
+          </p>
+        )}
       </div>
     </div>
   );

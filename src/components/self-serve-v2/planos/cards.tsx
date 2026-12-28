@@ -21,7 +21,7 @@ const TrialButton: React.FC<{ onTrial: () => void }> = ({ onTrial }) => (
     <button type="button" className="lp-trial-btn" onClick={onTrial}>
       Testar {TRIAL_DAYS} dias grátis
     </button>
-    <p className="lp-trial-hint">Sem cartão. Não cobra nada sozinho.</p>
+    <p className="lp-trial-hint">Sem cartão. Você só paga se decidir assinar.</p>
   </>
 );
 

@@ -779,6 +779,26 @@
   border-radius: 16px;
 }
 
+/* Linha embaixo do "Publicar grátis" (2026-12-28): aviso + link para assinar. */
+.lp-ss-reveal-sub {
+  margin: 2px 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.78);
+}
+.lp-ss-reveal-sub-link {
+  padding: 4px 2px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 
 @media (prefers-reduced-motion: reduce) {
   .lp-ss-creating-spinner,
