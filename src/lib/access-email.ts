@@ -218,7 +218,7 @@ export function buildTrialReminderContent(p: Omit<TrialReminderInput, 'step'> & 
       lines: [
         `Ele termina em ${when}. Depois disso, suas clientes não conseguem mais agendar pelo seu link.`,
         keep,
-        'Nada é cobrado sozinho, e o que você montou fica guardado por 30 dias.',
+        'Você só paga se decidir assinar, e o que você montou fica guardado por 30 dias.',
       ],
       button: 'Continuar com meu LashAgenda',
       url: p.checkoutUrl,

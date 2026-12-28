@@ -26,7 +26,7 @@ const ALL_ITEMS = [
     ? [
         {
           q: 'Como funciona o teste grátis?',
-          a: 'Você usa por 7 dias, sem cartão: seu catálogo fica no ar e suas clientes já agendam. No fim, nada é cobrado sozinho. Se gostar, é só assinar pelo app, e se assinar antes do fim os dias que faltam são somados.',
+          a: 'Você usa por 7 dias, sem cartão: seu catálogo fica no ar e suas clientes já agendam. No fim, você só paga se decidir assinar. Se gostar, é só assinar pelo app, e se assinar antes do fim os dias que faltam são somados.',
         },
       ]
     : []),

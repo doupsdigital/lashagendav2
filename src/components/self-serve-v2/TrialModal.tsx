@@ -3,6 +3,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { formatPhoneBR } from '@/lib/format';
 import { TRIAL_DAYS } from '@/lib/trial-rules';
+import { CAKTO_MENSAL_PRICE } from '@/lib/pricing';
 import { clearPreview, firstName, trackFunnel, trackPixel, type FunnelPreview } from './funnel';
 
 interface TrialModalProps {
@@ -91,7 +92,7 @@ export const TrialModal: React.FC<TrialModalProps> = ({ preview, open, onClose }
         <h2 id="lp-trial-title" className="lp-trial-title">
           {firstName(preview.name)}, teste grátis por {TRIAL_DAYS} dias
         </h2>
-        <p className="lp-trial-sub">Seu catálogo fica no ar e suas clientes já podem agendar. Sem cartão, e nada é cobrado sozinho.</p>
+        <p className="lp-trial-sub">Seu catálogo fica no ar e suas clientes já podem agendar. Se gostar, continua por R$ {CAKTO_MENSAL_PRICE.toFixed(2).replace('.', ',')}/mês. Sem cartão, você só paga se decidir assinar.</p>
         <form onSubmit={submit} noValidate>
           <div className="ph-no-capture">
             <label className="lp-trial-field">

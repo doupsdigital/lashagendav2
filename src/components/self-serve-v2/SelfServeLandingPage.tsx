@@ -298,11 +298,16 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
   // botão leva ao gerador.
   const [trialOpen, setTrialOpen] = useState(false);
   const closeTrial = useCallback(() => setTrialOpen(false), []);
-  const handleTrial = useCallback(() => {
-    trackFunnel('trial_open', { has_preview: Boolean(preview), edited: editedRef.current });
+  const handleTrial = useCallback((from: string = 'offer_card') => {
+    trackFunnel('trial_open', { from, has_preview: Boolean(preview), edited: editedRef.current });
     if (preview) setTrialOpen(true);
     else focusGenerator();
   }, [preview, focusGenerator]);
+  // Da janela da prévia (2026-12-28): fecha a prévia e abre o cadastro do teste.
+  const trialFromReveal = useCallback(() => {
+    setRevealOpen(false);
+    handleTrial('reveal_modal');
+  }, [handleTrial]);
 
   const handleStartOver = useCallback(() => {
     clearPreview();
@@ -444,7 +449,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         <SelfServeOffer
           preview={preview}
           onCheckout={handleCheckout}
-          onTrial={TESTE_GRATIS_ATIVO ? handleTrial : undefined}
+          onTrial={TESTE_GRATIS_ATIVO ? () => handleTrial('offer_card') : undefined}
           onOpenPreview={() => openReveal('offer_link')}
         />
 
@@ -498,6 +503,7 @@ export function SelfServeLandingPage({ content, version = 'longa' }: SelfServeLa
         isOpen={revealOpen}
         onClose={() => setRevealOpen(false)}
         onActivate={() => goToOffer('reveal_modal')}
+        onTrial={TESTE_GRATIS_ATIVO ? trialFromReveal : undefined}
         onLoaded={() => preview && setLoadedSlug(preview.slug)}
         frameKey={frameKey}
       />
