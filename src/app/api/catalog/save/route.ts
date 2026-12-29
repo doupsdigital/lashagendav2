@@ -1,4 +1,4 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import { lapsedResponse } from '@/lib/access-guard';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 import { CatalogOrderData } from '@/types/catalog';
@@ -10,6 +10,7 @@ import {
   normalizeSlug,
 } from '@/lib/studio-service';
 import { isPreviewStudio } from '@/lib/studio-access';
+import { recordStudioActivity, type StudioActivityKind } from '@/lib/studio-activity';
 
 export async function POST(request: Request) {
   try {
@@ -30,7 +31,7 @@ export async function POST(request: Request) {
     // 1. Conferir slug + edit_token
     const { data: studio, error: fetchError } = await supabaseAdmin
       .from('studios')
-      .select('id, edit_token, plan_status, paid_until, manual_plan')
+      .select('id, edit_token, plan_status, paid_until, manual_plan, cover_media_url, avatar_url')
       .eq('slug', normalizeSlug(slug))
       .maybeSingle();
 
@@ -59,6 +60,15 @@ export async function POST(request: Request) {
       .from('studios')
       .update(buildStudioUpdateFromCatalog(catalogData))
       .eq('id', studioId);
+
+    if (!updateError) {
+      // Termômetro do teste (2026-12-29): salvou, e se trocou capa ou foto.
+      const update = buildStudioUpdateFromCatalog(catalogData);
+      const kinds: StudioActivityKind[] = ['catalog'];
+      if (update.cover_media_url && update.cover_media_url !== studio.cover_media_url) kinds.push('cover');
+      if (update.avatar_url && update.avatar_url !== studio.avatar_url) kinds.push('photo');
+      after(() => recordStudioActivity(studioId, kinds));
+    }
 
     if (updateError) {
       console.error('[API Catalog Save] Erro ao atualizar studios:', updateError);
