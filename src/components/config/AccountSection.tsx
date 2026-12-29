@@ -20,10 +20,16 @@ interface AccountSectionProps {
    *  quando o acesso fica pronto. */
   inOnboarding?: boolean;
   onDone?: () => void;
+  /** E-mail já preenchido (o do teste/compra), para ela só digitar a senha. */
+  initialEmail?: string;
+  /** Esconde o "Usar minha conta Google" (o Google bloqueia login dentro do
+   *  navegador do Instagram/Facebook) e o título do bloco (quem usa já tem o
+   *  seu). Usado pelo card de acesso no topo do app (2026-12-29). */
+  compact?: boolean;
 }
 
-export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount, accountEmail = null, inOnboarding = false, onDone }) => {
-  const [email, setEmail] = useState('');
+export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount, accountEmail = null, inOnboarding = false, onDone, initialEmail = '', compact = false }) => {
+  const [email, setEmail] = useState(initialEmail);
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState<'password' | 'google' | null>(null);
   const [error, setError] = useState('');
@@ -206,7 +212,8 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
 
   return (
     <div>
-      <div className="rounded-2xl bg-gradient-to-br from-rose-50 to-cream border border-rose-200 p-5">
+      <div className={compact ? '' : 'rounded-2xl bg-gradient-to-br from-rose-50 to-cream border border-rose-200 p-5'}>
+        {!compact && (
         <div className="text-center mb-4">
           <div className="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-2">
             <KeyRound className="w-6 h-6" />
@@ -214,6 +221,7 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
           <p className="text-[15px] font-bold text-ink">Crie seu acesso</p>
           <p className="text-[14px] text-ink-soft leading-snug mt-0.5">Pra entrar de qualquer celular, sem depender do e-mail da compra.</p>
         </div>
+        )}
 
         <form onSubmit={handleCreateAccount} className="flex flex-col gap-3">
           <input
@@ -243,6 +251,8 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
           </button>
         </form>
 
+        {!compact && (
+        <>
         <div className="flex items-center gap-3 my-4">
           <div className="h-px bg-rose-200 flex-1" />
           <span className="text-[13px] text-ink-faint">ou</span>
@@ -264,6 +274,8 @@ export const AccountSection: React.FC<AccountSectionProps> = ({ slug, hasAccount
             </>
           )}
         </button>
+        </>
+        )}
       </div>
       {!inOnboarding && logoutButton}
     </div>
