@@ -11,6 +11,8 @@ import { WelcomeOnboarding } from '@/components/app-shell/WelcomeOnboarding';
 import { AppPostHogTracker } from '@/components/app-shell/AppPostHogTracker';
 import { LapsedBanner } from '@/components/billing/LapsedBanner';
 import { TrialBanner } from '@/components/billing/TrialBanner';
+import { AccessReminderCard } from '@/components/app-shell/AccessReminderCard';
+import { assignAppShortCode } from '@/lib/short-link';
 import { AppMenuProvider } from '@/components/app-shell/AppSideMenu';
 import { ProfessionalLoginForm } from '@/components/auth/ProfessionalLoginForm';
 import { AppThemeSync } from '@/components/app-shell/AppThemeSync';
@@ -100,6 +102,10 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
   // Teste grátis (2026-12-23): faixa própria, rodando ou acabado.
   const trial = studio?.plan_status === 'trial' && !studio.manual_plan;
   const lapsed = !trial && Boolean(studio) && studio?.plan_status !== 'preview' && !studio?.has_paid_access;
+  // Sem senha/Google vinculado (2026-12-29): card para criar, com o link fixo
+  // do app para guardar. Prévia não tem app de verdade; vencida só consulta.
+  const needsAccess = Boolean(studio) && !studio?.auth_user_id && studio?.plan_status !== 'preview' && !lapsed;
+  const shortCode = needsAccess && studio ? studio.app_short_code || (await assignAppShortCode(studio.id)) : null;
 
   return (
     <div className={`pro-app-shell min-h-screen bg-cream text-ink font-body-pro ${showNav ? 'pb-20' : ''}`}>
@@ -123,6 +129,7 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
       {studio?.has_paid_access && <WelcomeOnboarding slug={slug} />}
       {lapsed && <LapsedBanner slug={slug} />}
       {trial && studio && <TrialBanner checkoutRef={studio.cakto_checkout_ref} endsAt={studio.paid_until} />}
+      {needsAccess && studio && <AccessReminderCard slug={slug} email={studio.billing_email ?? ''} shortCode={shortCode} />}
       {/* Menu lateral (☰ no topo): mesma regra da barra de baixo. */}
       <AppMenuProvider
         value={

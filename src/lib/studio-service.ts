@@ -396,6 +396,8 @@ export interface ProfessionalStudio {
   manual_pro: boolean;
   auth_user_id: string | null;
   billing_email?: string;
+  /** Código do link fixo do app (`/a/<código>`), quando já existe. */
+  app_short_code: string | null;
   paid_until: string | null;
   cakto_plan: CaktoPlan | null;
   /** Vai no link do checkout: o `sck` faz a compra cair neste estúdio. */
@@ -427,6 +429,7 @@ export function studioToProfessional(studio: StudioRow): ProfessionalStudio {
     manual_pro: Boolean(studio.manual_pro),
     auth_user_id: studio.auth_user_id,
     billing_email: studio.billing_email || undefined,
+    app_short_code: studio.app_short_code ?? null,
     paid_until: studio.paid_until,
     cakto_plan: studio.cakto_plan,
     cakto_checkout_ref: studioCheckoutRef(studio),
