@@ -189,3 +189,69 @@ export function webhookErrorMessage(input: { event: string | null; detail: strin
 export function webhookRejectedMessage(at: Date): string {
   return `🛑 Aviso da Cakto recusado (segredo errado)\n\nSe foi você mexendo na Cakto, confira o segredo do webhook. Se não, alguém está chamando o endereço.\n🕒 ${brDateTime(at)}\n👉 https://${DOMAIN}/admin/cakto`;
 }
+
+// ---- Termômetro do teste grátis (2026-12-29) ----
+
+export interface ThermoLine {
+  slug: string;
+  level: 'quente' | 'morna' | 'fria';
+  signals: string[];
+  hasPassword: boolean;
+  /** Fim do teste (ISO). */
+  endsAt: string;
+}
+
+export interface ThermoEnded {
+  slug: string;
+  level: 'quente' | 'morna' | 'fria';
+  paid: boolean;
+}
+
+const THERMO_ICON = { quente: '🔥', morna: '🙂', fria: '🧊' } as const;
+const shortDate = (at: string) =>
+  new Date(at).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit' });
+
+/** Resumo diário: quantas em teste por cor, quem é quem, quem termina amanhã
+ *  e as frias sem senha (para mandar o acesso pelo WhatsApp). `ended` são as
+ *  que terminaram nos últimos dias, com a cor que tinham e se pagaram — é o
+ *  que mostra se o termômetro acerta. */
+export function trialThermometerMessage(input: { at: Date; live: ThermoLine[]; ended: ThermoEnded[]; nowMs?: number }): string {
+  const now = input.nowMs ?? input.at.getTime();
+  const by = (level: ThermoLine['level']) => input.live.filter((l) => l.level === level);
+  const hot = by('quente');
+  const warm = by('morna');
+  const cold = by('fria');
+  const line = (l: ThermoLine) => `• ${l.slug}${l.signals.length ? ` — ${l.signals.join(', ')}` : ''} (até ${shortDate(l.endsAt)})`;
+  const section = (title: string, list: ThermoLine[], max = 15) =>
+    list.length
+      ? [title, ...list.slice(0, max).map(line), ...(list.length > max ? [`… e mais ${list.length - max}`] : []), '']
+      : [];
+
+  const tomorrow = input.live.filter((l) => {
+    const left = new Date(l.endsAt).getTime() - now;
+    return left > 0 && left <= 36 * 60 * 60 * 1000;
+  });
+  const coldNoPassword = cold.filter((l) => !l.hasPassword);
+
+  return [
+    `🌡️ Termômetro do teste grátis — ${shortDate(input.at.toISOString())}`,
+    '',
+    input.live.length
+      ? `${input.live.length} em teste: 🔥 ${hot.length} quentes · 🙂 ${warm.length} mornas · 🧊 ${cold.length} frias`
+      : 'Ninguém em teste agora.',
+    '',
+    ...section('🔥 Quentes (devem assinar)', hot),
+    ...section('🙂 Mornas (mexeram, mas não voltaram)', warm),
+    ...section('🧊 Frias (só abriram)', cold),
+    ...(tomorrow.length ? [`⏰ Terminam até amanhã: ${tomorrow.map((l) => `${l.slug} ${THERMO_ICON[l.level]}`).join(', ')}`, ''] : []),
+    ...(coldNoPassword.length ? [`💬 Frias sem senha (mandar o acesso no WhatsApp): ${coldNoPassword.map((l) => l.slug).join(', ')}`, ''] : []),
+    ...(input.ended.length
+      ? [
+          '📊 Terminaram nos últimos 3 dias:',
+          ...input.ended.map((e) => `• ${e.slug} ${THERMO_ICON[e.level]} → ${e.paid ? '✅ assinou' : '❌ não assinou'}`),
+        ]
+      : []),
+  ]
+    .join('\n')
+    .trim();
+}

@@ -410,6 +410,20 @@ CREATE TABLE public.preview_log (
 CREATE INDEX preview_log_created_idx ON public.preview_log(created_at DESC);
 
 -- --------------------------------------------------------------------------
+-- 12b. STUDIO_ACTIVITY — o que a profissional fez no app, por dia (termômetro
+--      do teste grátis, 2026-12-29). Uma linha por (estúdio, tipo, dia):
+--      visit (abriu o app), cover (trocou a capa), photo (trocou a foto),
+--      catalog (salvou o catálogo). Migração: docs/migrations/20261229_termometro.sql
+-- --------------------------------------------------------------------------
+CREATE TABLE public.studio_activity (
+    studio_id   UUID NOT NULL REFERENCES public.studios(id) ON DELETE CASCADE,
+    kind        TEXT NOT NULL,
+    day         DATE NOT NULL,          -- dia em São Paulo
+    first_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (studio_id, kind, day)
+);
+
+-- --------------------------------------------------------------------------
 -- 13. SEGURANÇA — RLS ligado sem policies + REVOKE de anon/authenticated
 -- --------------------------------------------------------------------------
 DO $$
@@ -419,7 +433,7 @@ BEGIN
     FOREACH t IN ARRAY ARRAY[
         'studios', 'services', 'service_variations', 'clients', 'client_records',
         'appointments', 'appointment_items', 'business_hours', 'schedule_blocks',
-        'push_subscriptions', 'cakto_events', 'rate_limits', 'preview_log'
+        'push_subscriptions', 'cakto_events', 'rate_limits', 'preview_log', 'studio_activity'
     ] LOOP
         EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
         EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated', t);

@@ -1,6 +1,8 @@
 import React, { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
+import { after } from 'next/server';
+import { recordStudioActivity } from '@/lib/studio-activity';
 import { getProfessionalSessionSlug, isProfessionalRequestAuthorized } from '@/lib/professional-session';
 import { getStudioBySlug, getStudioForProfessionalApp } from '@/lib/studio-service';
 import { PRODUCTION_DOMAIN } from '@/lib/public-url';
@@ -105,6 +107,12 @@ export default async function ProfessionalAppLayout({ children, params }: AppLay
   // Sem senha/Google vinculado (2026-12-29): card para criar, com o link fixo
   // do app para guardar. Prévia não tem app de verdade; vencida só consulta.
   const needsAccess = Boolean(studio) && !studio?.auth_user_id && studio?.plan_status !== 'preview' && !lapsed;
+  // Termômetro do teste (2026-12-29): marca que ela abriu o app hoje, depois
+  // de a tela já ter saído.
+  if (studio && studio.plan_status !== 'preview') {
+    const studioId = studio.id;
+    after(() => recordStudioActivity(studioId, ['visit']));
+  }
   const shortCode = needsAccess && studio ? studio.app_short_code || (await assignAppShortCode(studio.id)) : null;
 
   return (
