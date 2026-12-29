@@ -3,7 +3,7 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { accessDeliveryUrl, sendTelegramMessage } from '@/lib/telegram';
 import { emailProblemMessage } from '@/lib/telegram-messages';
-import { emailProblemFromEvent, isValidResendSignature } from '@/lib/resend-webhook';
+import { emailProblemFromEvent, emailProblemReason, isValidResendSignature } from '@/lib/resend-webhook';
 import { hasPaidAccess } from '@/lib/studio-access';
 
 /** POST /api/email/resend-webhook (2026-12-23)
@@ -57,6 +57,8 @@ export async function POST(request: Request) {
         subject: typeof data.subject === 'string' ? data.subject : null,
         name: studio?.owner_name ?? null,
         slug: studio?.slug ?? null,
+        to: to || null,
+        reason: emailProblemReason(data),
         at: new Date(),
       }),
       studio && hasPaidAccess(studio) ? { text: '💬 Enviar acesso no WhatsApp', url: accessDeliveryUrl(studio.slug) } : undefined
