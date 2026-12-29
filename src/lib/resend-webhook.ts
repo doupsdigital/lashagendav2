@@ -53,3 +53,30 @@ export function isValidResendSignature(input: {
     return received.length === expected.length && timingSafeEqual(received, expected);
   });
 }
+
+/** Motivo do problema em português simples (2026-12-29). O Resend manda no
+ *  aviso o tipo da recusa (`data.bounce`) e a resposta do servidor de quem
+ *  recebe (ex.: Gmail "550 5.1.1 ... does not exist"); sem isso não dá para
+ *  saber se foi e-mail digitado errado, caixa cheia ou bloqueio. */
+export function emailProblemReason(data: unknown): string | null {
+  const d = (data ?? {}) as Record<string, unknown>;
+  const bounce = (d.bounce ?? {}) as Record<string, unknown>;
+  const failed = (d.failed ?? {}) as Record<string, unknown>;
+  const raw = [bounce.message, failed.reason, d.reason]
+    .find((v) => typeof v === 'string' && v.trim()) as string | undefined;
+  const text = `${String(bounce.type ?? '')} ${String(bounce.subType ?? '')} ${raw ?? ''}`.toLowerCase();
+  if (!text.trim()) return null;
+
+  if (/5\.1\.1|does ?n.?t exist|no such user|user unknown|nosuchuser|noemail|address not found|invalid recipient|recipient address rejected/.test(text))
+    return 'endereço não existe (provável erro de digitação no e-mail)';
+  if (/mailboxfull|5\.2\.2|over ?quota|quota exceeded|mailbox (is )?full|inbox (is )?full|insufficient storage/.test(text))
+    return 'caixa de entrada cheia';
+  if (/5\.2\.1|disabled|inactive|deactivated|account.*suspended/.test(text))
+    return 'conta de e-mail desativada';
+  if (/suppress/.test(text))
+    return 'endereço bloqueado pelo Resend (já tinha sido recusado antes)';
+  if (/4\.7\.28|5\.7\.\d|spam|unsolicited|blocked|block list|blacklist|policy|rejected/.test(text))
+    return 'o provedor de e-mail bloqueou ou segurou como suspeito';
+  const snippet = (raw ?? '').replace(/\s+/g, ' ').trim();
+  return snippet ? `resposta do provedor: ${snippet.slice(0, 160)}` : null;
+}

@@ -1,7 +1,7 @@
 // Entrega do acesso (2026-12-23) — `node scripts/test-email-delivery.mjs`.
 import { createHmac } from 'node:crypto';
 import { buildAccessWhatsappMessage, whatsappSendUrl } from '../src/lib/access-whatsapp.ts';
-import { emailProblemFromEvent, isValidResendSignature } from '../src/lib/resend-webhook.ts';
+import { emailProblemFromEvent, emailProblemReason, isValidResendSignature } from '../src/lib/resend-webhook.ts';
 import { emailProblemMessage } from '../src/lib/telegram-messages.ts';
 
 let failures = 0;
@@ -48,6 +48,19 @@ const known = emailProblemMessage({ problem: 'bounced', subject: 'Seu acesso', n
 check('aviso: nome, link, assunto e hora', ['👤 Ana', 'https://ana.lashagenda.com', 'Seu acesso', '27/11/2026, 12:30'].every((t) => known.includes(t)));
 check('aviso: sem estúdio manda conferir no Resend', emailProblemMessage({ problem: 'failed', subject: null, name: null, slug: null, at: AT }).includes('Resend'));
 check('aviso: sem termos de saúde', !HEALTH.test(known));
+
+// Motivo da recusa
+const reason = (bounce) => emailProblemReason({ bounce });
+check('motivo: e-mail que não existe', reason({ type: 'Permanent', subType: 'General', message: "550 5.1.1 The email account that you tried to reach does not exist." }).includes('digitação'));
+check('motivo: NoEmail do provedor', reason({ type: 'Permanent', subType: 'NoEmail', message: '' }).includes('digitação'));
+check('motivo: caixa cheia', reason({ type: 'Transient', subType: 'MailboxFull', message: '552 5.2.2 over quota' }) === 'caixa de entrada cheia');
+check('motivo: bloqueio do Gmail', reason({ type: 'Transient', subType: 'General', message: '421 4.7.28 unusual rate of unsolicited mail' }).includes('bloqueou'));
+check('motivo: lista do Resend', reason({ type: 'Permanent', subType: 'Suppressed', message: '' }).includes('Resend'));
+check('motivo: desconhecido mostra a resposta', reason({ message: 'algo estranho aconteceu' }) === 'resposta do provedor: algo estranho aconteceu');
+check('motivo: sem dados fica de fora', emailProblemReason({}) === null && emailProblemReason(undefined) === null);
+const withReason = emailProblemMessage({ problem: 'bounced', subject: 'Seu acesso', name: 'Ana', slug: 'ana', to: 'ana@gmail.com', reason: 'caixa de entrada cheia', at: AT });
+check('aviso: mostra e-mail e motivo', withReason.includes('📧 ana@gmail.com') && withReason.includes('❓ Motivo: caixa de entrada cheia'));
+check('aviso: sem motivo não sobra linha', !known.includes('Motivo') && !known.includes('📧'));
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');
 process.exit(failures ? 1 : 0);

@@ -68,6 +68,10 @@ export function emailProblemMessage(input: {
   subject: string | null;
   name: string | null;
   slug: string | null;
+  /** E-mail para onde foi (para conferir se ela digitou errado). */
+  to?: string | null;
+  /** Motivo em português (`emailProblemReason`). */
+  reason?: string | null;
   at: Date;
 }): string {
   const title = {
@@ -80,6 +84,8 @@ export function emailProblemMessage(input: {
     title,
     '',
     input.slug ? studioLine(input.name, input.slug) : '👤 Estúdio não identificado: conferir no painel do Resend',
+    input.to ? `📧 ${input.to}` : null,
+    input.reason ? `❓ Motivo: ${input.reason}` : null,
     input.subject ? `✉️ ${input.subject}` : null,
     `🕒 ${brDateTime(input.at)}`,
   ]
