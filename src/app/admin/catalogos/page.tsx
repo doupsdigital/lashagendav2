@@ -7,6 +7,7 @@ import { usesSubdomainRouting, PRODUCTION_DOMAIN } from '@/lib/public-url';
 import { normalizeWhatsappBR } from '@/lib/format';
 import { hasPaidAccess, hasProAccess, isAccessLapsed, isPreviewExpired, isTrialStudio } from '@/lib/studio-access';
 import { trialDaysLeft, trialDaysLeftLabel } from '@/lib/trial-rules';
+import { computePaidUntil, type CaktoProductKey } from '@/lib/cakto-rules';
 import type { PlanStatus } from '@/types/studio';
 
 /** Lista de estúdios do admin — versão enxuta para o modelo v2 (F2.2). O
@@ -108,6 +109,9 @@ export default function AdminCatalogosPage() {
   const [query, setQuery] = useState('');
   const [toast, setToast] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  // "+1 mês/+1 ano/+1 mês Pro" pedem confirmação (2026-12-30): dois cliques
+  // sem querer ativaram testadoras como pagantes.
+  const [confirmActivate, setConfirmActivate] = useState<{ id: string; plan: CaktoProductKey } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
 
@@ -364,15 +368,45 @@ export default function AdminCatalogosPage() {
                   )}
 
                   <div className="flex flex-wrap gap-2 mt-3 pt-3 border-t border-slate-800">
-                    <button type="button" disabled={busy} onClick={() => activateCakto(item, 'mensal')} className="admin-chip">
-                      + 1 mês
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => activateCakto(item, 'anual')} className="admin-chip">
-                      + 1 ano
-                    </button>
-                    <button type="button" disabled={busy} onClick={() => activateCakto(item, 'pro_mensal')} className="admin-chip">
-                      + 1 mês Pro
-                    </button>
+                    {confirmActivate?.id === item.id ? (
+                      <span className="w-full flex flex-wrap items-center gap-2 text-xs">
+                        <span className="text-amber-200 font-bold">
+                          {confirmActivate.plan === 'pro_mensal'
+                            ? `Dar +1 mês de Pro para ${item.studio_name || item.slug}?`
+                            : `Ativar o ${confirmActivate.plan === 'anual' ? 'Anual' : 'Mensal'} para ${item.studio_name || item.slug} até ${formatDate(
+                                computePaidUntil(confirmActivate.plan, item.paid_until)
+                              )}?`}
+                          {isTrial(item) && ' Ela está no teste grátis: vira pagante.'}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => {
+                            const plan = confirmActivate.plan;
+                            setConfirmActivate(null);
+                            activateCakto(item, plan);
+                          }}
+                          className="admin-chip !border-amber-400/50 !text-amber-200"
+                        >
+                          Sim, ativar
+                        </button>
+                        <button type="button" onClick={() => setConfirmActivate(null)} className="admin-chip">
+                          Cancelar
+                        </button>
+                      </span>
+                    ) : (
+                      <>
+                        <button type="button" disabled={busy} onClick={() => setConfirmActivate({ id: item.id, plan: 'mensal' })} className="admin-chip">
+                          + 1 mês
+                        </button>
+                        <button type="button" disabled={busy} onClick={() => setConfirmActivate({ id: item.id, plan: 'anual' })} className="admin-chip">
+                          + 1 ano
+                        </button>
+                        <button type="button" disabled={busy} onClick={() => setConfirmActivate({ id: item.id, plan: 'pro_mensal' })} className="admin-chip">
+                          + 1 mês Pro
+                        </button>
+                      </>
+                    )}
                     <button
                       type="button"
                       disabled={busy}
