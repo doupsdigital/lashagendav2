@@ -4,7 +4,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
  *  do teste grátis (`trial-thermometer.ts`). Uma linha por tipo e dia
  *  (`docs/migrations/20261229_termometro.sql`). Nunca lança: é medição, não
  *  pode quebrar a tela nem o salvamento. */
-export type StudioActivityKind = 'visit' | 'cover' | 'photo' | 'catalog';
+/** `services` = adicionou ou mudou serviço (só apagar não conta). */
+export type StudioActivityKind = 'visit' | 'cover' | 'photo' | 'catalog' | 'services';
 
 /** Dia de hoje em São Paulo (AAAA-MM-DD). */
 export function spDay(at: Date = new Date()): string {

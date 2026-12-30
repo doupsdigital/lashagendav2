@@ -321,10 +321,18 @@ export default function AdminCatalogosPage() {
                     <a href={links.edit} target="_blank" rel="noopener noreferrer" className="admin-chip">
                       <Pencil className="w-3.5 h-3.5" /> Editar
                     </a>
-                    {whatsapp && (
-                      <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="admin-chip">
+                    {/* Teste grátis (2026-12-30): abre a página com as mensagens
+                     *  prontas (acesso / já mexeu / follow-up) e o celular do teste. */}
+                    {isTrial(item) && hasPaidAccess(item) ? (
+                      <Link href={`/admin/entregar/${encodeURIComponent(item.slug)}`} className="admin-chip">
                         <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
-                      </a>
+                      </Link>
+                    ) : (
+                      whatsapp && (
+                        <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener noreferrer" className="admin-chip">
+                          <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                        </a>
+                      )
                     )}
                   </div>
 

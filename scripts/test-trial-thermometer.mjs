@@ -19,11 +19,15 @@ const base = {
 check('só abriu = fria', trialThermometer(base).level === 'fria');
 check('mexeu na capa = morna', trialThermometer({ ...base, coverChanged: true }).level === 'morna');
 const back = trialThermometer({ ...base, visitDays: ['2026-12-28', '2026-12-30'] });
-check('voltou outro dia = quente', back.level === 'quente' && back.returnDays === 1 && back.signals.includes('voltou 1 dia'));
+check('só voltou ao app, sem mexer = fria', back.level === 'fria' && back.returnDays === 1 && back.signals.includes('voltou 1 dia'));
+check('voltou + senha + compartilhou, sem mexer = fria', trialThermometer({ ...base, visitDays: ['2026-12-29', '2026-12-30'], hasPassword: true, shared: true }).level === 'fria');
+check('horários sem mexer no catálogo = fria', trialThermometer({ ...base, hoursSaved: true }).level === 'fria');
 check('mesmo dia repetido não conta como volta', trialThermometer({ ...base, visitDays: ['2026-12-28', '2026-12-28'] }).returnDays === 0);
 check('agendamento pelo catálogo = quente', trialThermometer({ ...base, catalogBookings: 2 }).level === 'quente');
-const busy = trialThermometer({ ...base, hasPassword: true, shared: true, coverChanged: true, servicesEdited: true });
-check('senha + compartilhou + capa + serviços = quente (6 pontos)', busy.level === 'quente' && busy.score === 6);
+check('serviços + capa + horários = quente (5 pontos)', trialThermometer({ ...base, servicesEdited: true, coverChanged: true, hoursSaved: true }).level === 'quente');
+check('só serviços = morna', trialThermometer({ ...base, servicesEdited: true }).level === 'morna');
+const raulash = trialThermometer({ ...base, servicesEdited: true, coverChanged: true, hoursSaved: true, shared: true, hasPassword: true });
+check('raulash (capa, serviços, horários, senha, compartilhou) = quente, 7 pontos', raulash.level === 'quente' && raulash.score === 7);
 check('volta de madrugada conta pelo dia de São Paulo', trialThermometer({ ...base, startedAt: '2026-12-29T02:30:00Z', visitDays: ['2026-12-28'] }).returnDays === 0);
 
 const AT = new Date('2026-12-30T23:00:00Z');
