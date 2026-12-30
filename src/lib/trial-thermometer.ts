@@ -3,8 +3,8 @@
  *  `scripts/test-trial-thermometer.mjs` roda direto no Node.
  *
  *  Conta só o que ela fez DEPOIS de começar o teste (a prévia não vale: lá
- *  ela edita serviços antes de decidir). Pesos são um primeiro chute; ajustar
- *  comparando com quem pagou de fato. */
+ *  ela edita serviços antes de decidir). Ajustar os pesos comparando com
+ *  quem pagou de fato (o resumo mostra a cor de quem terminou). */
 
 export type ThermoLevel = 'quente' | 'morna' | 'fria';
 
@@ -16,6 +16,7 @@ export interface ThermoInput {
   hasPassword: boolean;
   coverChanged: boolean;
   photoChanged: boolean;
+  /** Adicionou ou mudou serviço depois do início (só apagar não conta). */
   servicesEdited: boolean;
   hoursSaved: boolean;
   shared: boolean;
@@ -51,16 +52,22 @@ export function trialThermometer(t: ThermoInput): ThermoResult {
   };
 
   add(t.catalogBookings > 0, 5, t.catalogBookings === 1 ? '1 agendamento pelo catálogo' : `${t.catalogBookings} agendamentos pelo catálogo`);
-  add(returnDays > 0, 3 * Math.min(returnDays, 3), returnDays === 1 ? 'voltou 1 dia' : `voltou ${returnDays} dias`);
+  add(t.servicesEdited, 2, 'serviços');
+  add(t.coverChanged, 2, 'capa');
   add(t.ownRecords > 0, 2, 'lançou clientes/agenda');
-  add(t.shared, 2, 'compartilhou o link');
-  add(t.hasPassword, 2, 'criou senha');
-  add(t.coverChanged, 1, 'capa');
   add(t.photoChanged, 1, 'foto');
-  add(t.servicesEdited, 1, 'serviços');
   add(t.hoursSaved, 1, 'horários');
+  add(t.shared, 1, 'compartilhou o link');
+  add(t.hasPassword, 1, 'criou senha');
+  add(returnDays > 0, Math.min(returnDays, 3), returnDays === 1 ? 'voltou 1 dia' : `voltou ${returnDays} dias`);
 
-  const level: ThermoLevel = t.catalogBookings > 0 || returnDays > 0 || score >= 6 ? 'quente' : score >= 1 ? 'morna' : 'fria';
+  // Pesos de 2026-12-30, conferidos com a lista que a dona fez abrindo os
+  // catálogos um a um: quem assina é quem MEXE no catálogo (serviços, capa,
+  // foto) ou já usa a agenda. Voltar ao app, criar senha, compartilhar e
+  // salvar horários sem ter mexido no catálogo não bastam (ex.: voltou e só
+  // apagou serviços = fria).
+  const usedCatalog = t.servicesEdited || t.coverChanged || t.photoChanged || t.ownRecords > 0 || t.catalogBookings > 0;
+  const level: ThermoLevel = t.catalogBookings > 0 || (usedCatalog && score >= 5) ? 'quente' : usedCatalog ? 'morna' : 'fria';
   return { level, score, returnDays, signals };
 }
 

@@ -90,7 +90,7 @@ export async function POST(request: Request) {
     if (Array.isArray(catalogData.procedures)) {
       const { data: existingRows, error: existingErr } = await supabaseAdmin
         .from('services')
-        .select('id')
+        .select('id, title, price, description, image_url')
         .eq('studio_id', studioId);
 
       if (existingErr) {
@@ -115,6 +115,23 @@ export async function POST(request: Request) {
         .filter((p) => !(isValidServiceId(p.id) && ownIds.has(p.id)))
         .map((p) => p.id);
       const keepIds = new Set<string>(rowsWithId.map((r) => r.id as string));
+
+      // Termômetro do teste (2026-12-30): só adicionar ou mudar serviço conta
+      // como "mexeu nos serviços"; só apagar não (o editor regrava todos).
+      const before = new Map((existingRows || []).map((r) => [r.id as string, r]));
+      const servicesChanged =
+        rowsWithoutId.length > 0 ||
+        rowsWithId.some((r) => {
+          const old = before.get(r.id as string);
+          return (
+            !old ||
+            old.title !== r.title ||
+            Number(old.price ?? -1) !== Number(r.price ?? -1) ||
+            (old.description || null) !== (r.description || null) ||
+            (old.image_url || null) !== (r.image_url || null)
+          );
+        });
+      if (servicesChanged) after(() => recordStudioActivity(studioId, ['services']));
 
       if (rowsWithId.length > 0) {
         const { error: upsertErr } = await supabaseAdmin.from('services').upsert(rowsWithId, { onConflict: 'id' });

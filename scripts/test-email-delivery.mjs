@@ -19,6 +19,12 @@ check('mensagem: link do app e do catálogo', msg.includes('https://lashagenda.c
 check('mensagem: no teste o catálogo é /c/<slug>', buildAccessWhatsappMessage({ ...base, origin: 'https://x.vercel.app/' }).includes('https://x.vercel.app/c/fernanda-lima'));
 const trialMsg = buildAccessWhatsappMessage({ ...base, origin: 'https://lashagenda.com', trialEndsAt: '2026-12-31T01:00:00Z' });
 check('mensagem do teste: data do fim, sem "assinatura confirmada"', trialMsg.includes('até 30/12') && !trialMsg.includes('assinatura') && msg.includes('assinatura foi confirmada'));
+const help = buildAccessWhatsappMessage({ ...base, origin: 'https://lashagenda.com', trialEndsAt: '2027-01-04T22:00:00Z', kind: 'help' });
+check('já mexeu: apresenta, links, data e oferece ajuda', help.startsWith('Oi, Fernanda! Tudo bem? 😊') && help.includes('Aqui é do LashAgenda 💕 Vi que você já começou') && help.includes('https://lashagenda.com/a/Ab3xYz9') && help.includes('https://fernanda-lima.lashagenda.com') && help.includes('até 04/01') && help.includes('é só me chamar aqui'));
+const follow = buildAccessWhatsappMessage({ ...base, origin: 'https://lashagenda.com', trialEndsAt: '2027-01-04T22:00:00Z', kind: 'followup' });
+check('follow-up: pergunta se usou, links e data', follow.includes('conseguiu dar uma olhada?') && follow.includes('https://lashagenda.com/a/Ab3xYz9') && follow.includes('https://fernanda-lima.lashagenda.com') && follow.includes('até 04/01 😉'));
+check('fora do teste, tipo ignorado = mensagem de assinatura', buildAccessWhatsappMessage({ ...base, origin: 'https://lashagenda.com', kind: 'followup' }) === msg);
+check('mensagens novas sem termos de saúde', !HEALTH.test(help) && !HEALTH.test(follow));
 check('mensagem: sem nome não sobra vírgula', buildAccessWhatsappMessage({ ...base, name: ' ', origin: 'https://lashagenda.com' }).startsWith('Oi! '));
 check('mensagem: sem termos de saúde', !HEALTH.test(msg));
 check('link do WhatsApp: número e texto inteiros', new URL(whatsappSendUrl('5562999998888', msg)).searchParams.get('text') === msg);
