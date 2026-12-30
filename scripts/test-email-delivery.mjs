@@ -63,6 +63,8 @@ check('motivo: caixa cheia', reason({ type: 'Transient', subType: 'MailboxFull',
 check('motivo: bloqueio do Gmail', reason({ type: 'Transient', subType: 'General', message: '421 4.7.28 unusual rate of unsolicited mail' }).includes('bloqueou'));
 check('motivo: lista do Resend', reason({ type: 'Permanent', subType: 'Suppressed', message: '' }).includes('Resend'));
 check('motivo: desconhecido mostra a resposta', reason({ message: 'algo estranho aconteceu' }) === 'resposta do provedor: algo estranho aconteceu');
+check('motivo: bloqueado sem dados explica a lista do Resend', emailProblemReason({ to: ['x@gmail.com'] }, 'suppressed').includes('bloqueado pelo Resend'));
+check('motivo: recusado sem dados continua de fora', emailProblemReason({}, 'bounced') === null);
 check('motivo: sem dados fica de fora', emailProblemReason({}) === null && emailProblemReason(undefined) === null);
 const withReason = emailProblemMessage({ problem: 'bounced', subject: 'Seu acesso', name: 'Ana', slug: 'ana', to: 'ana@gmail.com', reason: 'caixa de entrada cheia', at: AT });
 check('aviso: mostra e-mail e motivo', withReason.includes('📧 ana@gmail.com') && withReason.includes('❓ Motivo: caixa de entrada cheia'));

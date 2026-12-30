@@ -58,7 +58,7 @@ export async function POST(request: Request) {
         name: studio?.owner_name ?? null,
         slug: studio?.slug ?? null,
         to: to || null,
-        reason: emailProblemReason(data),
+        reason: emailProblemReason(data, problem),
         at: new Date(),
       }),
       studio && hasPaidAccess(studio) ? { text: '💬 Enviar acesso no WhatsApp', url: accessDeliveryUrl(studio.slug) } : undefined
