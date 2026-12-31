@@ -208,7 +208,7 @@ async function handlePro(input: {
     if (buyerEmail && shortCode) {
       const mail = buildAccessEmail({ name: order.owner_name || pick(data, ['customer', 'name']) || 'Lash Designer', slug: order.slug, shortCode });
       const sent = await sendEmail({ to: buyerEmail, ...mail });
-      emailNote = sent.ok ? ' · e-mail de acesso enviado' : ` · e-mail FALHOU (${sent.error})`;
+      emailNote = sent.ok ? ' · e-mail de acesso enviado' : sent.blocked ? ' · e-mail NÃO enviado: esse endereço já foi recusado antes' : ` · e-mail FALHOU (${sent.error})`;
     } else {
       emailNote = ` · e-mail não enviado (${buyerEmail ? 'sem código curto' : 'compra sem e-mail'})`;
     }
@@ -412,7 +412,7 @@ export async function POST(request: Request) {
       if (buyerEmail && shortCode) {
         const mail = buildAccessEmail({ name: order.owner_name || buyerName, slug: order.slug, shortCode });
         const sent = await sendEmail({ to: buyerEmail, ...mail });
-        emailNote = sent.ok ? ' · e-mail de acesso enviado' : ` · e-mail FALHOU (${sent.error})`;
+        emailNote = sent.ok ? ' · e-mail de acesso enviado' : sent.blocked ? ' · e-mail NÃO enviado: esse endereço já foi recusado antes' : ` · e-mail FALHOU (${sent.error})`;
       } else {
         emailNote = ` · e-mail não enviado (${buyerEmail ? 'sem código curto' : 'compra sem e-mail'})`;
       }

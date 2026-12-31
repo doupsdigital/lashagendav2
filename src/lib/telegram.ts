@@ -22,8 +22,11 @@ export function accessDeliveryUrl(slug: string): string {
  *
  *  `button`: botão de link embaixo da mensagem. O Telegram recusa a mensagem
  *  inteira se o endereço for localhost, então no teste local ele vai como
- *  texto. */
-export async function sendTelegramMessage(message: string, button?: TelegramButton): Promise<boolean> {
+ *  texto.
+ *
+ *  `silent` (2026-12-31): chega sem som nem vibração — avisos secundários
+ *  (e-mail que não chegou) não se confundem com prévia, teste ou venda. */
+export async function sendTelegramMessage(message: string, button?: TelegramButton, options?: { silent?: boolean }): Promise<boolean> {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
   const chatId = process.env.TELEGRAM_CHAT_ID;
   const vercelEnv = process.env.VERCEL_ENV;
@@ -47,6 +50,7 @@ export async function sendTelegramMessage(message: string, button?: TelegramButt
         chat_id: chatId,
         text,
         disable_web_page_preview: true,
+        ...(options?.silent ? { disable_notification: true } : {}),
         ...(asButton ? { reply_markup: { inline_keyboard: [[asButton]] } } : {}),
       }),
       signal: AbortSignal.timeout(5000),

@@ -64,6 +64,9 @@ export async function warnTrialDeletions(max: number, nowMs = Date.now()): Promi
     });
     if (result.ok) {
       sent += 1;
+    } else if (result.blocked) {
+      // Endereço recusado antes: o aviso não chega mesmo; segue a contagem.
+      failed += 1;
     } else {
       failed += 1;
       console.error('[Trial Cleanup] Aviso falhou:', s.slug, result.error);

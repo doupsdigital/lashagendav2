@@ -40,7 +40,7 @@ export async function POST(request: Request) {
     if (!studio) return NextResponse.json(SENT);
 
     const content = buildPasswordResetEmail({ name: studio.owner_name || '', tokenHash });
-    const sent = await sendEmail({ to: email, ...content });
+    const sent = await sendEmail({ to: email, ...content, ignoreBlocklist: true });
     if (!sent.ok) console.error('[Password Reset] e-mail não saiu:', sent.error);
     return NextResponse.json(SENT);
   } catch (error) {

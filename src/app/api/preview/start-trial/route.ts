@@ -115,7 +115,7 @@ export async function POST(request: Request) {
           name: studio.owner_name,
           slug: studio.slug,
           endsAt,
-          emailNote: sent.ok ? 'e-mail de acesso enviado' : `e-mail FALHOU (${sent.error})`,
+          emailNote: sent.ok ? 'e-mail de acesso enviado' : sent.blocked ? 'e-mail NÃO enviado: esse endereço já foi recusado antes' : `e-mail FALHOU (${sent.error})`,
           at: new Date(),
         }),
         { text: '💬 Chamar no WhatsApp', url: accessDeliveryUrl(studio.slug) }

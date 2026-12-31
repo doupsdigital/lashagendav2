@@ -2,6 +2,7 @@ import 'server-only';
 import { PRODUCTION_DOMAIN } from './public-url';
 import { CAKTO_MENSAL_PRICE, priceLabel } from './pricing';
 import { SUPPORT_WHATSAPP } from './support';
+import { isEmailBlocked } from './email-blocklist';
 import { buildAccessEmailContent, buildPasswordResetEmailContent, buildTrialReminderContent } from './access-email';
 
 /** E-mails transacionais via Resend, por `fetch`, sem dependência nova.
@@ -18,11 +19,18 @@ function emailFrom(): string {
   return process.env.VERCEL_ENV === 'production' ? 'LashAgenda <acesso@lashagenda.com>' : 'LashAgenda (teste) <onboarding@resend.dev>';
 }
 
-export async function sendEmail(input: { to: string; subject: string; html: string; text: string }): Promise<{ ok: boolean; error?: string }> {
+/** `blocked`: o endereço já foi recusado antes (`email-blocklist.ts`) e o
+ *  e-mail nem foi tentado. Quem chama trata como "feito": não adianta tentar
+ *  de novo amanhã. `ignoreBlocklist`: só quando ela mesma pede agora (troca
+ *  de senha) — pode ter liberado a caixa cheia. */
+export async function sendEmail(input: { to: string; subject: string; html: string; text: string; ignoreBlocklist?: boolean }): Promise<{ ok: boolean; error?: string; blocked?: boolean }> {
   const apiKey = process.env.RESEND_API_KEY;
   if (!apiKey) {
     console.warn('[Email] RESEND_API_KEY não configurada — e-mail ignorado.');
     return { ok: false, error: 'RESEND_API_KEY ausente' };
+  }
+  if (!input.ignoreBlocklist && (await isEmailBlocked(input.to))) {
+    return { ok: false, blocked: true, error: 'endereço já recusado antes, não enviado' };
   }
   try {
     const res = await fetch(`${process.env.RESEND_API_BASE || 'https://api.resend.com'}/emails`, {

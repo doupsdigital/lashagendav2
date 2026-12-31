@@ -424,6 +424,18 @@ CREATE TABLE public.studio_activity (
 );
 
 -- --------------------------------------------------------------------------
+-- 12c. EMAIL_BLOCKLIST — endereço que o Resend recusou uma vez não recebe mais
+--      nada (2026-12-31). O webhook do Resend grava; sendEmail confere antes.
+--      Migração: docs/migrations/20261231_email_bloqueado.sql
+-- --------------------------------------------------------------------------
+CREATE TABLE public.email_blocklist (
+    email       TEXT PRIMARY KEY,       -- sempre em minúsculas
+    problem     TEXT NOT NULL,          -- bounced | failed | suppressed
+    reason      TEXT,                   -- motivo em português
+    created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- --------------------------------------------------------------------------
 -- 13. SEGURANÇA — RLS ligado sem policies + REVOKE de anon/authenticated
 -- --------------------------------------------------------------------------
 DO $$
@@ -433,7 +445,8 @@ BEGIN
     FOREACH t IN ARRAY ARRAY[
         'studios', 'services', 'service_variations', 'clients', 'client_records',
         'appointments', 'appointment_items', 'business_hours', 'schedule_blocks',
-        'push_subscriptions', 'cakto_events', 'rate_limits', 'preview_log', 'studio_activity'
+        'push_subscriptions', 'cakto_events', 'rate_limits', 'preview_log', 'studio_activity',
+        'email_blocklist'
     ] LOOP
         EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY', t);
         EXECUTE format('REVOKE ALL ON public.%I FROM anon, authenticated', t);

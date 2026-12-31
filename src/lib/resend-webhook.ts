@@ -21,6 +21,12 @@ export function emailProblemFromEvent(type: unknown): EmailProblem | null {
   }
 }
 
+/** Problemas que bloqueiam o endereço (2026-12-31). Atraso não: o provedor
+ *  ainda pode entregar, e se virar recusa chega outro aviso. */
+export function blocksEmail(problem: EmailProblem): boolean {
+  return problem !== 'delayed';
+}
+
 const TOLERANCE_SECONDS = 5 * 60;
 
 /** Confere a assinatura do Resend (padrão Svix): HMAC-SHA256 de

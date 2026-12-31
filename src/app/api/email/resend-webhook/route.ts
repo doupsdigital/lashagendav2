@@ -3,7 +3,8 @@ import { supabaseAdmin } from '@/lib/supabase-admin';
 import { checkRateLimit } from '@/lib/rate-limit';
 import { accessDeliveryUrl, sendTelegramMessage } from '@/lib/telegram';
 import { emailProblemMessage } from '@/lib/telegram-messages';
-import { emailProblemFromEvent, emailProblemReason, isValidResendSignature } from '@/lib/resend-webhook';
+import { blocksEmail, emailProblemFromEvent, emailProblemReason, isValidResendSignature } from '@/lib/resend-webhook';
+import { blockEmail } from '@/lib/email-blocklist';
 import { hasPaidAccess } from '@/lib/studio-access';
 
 /** POST /api/email/resend-webhook (2026-12-23)
@@ -11,7 +12,11 @@ import { hasPaidAccess } from '@/lib/studio-access';
  *  O Resend avisa aqui quando um e-mail não chega (recusado, atrasado…). O
  *  "e-mail enviado" do aviso de venda só diz que o Resend aceitou; quem conta
  *  se chegou é este webhook. Vira um aviso no Telegram, com o botão para
- *  mandar o acesso pelo WhatsApp. */
+ *  mandar o acesso pelo WhatsApp.
+ *
+ *  2026-12-31: recusa/falha/bloqueio põe o endereço na lista de bloqueados
+ *  (não recebe mais nada) e avisa só na primeira vez, em silêncio (sem som no
+ *  Telegram). Atraso não avisa: se virar recusa, chega o aviso da recusa. */
 export async function POST(request: Request) {
   const body = await request.text();
   const valid = isValidResendSignature({
@@ -40,7 +45,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: true, repeated: true });
     }
 
-    const to = String((Array.isArray(data.to) ? data.to[0] : data.to) ?? '').toLowerCase();
+    const to = String((Array.isArray(data.to) ? data.to[0] : data.to) ?? '').trim().toLowerCase();
+    if (!blocksEmail(problem)) return NextResponse.json({ ok: true, ignored: true });
+    const reason = emailProblemReason(data, problem);
+    // Já bloqueado antes: não avisa de novo.
+    if (to && !(await blockEmail(to, problem, reason))) {
+      return NextResponse.json({ ok: true, alreadyBlocked: true });
+    }
+
     const { data: studio } = to
       ? await supabaseAdmin
           .from('studios')
@@ -58,10 +70,11 @@ export async function POST(request: Request) {
         name: studio?.owner_name ?? null,
         slug: studio?.slug ?? null,
         to: to || null,
-        reason: emailProblemReason(data, problem),
+        reason,
         at: new Date(),
       }),
-      studio && hasPaidAccess(studio) ? { text: '💬 Enviar acesso no WhatsApp', url: accessDeliveryUrl(studio.slug) } : undefined
+      studio && hasPaidAccess(studio) ? { text: '💬 Enviar acesso no WhatsApp', url: accessDeliveryUrl(studio.slug) } : undefined,
+      { silent: true }
     );
     return NextResponse.json({ ok: true });
   } catch (error) {
