@@ -1,7 +1,7 @@
 // Entrega do acesso (2026-12-23) — `node scripts/test-email-delivery.mjs`.
 import { createHmac } from 'node:crypto';
 import { buildAccessWhatsappMessage, whatsappSendUrl } from '../src/lib/access-whatsapp.ts';
-import { emailProblemFromEvent, emailProblemReason, isValidResendSignature } from '../src/lib/resend-webhook.ts';
+import { blocksEmail, emailProblemFromEvent, emailProblemReason, isValidResendSignature } from '../src/lib/resend-webhook.ts';
 import { emailProblemMessage } from '../src/lib/telegram-messages.ts';
 
 let failures = 0;
@@ -63,9 +63,14 @@ check('motivo: caixa cheia', reason({ type: 'Transient', subType: 'MailboxFull',
 check('motivo: bloqueio do Gmail', reason({ type: 'Transient', subType: 'General', message: '421 4.7.28 unusual rate of unsolicited mail' }).includes('bloqueou'));
 check('motivo: lista do Resend', reason({ type: 'Permanent', subType: 'Suppressed', message: '' }).includes('Resend'));
 check('motivo: desconhecido mostra a resposta', reason({ message: 'algo estranho aconteceu' }) === 'resposta do provedor: algo estranho aconteceu');
+check('motivo: bloqueado sem dados explica a lista do Resend', emailProblemReason({ to: ['x@gmail.com'] }, 'suppressed').includes('bloqueado pelo Resend'));
+check('motivo: recusado sem dados continua de fora', emailProblemReason({}, 'bounced') === null);
 check('motivo: sem dados fica de fora', emailProblemReason({}) === null && emailProblemReason(undefined) === null);
 const withReason = emailProblemMessage({ problem: 'bounced', subject: 'Seu acesso', name: 'Ana', slug: 'ana', to: 'ana@gmail.com', reason: 'caixa de entrada cheia', at: AT });
 check('aviso: mostra e-mail e motivo', withReason.includes('📧 ana@gmail.com') && withReason.includes('❓ Motivo: caixa de entrada cheia'));
+check('bloqueio: recusa, falha e bloqueio bloqueiam; atraso não', blocksEmail('bounced') && blocksEmail('failed') && blocksEmail('suppressed') && !blocksEmail('delayed'));
+check('aviso: diz que não manda mais', withReason.includes('🚫 Não mandamos mais e-mail para esse endereço'));
+check('aviso de atraso: sem a linha de bloqueio', !emailProblemMessage({ problem: 'delayed', subject: null, name: null, slug: null, at: AT }).includes('🚫'));
 check('aviso: sem motivo não sobra linha', !known.includes('Motivo') && !known.includes('📧'));
 
 console.log(failures ? `\n${failures} caso(s) falharam.` : '\nTodos os casos passaram.');

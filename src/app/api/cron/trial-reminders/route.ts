@@ -84,6 +84,9 @@ export async function GET(request: Request) {
       });
       if (result.ok) {
         sent += 1;
+      } else if (result.blocked) {
+        // Endereço recusado antes: conta como feito, não tenta de novo amanhã.
+        failed += 1;
       } else {
         failed += 1;
         console.error('[Cron Trial Reminders] Envio falhou:', s.slug, result.error);

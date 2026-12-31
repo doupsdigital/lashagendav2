@@ -87,6 +87,7 @@ export function emailProblemMessage(input: {
     input.to ? `📧 ${input.to}` : null,
     input.reason ? `❓ Motivo: ${input.reason}` : null,
     input.subject ? `✉️ ${input.subject}` : null,
+    input.problem === 'delayed' ? null : '🚫 Não mandamos mais e-mail para esse endereço',
     `🕒 ${brDateTime(input.at)}`,
   ]
     .filter((l) => l !== null)

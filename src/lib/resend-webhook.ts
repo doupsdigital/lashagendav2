@@ -21,6 +21,12 @@ export function emailProblemFromEvent(type: unknown): EmailProblem | null {
   }
 }
 
+/** Problemas que bloqueiam o endereço (2026-12-31). Atraso não: o provedor
+ *  ainda pode entregar, e se virar recusa chega outro aviso. */
+export function blocksEmail(problem: EmailProblem): boolean {
+  return problem !== 'delayed';
+}
+
 const TOLERANCE_SECONDS = 5 * 60;
 
 /** Confere a assinatura do Resend (padrão Svix): HMAC-SHA256 de
@@ -58,7 +64,15 @@ export function isValidResendSignature(input: {
  *  aviso o tipo da recusa (`data.bounce`) e a resposta do servidor de quem
  *  recebe (ex.: Gmail "550 5.1.1 ... does not exist"); sem isso não dá para
  *  saber se foi e-mail digitado errado, caixa cheia ou bloqueio. */
-export function emailProblemReason(data: unknown): string | null {
+export function emailProblemReason(data: unknown, problem?: EmailProblem): string | null {
+  const found = reasonFromData(data);
+  // "Bloqueado" (2026-12-30): o Resend não manda a resposta do provedor — o
+  // endereço já foi recusado antes e entrou na lista de bloqueio dele.
+  if (!found && problem === 'suppressed') return 'endereço bloqueado pelo Resend (já tinha sido recusado antes)';
+  return found;
+}
+
+function reasonFromData(data: unknown): string | null {
   const d = (data ?? {}) as Record<string, unknown>;
   const bounce = (d.bounce ?? {}) as Record<string, unknown>;
   const failed = (d.failed ?? {}) as Record<string, unknown>;
